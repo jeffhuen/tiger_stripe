@@ -7,6 +7,8 @@ defmodule Stripe.Resources.ConfirmationToken do
   to your server for confirming a PaymentIntent or SetupIntent. If the confirmation
   is successful, values present on the ConfirmationToken are written onto the Intent.
 
+  If unused, the ConfirmationToken expires 12 hours after creation.
+
   To learn more about how to use ConfirmationToken, visit the related guides:
   - [Finalize payments on the server](https://docs.stripe.com/payments/finalize-payments-on-the-server)
   - [Build two-step confirmation](https://docs.stripe.com/payments/build-a-two-step-confirmation).
@@ -14,9 +16,9 @@ defmodule Stripe.Resources.ConfirmationToken do
 
   @typedoc """
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
-  * `expires_at` - Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent. Format: Unix timestamp. Nullable.
+  * `expires_at` - Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent. If unused, the ConfirmationToken expires 12 hours after creation. Format: Unix timestamp. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `mandate_data` - Data used for generating a Mandate. Nullable. Expandable.
   * `metadata` - Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Nullable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `confirmation_token`.
@@ -478,6 +480,7 @@ defmodule Stripe.Resources.ConfirmationToken do
             }
           },
           "wechat_pay" => :scalar,
+          "wero" => {:resource, Stripe.Resources.Wero},
           "zip" => :scalar
         }
       },

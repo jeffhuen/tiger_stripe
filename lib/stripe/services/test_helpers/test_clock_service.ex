@@ -3,7 +3,7 @@ defmodule Stripe.Services.TestHelpers.TestClockService do
   @moduledoc """
   Test Clock
 
-  A test clock enables deterministic control over objects in testmode. With a test clock, you can create
+  A test clock enables deterministic control over objects in a sandbox. With a test clock, you can create
   objects at a frozen time in the past or future, and advance to a specific future time to observe webhooks and state changes. After the clock advances,
   you can either validate the current state of your scenario (and test your assumptions), change the current state of your scenario (and test more complex scenarios), or keep advancing forward in time.
   """
@@ -12,7 +12,7 @@ defmodule Stripe.Services.TestHelpers.TestClockService do
   @doc """
   Advance a test clock
 
-  Starts advancing a test clock to a specified time in the future. Advancement is done when status changes to `Ready`.
+  Starts advancing a test clock to a specified time in the future. Advancement is done when status changes to `ready`.
   """
   @spec advance(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.TestHelpers.TestClock.t()} | {:error, Stripe.Error.t()}

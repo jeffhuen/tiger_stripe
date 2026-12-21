@@ -1,0 +1,21 @@
+# File generated from our OpenAPI spec
+defmodule Stripe.Events.V1CustomerSourceErroredEvent do
+  @moduledoc """
+  Occurs whenever a bank account attached to a customer enters an errored state after a failed payout.
+  """
+
+  defstruct [
+    :changes,
+    :context,
+    :created,
+    :data,
+    :id,
+    :livemode,
+    :object,
+    :reason,
+    :snapshot_event,
+    :type
+  ]
+
+  def lookup_type, do: "v1.customer.source.errored"
+end

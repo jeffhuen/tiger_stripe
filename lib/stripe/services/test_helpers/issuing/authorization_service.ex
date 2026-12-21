@@ -6,9 +6,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   alias Stripe.Client
 
   @doc """
-  Capture a test-mode authorization
+  Capture an Authorization in a sandbox
 
-  Capture a test-mode authorization.
+  Capture an Authorization in a sandbox.
   """
   @spec capture(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Authorization.t()} | {:error, Stripe.Error.t()}
@@ -22,9 +22,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   end
 
   @doc """
-  Create a test-mode authorization
+  Create an Authorization in a sandbox
 
-  Create a test-mode authorization.
+  Create an Authorization in a sandbox.
   """
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Authorization.t()} | {:error, Stripe.Error.t()}
@@ -38,9 +38,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   end
 
   @doc """
-  Expire a test-mode authorization
+  Expire an Authorization in a sandbox
 
-  Expire a test-mode Authorization.
+  Expire an Authorization in a sandbox.
   """
   @spec expire(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Authorization.t()} | {:error, Stripe.Error.t()}
@@ -54,7 +54,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   end
 
   @doc """
-  Finalize a test-mode authorization's amount
+  Finalize an Authorization's amount in a sandbox
 
   Finalize the amount on an Authorization prior to capture, when the initial authorization was for an estimated amount.
   """
@@ -70,9 +70,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   end
 
   @doc """
-  Increment a test-mode authorization
+  Increment an Authorization in a sandbox
 
-  Increment a test-mode Authorization.
+  Increment an Authorization in a sandbox.
   """
   @spec increment(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Authorization.t()} | {:error, Stripe.Error.t()}
@@ -88,7 +88,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   @doc """
   Respond to fraud challenge
 
-  Respond to a fraud challenge on a testmode Issuing authorization, simulating either a confirmation of fraud or a correction of legitimacy.
+  Respond to a fraud challenge on an Issuing Authorization in a sandbox, simulating either a confirmation of fraud or a correction of legitimacy.
   """
   @spec respond(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Authorization.t()} | {:error, Stripe.Error.t()}
@@ -102,9 +102,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.AuthorizationService do
   end
 
   @doc """
-  Reverse a test-mode authorization
+  Reverse an Authorization in a sandbox
 
-  Reverse a test-mode Authorization.
+  Reverse an Authorization in a sandbox.
   """
   @spec reverse(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Authorization.t()} | {:error, Stripe.Error.t()}

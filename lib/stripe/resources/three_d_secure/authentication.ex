@@ -20,7 +20,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
   * `flow_preference` - Expandable.
   * `future_usage` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `message_category` - Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case. Possible values: `non_payment_authentication`, `payment_authentication`.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Nullable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `three_d_secure.authentication`.

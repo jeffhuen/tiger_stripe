@@ -1,0 +1,21 @@
+# File generated from our OpenAPI spec
+defmodule Stripe.Events.V1PaymentAttemptRecordEntryFailedEvent do
+  @moduledoc """
+  Occurs whenever a payment attempt fails.
+  """
+
+  defstruct [
+    :changes,
+    :context,
+    :created,
+    :data,
+    :id,
+    :livemode,
+    :object,
+    :reason,
+    :snapshot_event,
+    :type
+  ]
+
+  def lookup_type, do: "v1.payment_attempt_record_entry.failed"
+end

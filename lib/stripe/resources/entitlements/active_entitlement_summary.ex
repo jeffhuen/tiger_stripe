@@ -9,7 +9,7 @@ defmodule Stripe.Resources.Entitlements.ActiveEntitlementSummary do
   @typedoc """
   * `customer` - The customer that is entitled to this feature. Max length: 5000.
   * `entitlements` - The list of entitlements this customer has. Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `entitlements.active_entitlement_summary`.
   """
   @type t :: %__MODULE__{}

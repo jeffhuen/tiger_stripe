@@ -24,6 +24,7 @@ defmodule Stripe.Resources.BalanceSettings do
       "payments" => %{
         fields: %{
           "debit_negative_balances" => :scalar,
+          "default_settlement_currency" => :scalar,
           "payouts" => %{
             fields: %{
               "automatic_transfer_rules_by_currency" =>
@@ -48,6 +49,7 @@ defmodule Stripe.Resources.BalanceSettings do
               "status" => :scalar
             }
           },
+          "settlement_currencies" => {:map, :scalar},
           "settlement_timing" => %{
             fields: %{
               "delay_days" => :scalar,

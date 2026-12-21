@@ -55,7 +55,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
   * `konbini` - Expandable.
   * `kr_card` - Expandable.
   * `link` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `mb_way` - Expandable.
   * `mobilepay` - Expandable.
   * `multibanco` - Expandable.
@@ -87,6 +87,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
   * `upi` - Expandable.
   * `us_bank_account` - Expandable.
   * `wechat_pay` - Expandable.
+  * `wero` - Expandable.
   * `zip` - Expandable.
   """
   @type t :: %__MODULE__{}
@@ -159,6 +160,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
     :upi,
     :us_bank_account,
     :wechat_pay,
+    :wero,
     :zip
   ]
 
@@ -226,6 +228,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
       "upi",
       "us_bank_account",
       "wechat_pay",
+      "wero",
       "zip"
     ]
 
@@ -928,6 +931,18 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         }
       },
       "wechat_pay" => %{
+        fields: %{
+          "available" => :scalar,
+          "display_preference" => %{
+            fields: %{
+              "overridable" => :scalar,
+              "preference" => :scalar,
+              "value" => :scalar
+            }
+          }
+        }
+      },
+      "wero" => %{
         fields: %{
           "available" => :scalar,
           "display_preference" => %{

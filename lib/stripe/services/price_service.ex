@@ -26,7 +26,7 @@ defmodule Stripe.Services.PriceService do
   @doc """
   List all prices
 
-  Returns a list of your active prices, excluding [inline prices](https://docs.stripe.com/docs/products-prices/pricing-models#inline-pricing). For the list of inactive prices, set `active` to false.
+  Returns a list of your active prices, excluding [inline prices](https://docs.stripe.com/docs/products-prices/how-products-and-prices-work#inline-pricing). For the list of inactive prices, set `active` to false.
   """
   @spec list(Client.t(), map(), keyword()) ::
           {:ok, Stripe.ListObject.t()} | {:error, Stripe.Error.t()}

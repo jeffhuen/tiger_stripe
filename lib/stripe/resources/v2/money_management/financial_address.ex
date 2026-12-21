@@ -13,7 +13,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAddress do
   * `id` - The ID of the FinancialAddress.
   * `livemode` - Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
   * `object` - String representing the object's type. Objects of the same type share the same value of the object field. Possible values: `v2.money_management.financial_address`.
-  * `settlement_currency`
+  * `settlement_currency` - Format: ISO 4217 currency code.
   * `status` - Closed Enum. The status of the FinancialAddress. Possible values: `active`, `archived`, `failed`, `pending`.
   * `type` - Open Enum. The type of FinancialAddress. Possible values: `bank_account`.
   """

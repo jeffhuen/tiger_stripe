@@ -6,9 +6,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.PersonalizationDesignService do
   alias Stripe.Client
 
   @doc """
-  Activate a testmode personalization design
+  Activate a personalization design in a sandbox
 
-  Updates the `status` of the specified testmode personalization design object to `active`.
+  Updates the `status` of the specified personalization design object in a sandbox to `active`.
   """
   @spec activate(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.PersonalizationDesign.t()} | {:error, Stripe.Error.t()}
@@ -22,9 +22,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.PersonalizationDesignService do
   end
 
   @doc """
-  Deactivate a testmode personalization design
+  Deactivate a personalization design in a sandbox
 
-  Updates the `status` of the specified testmode personalization design object to `inactive`.
+  Updates the `status` of the specified personalization design object in a sandbox to `inactive`.
   """
   @spec deactivate(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.PersonalizationDesign.t()} | {:error, Stripe.Error.t()}
@@ -38,9 +38,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.PersonalizationDesignService do
   end
 
   @doc """
-  Reject a testmode personalization design
+  Reject a personalization design in a sandbox
 
-  Updates the `status` of the specified testmode personalization design object to `rejected`.
+  Updates the `status` of the specified personalization design object in a sandbox to `rejected`.
   """
   @spec reject(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.PersonalizationDesign.t()} | {:error, Stripe.Error.t()}

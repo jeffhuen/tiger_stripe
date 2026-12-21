@@ -57,6 +57,22 @@ defmodule Stripe.Services.V2.Core.AccountService do
   end
 
   @doc """
+  Reject an account
+
+  Rejects an Account and prevents it from operating across its configurations.
+  """
+  @spec reject(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, Stripe.Resources.V2.Core.Account.t()} | {:error, Stripe.Error.t()}
+  def reject(client, id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :post,
+      "/v2/core/accounts/#{id}/reject",
+      Keyword.merge(opts, params: params, api_mode: :v2)
+    )
+  end
+
+  @doc """
   Retrieve an account
 
   Retrieves the details of an Account.
@@ -68,6 +84,22 @@ defmodule Stripe.Services.V2.Core.AccountService do
       client,
       :get,
       "/v2/core/accounts/#{id}",
+      Keyword.merge(opts, params: params, api_mode: :v2)
+    )
+  end
+
+  @doc """
+  Unreject an account
+
+  Reverses a platform rejection on an Account. Restrictions applied by Stripe or other risk controls remain in place.
+  """
+  @spec unreject(Client.t(), String.t(), map(), keyword()) ::
+          {:ok, Stripe.Resources.V2.Core.Account.t()} | {:error, Stripe.Error.t()}
+  def unreject(client, id, params \\ %{}, opts \\ []) do
+    Client.request(
+      client,
+      :post,
+      "/v2/core/accounts/#{id}/unreject",
       Keyword.merge(opts, params: params, api_mode: :v2)
     )
   end

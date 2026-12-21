@@ -2,6 +2,8 @@
 defmodule Stripe.Resources.PaymentIntentAmountDetailsLineItem do
   @moduledoc """
   PaymentIntent LineItem
+
+  A line item of a given PaymentIntent.
   """
 
   @typedoc """

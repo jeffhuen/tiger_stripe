@@ -9,7 +9,7 @@ defmodule Stripe.Resources.Mandate do
   @typedoc """
   * `customer_acceptance` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `multi_use` - Expandable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `mandate`.
   * `on_behalf_of` - The account (if any) that the mandate is intended for. Max length: 5000.

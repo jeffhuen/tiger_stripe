@@ -118,6 +118,8 @@ defmodule Stripe.ObjectTypes do
       "deleted_subscription_item" => Stripe.Resources.DeletedSubscriptionItem,
       "deleted_tax_id" => Stripe.Resources.DeletedTaxId,
       "deleted_terminal.configuration" => Stripe.Resources.Terminal.DeletedConfiguration,
+      "deleted_terminal.device_deploy_group" =>
+        Stripe.Resources.Terminal.DeletedDeviceDeployGroup,
       "deleted_terminal.location" => Stripe.Resources.Terminal.DeletedLocation,
       "deleted_terminal.reader" => Stripe.Resources.Terminal.DeletedReader,
       "deleted_test_helpers.test_clock" => Stripe.Resources.TestHelpers.DeletedTestClock,
@@ -238,6 +240,7 @@ defmodule Stripe.ObjectTypes do
       "payment_method_details_payment_record_momo" => Stripe.Resources.Momo,
       "payment_method_details_payment_record_sequra" => Stripe.Resources.Sequra,
       "payment_method_details_payment_record_sunbit" => Stripe.Resources.Sunbit,
+      "payment_method_details_payment_record_wero" => Stripe.Resources.Wero,
       "payment_method_details_scalapay" => Stripe.Resources.Scalapay,
       "payment_method_domain" => Stripe.Resources.PaymentMethodDomain,
       "payment_method_naver_pay" => Stripe.Resources.NaverPay,
@@ -328,6 +331,10 @@ defmodule Stripe.ObjectTypes do
       "tax_rate_flat_amount" => Stripe.Resources.TaxRateFlatAmount,
       "terminal.configuration" => Stripe.Resources.Terminal.Configuration,
       "terminal.connection_token" => Stripe.Resources.Terminal.ConnectionToken,
+      "terminal.deploy_plan" => Stripe.Resources.Terminal.DeployPlan,
+      "terminal.device_asset" => Stripe.Resources.Terminal.DeviceAsset,
+      "terminal.device_asset_version" => Stripe.Resources.Terminal.DeviceAssetVersion,
+      "terminal.device_deploy_group" => Stripe.Resources.Terminal.DeviceDeployGroup,
       "terminal.location" => Stripe.Resources.Terminal.Location,
       "terminal.onboarding_link" => Stripe.Resources.Terminal.OnboardingLink,
       "terminal.reader" => Stripe.Resources.Terminal.Reader,
@@ -416,7 +423,10 @@ defmodule Stripe.ObjectTypes do
         Stripe.Resources.V2.MoneyManagement.RecipientVerification,
       "v2.money_management.transaction" => Stripe.Resources.V2.MoneyManagement.Transaction,
       "v2.money_management.transaction_entry" =>
-        Stripe.Resources.V2.MoneyManagement.TransactionEntry
+        Stripe.Resources.V2.MoneyManagement.TransactionEntry,
+      "v2.signals.account_activity" => Stripe.Resources.V2.Signals.AccountActivity,
+      "v2.signals.account_evaluation" => Stripe.Resources.V2.Signals.AccountEvaluation,
+      "v2.signals.account_signal" => Stripe.Resources.V2.Signals.AccountSignal
     }
   end
 end

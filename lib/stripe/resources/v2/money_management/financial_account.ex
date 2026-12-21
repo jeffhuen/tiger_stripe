@@ -9,7 +9,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAccount do
   @typedoc """
   * `balance` - The FinancialAccount's balance, split into `available`, `inbound_pending`, and `outbound_pending` balances.
   Each balance is a hash keyed by lowercase currency codes, with an amount for each currency.
-  * `country` - Open Enum. The country where the LegalEntity associated with the FinancialAccount is based, represented as a two-letter country code.
+  * `country` - Open Enum. The country where the LegalEntity associated with the FinancialAccount is based, represented as a two-letter country code. Format: country.
   * `created` - Time at which the object was created. Represented as an RFC 3339 timestamp in UTC with millisecond precision, for example `2022-09-18T13:22:18.123Z`. Format: date-time.
   * `display_name` - A descriptive name for the FinancialAccount, up to 50 characters long. This name appears in the Stripe Dashboard and embedded components.
   * `id` - Unique identifier for the object.

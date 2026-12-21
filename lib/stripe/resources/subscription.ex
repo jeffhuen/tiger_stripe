@@ -21,6 +21,7 @@ defmodule Stripe.Resources.Subscription do
   * `cancel_at_period_end` - Whether this subscription will (if `status=active`) or did (if `status=canceled`) cancel at the end of the current billing period.
   * `canceled_at` - If the subscription has been canceled, the date of that cancellation. If the subscription was canceled with `cancel_at_period_end`, `canceled_at` will reflect the time of the most recent update request, not the end of the subscription period when the subscription is automatically moved to a canceled state. Format: Unix timestamp. Nullable.
   * `cancellation_details` - Details about why this subscription was cancelled Nullable. Expandable.
+  * `collection_details` - Details about collection issues that require attention on this subscription. Nullable. Expandable.
   * `collection_method` - Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay this subscription at the end of the cycle using the default source attached to the customer. When sending an invoice, Stripe will email your customer an invoice with payment instructions and mark the subscription as `active`. Possible values: `charge_automatically`, `send_invoice`.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `currency` - Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). Format: ISO 4217 currency code.
@@ -37,7 +38,7 @@ defmodule Stripe.Resources.Subscription do
   * `invoice_settings` - Expandable.
   * `items` - List of subscription items, each with an attached price. Expandable.
   * `latest_invoice` - The most recent invoice this subscription has generated over its lifecycle (for example, when it cycles or is updated). Nullable. Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `managed_payments` - Settings for Managed Payments for this Subscription and resulting [Invoices](https://docs.stripe.com/api/invoices/object) and [PaymentIntents](https://docs.stripe.com/api/payment_intents/object). Nullable. Expandable.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `next_pending_invoice_item_invoice` - Specifies the approximate timestamp on which any pending invoice items will be billed according to the schedule provided at `pending_invoice_item_interval`. Format: Unix timestamp. Nullable.
@@ -84,6 +85,7 @@ defmodule Stripe.Resources.Subscription do
     :cancel_at_period_end,
     :canceled_at,
     :cancellation_details,
+    :collection_details,
     :collection_method,
     :created,
     :currency,
@@ -135,6 +137,7 @@ defmodule Stripe.Resources.Subscription do
       "billing_schedules",
       "billing_thresholds",
       "cancellation_details",
+      "collection_details",
       "customer",
       "default_payment_method",
       "default_source",
@@ -230,6 +233,21 @@ defmodule Stripe.Resources.Subscription do
           "feedback" => :scalar,
           "feedback_option" => {:resource, Stripe.Resources.Billing.FeedbackOption},
           "reason" => :scalar
+        }
+      },
+      "collection_details" => %{
+        fields: %{
+          "requires_attention" => %{
+            fields: %{
+              "failed_invoice_finalization" => %{
+                fields: %{
+                  "failed_at" => :scalar,
+                  "invoice" => {:resource, Stripe.Resources.Invoice}
+                }
+              },
+              "reason" => :scalar
+            }
+          }
         }
       },
       "invoice_settings" => %{

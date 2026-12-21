@@ -2,6 +2,8 @@
 defmodule Stripe.Resources.Application do
   @moduledoc """
   Application
+
+  A Connect platform application.
   """
 
   @typedoc """

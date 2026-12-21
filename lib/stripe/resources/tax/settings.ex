@@ -11,7 +11,7 @@ defmodule Stripe.Resources.Tax.Settings do
   @typedoc """
   * `defaults` - Expandable.
   * `head_office` - The place where your business is located. Nullable. Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `tax.settings`.
   * `status` - Whether these settings have the information Stripe Tax needs to calculate tax. It doesn't reflect whether your integration is ready to collect tax. Possible values: `active`, `pending`.
   * `status_details` - Expandable.

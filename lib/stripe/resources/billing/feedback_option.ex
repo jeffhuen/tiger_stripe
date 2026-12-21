@@ -13,7 +13,7 @@ defmodule Stripe.Resources.Billing.FeedbackOption do
   @typedoc """
   * `description` - An arbitrary string attached to the object. Often useful for displaying to users. Max length: 5000.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `billing.feedback_option`.
   * `status` - The feedback option's status. Possible values: `active`, `inactive`.
   * `status_transitions` - Expandable.

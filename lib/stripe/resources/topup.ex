@@ -21,7 +21,7 @@ defmodule Stripe.Resources.Topup do
   * `failure_message` - Message to user further explaining reason for top-up failure if available. Max length: 5000. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `initiated_by` - Indicates whether the top-up was initiated by Stripe or by the user. Possible values: `stripe`, `user`. Nullable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `topup`.
   * `payment_method` - The ID of a PaymentMethod representing the payment method used for the top-up. A PaymentMethod of type `us_bank_account` can be used. Nullable. Expandable.

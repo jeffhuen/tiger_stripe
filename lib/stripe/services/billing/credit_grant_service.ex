@@ -3,7 +3,7 @@ defmodule Stripe.Services.Billing.CreditGrantService do
   @moduledoc """
   Credit Grant
 
-  A credit grant is an API resource that documents the allocation of some billing credits to a customer.
+  A credit grant is an API resource that documents the allocation of billing credits to a customer you invoice for a metered subscription.
 
   Related guide: [Billing credits](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits)
   """

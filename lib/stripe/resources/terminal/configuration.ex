@@ -13,7 +13,7 @@ defmodule Stripe.Resources.Terminal.Configuration do
   * `cellular` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `is_account_default` - Whether this Configuration is the default for your account Nullable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `name` - String indicating the name of the Configuration object, set by the user Max length: 5000. Nullable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `terminal.configuration`.
   * `offline` - Expandable.

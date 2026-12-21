@@ -14,7 +14,7 @@ defmodule Stripe.Params.Checkout.SessionCreateParams do
   * `automatic_tax` - Settings for automatic tax lookup for this session and resulting payments, invoices, and subscriptions.
   * `billing_address_collection` - Specify whether Checkout should collect the customer's billing address. Defaults to `auto`. Possible values: `auto`, `required`.
   * `branding_settings` - The branding settings for the Checkout Session. This parameter is not allowed if ui_mode is `elements`.
-  * `cancel_url` - If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website. This parameter is not allowed if ui_mode is `embedded_page` or `elements`.
+  * `cancel_url` - If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website. This parameter is not allowed if ui_mode is `embedded_page` or `elements`. Max length: 5000.
   * `client_reference_id` - A unique string to reference the Checkout Session. This can be a
   customer ID, a cart ID, or similar, and can be used to reconcile the
   session with your internal systems. Max length: 200.
@@ -60,7 +60,7 @@ defmodule Stripe.Params.Checkout.SessionCreateParams do
   For `payment` mode, there is a maximum of 100 line items, however it is recommended to consolidate line items if there are more than a few dozen.
 
   For `subscription` mode, there is a maximum of 20 line items with recurring Prices and 20 line items with one-time Prices. Line items with one-time Prices will be on the initial invoice only.
-  * `locale` - The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. Possible values: `auto`, `bg`, `cs`, `da`, `de`, `el`, `en`, `en-GB`, `es`, `es-419`, `et`, `fi`, `fil`, `fr`, `fr-CA`, `hi-IN`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `lv`, `ms`, `mt`, `nb`, `nl`, `pl`, `pt`, `pt-BR`, `ro`, `ru`, `sk`, `sl`, `sv`, `th`, `tr`, `vi`, `zh`, `zh-HK`, `zh-TW`.
+  * `locale` - The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. Possible values: `ar`, `auto`, `bg`, `cs`, `da`, `de`, `el`, `en`, `en-GB`, `es`, `es-419`, `et`, `fi`, `fil`, `fr`, `fr-CA`, `he`, `hi-IN`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `lv`, `ms`, `mt`, `nb`, `nl`, `pl`, `pt`, `pt-BR`, `ro`, `ru`, `sk`, `sl`, `sv`, `th`, `tr`, `vi`, `zh`, `zh-HK`, `zh-TW`.
   * `managed_payments` - Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](https://docs.stripe.com/api/payment_intents/object), [Invoices](https://docs.stripe.com/api/invoices/object), and [Subscriptions](https://docs.stripe.com/api/subscriptions/object).
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.
   * `mode` - The mode of the Checkout Session. Pass `subscription` if the Checkout Session includes at least one recurring item. Possible values: `payment`, `setup`, `subscription`.
@@ -99,7 +99,7 @@ defmodule Stripe.Params.Checkout.SessionCreateParams do
   * `redirect_on_completion` - This parameter applies to `ui_mode: embedded_page`. Learn more about the [redirect behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`. Possible values: `always`, `if_required`, `never`.
   * `return_url` - The URL to redirect your customer back to after they authenticate or cancel their payment on the
   payment method's app or site. This parameter is required if `ui_mode` is `embedded_page` or `elements`
-  and redirect-based payment methods are enabled on the session.
+  and redirect-based payment methods are enabled on the session. Max length: 5000.
   * `saved_payment_method_options` - Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode.
   * `setup_intent_data` - A subset of parameters to be passed to SetupIntent creation for Checkout Sessions in `setup` mode.
   * `shipping_address_collection` - When set, provides configuration for Checkout to collect a shipping address from a customer.
@@ -107,14 +107,15 @@ defmodule Stripe.Params.Checkout.SessionCreateParams do
   * `submit_type` - Describes the type of transaction being performed by Checkout in order
   to customize relevant text on the page, such as the submit button.
   `submit_type` can only be specified on Checkout Sessions in
-  `payment` or `subscription` mode. If blank or `auto`, `pay` is used.
+  `payment` or `subscription` mode. If blank or `auto`, `pay` is used for
+  `payment` mode sessions and `subscribe` for `subscription` mode sessions.
   You can't set this parameter if `ui_mode` is `elements`. Possible values: `auto`, `book`, `donate`, `pay`, `subscribe`.
   * `subscription_data` - A subset of parameters to be passed to subscription creation for Checkout Sessions in `subscription` mode.
   * `success_url` - The URL to which Stripe should send customers when payment or setup
   is complete.
   This parameter is not allowed if ui_mode is `embedded_page` or `elements`. If you'd like to use
   information from the successful Checkout Session on your page, read the
-  guide on [customizing your success page](https://docs.stripe.com/payments/checkout/custom-success-page).
+  guide on [customizing your success page](https://docs.stripe.com/payments/checkout/custom-success-page). Max length: 5000.
   * `tax_id_collection` - Controls tax ID collection during checkout.
   * `ui_mode` - The UI mode of the Session. Defaults to `hosted_page`. Possible values: `elements`, `embedded_page`, `form`, `hosted_page`.
   * `wallet_options` - Wallet-specific configuration.

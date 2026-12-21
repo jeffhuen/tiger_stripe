@@ -9,7 +9,7 @@ defmodule Stripe.Resources.Issuing.PhysicalBundle do
   @typedoc """
   * `features` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `name` - Friendly display name. Max length: 5000.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `issuing.physical_bundle`.
   * `status` - Whether this physical bundle can be used to create cards. Possible values: `active`, `inactive`, `review`.

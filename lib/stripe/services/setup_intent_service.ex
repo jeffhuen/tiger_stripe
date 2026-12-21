@@ -9,7 +9,7 @@ defmodule Stripe.Services.SetupIntentService do
 
   Create a SetupIntent when you're ready to collect your customer's payment credentials.
   Don't maintain long-lived, unconfirmed SetupIntents because they might not be valid.
-  The SetupIntent transitions through multiple [statuses](https://docs.stripe.com/payments/intents#intent-statuses) as it guides
+  The SetupIntent transitions through multiple [statuses](https://docs.stripe.com/payments/paymentintents/lifecycle#lifecycle) as it guides
   you through the setup process.
 
   Successful SetupIntents result in payment credentials that are optimized for future payments.

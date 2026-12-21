@@ -8,7 +8,7 @@ defmodule Stripe.Services.TestHelpers.ConfirmationTokenService do
   @doc """
   Create a test Confirmation Token
 
-  Creates a test mode Confirmation Token server side for your integration tests.
+  Creates a test Confirmation Token server side for your integration tests.
   """
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.ConfirmationToken.t()} | {:error, Stripe.Error.t()}

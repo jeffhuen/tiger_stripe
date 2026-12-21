@@ -28,7 +28,7 @@ defmodule Stripe.Params.PaymentIntentConfirmParams do
   * `receipt_email` - Email address that the receipt for the resulting payment will be sent to. If `receipt_email` is specified for a payment in live mode, a receipt will be sent regardless of your [email settings](https://dashboard.stripe.com/account/emails).
   * `return_url` - The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site.
   If you'd prefer to redirect to a mobile application, you can alternatively supply an application URI scheme.
-  This parameter is only used for cards and other redirect-based payment methods.
+  This parameter is only used for cards and other redirect-based payment methods. Max length: 2048.
   * `setup_future_usage` - Indicates that you intend to make future payments with this PaymentIntent's payment method.
 
   If you provide a Customer with the PaymentIntent, you can use this parameter to [attach the payment method](https://stripe.com/payments/save-during-payment) to the Customer after the PaymentIntent is confirmed and the customer completes any required actions. If you don't provide a Customer, you can still [attach](https://docs.stripe.com/api/payment_methods/attach) the payment method to a Customer after the transaction completes.

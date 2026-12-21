@@ -15,7 +15,7 @@ defmodule Stripe.Resources.Issuing.Cardholder do
   * `email` - The cardholder's email address. Max length: 5000. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `individual` - Additional information about an `individual` cardholder. Nullable. Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `name` - The cardholder's name. This will be printed on cards issued to them. Max length: 5000.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `issuing.cardholder`.

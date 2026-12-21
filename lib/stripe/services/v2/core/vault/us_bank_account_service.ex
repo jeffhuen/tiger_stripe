@@ -124,7 +124,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
   @doc """
   Update a US Bank Account
 
-  Update a USBankAccount object. This is limited to supplying a previously empty routing_number field.
+  Update a USBankAccount object. This is limited to supplying a previously empty `routing_number` or `fedwire_routing_number` field.
   """
   @spec update(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.V2.Core.Vault.UsBankAccount.t()} | {:error, Stripe.Error.t()}

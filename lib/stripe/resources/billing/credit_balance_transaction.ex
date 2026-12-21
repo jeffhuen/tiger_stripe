@@ -13,7 +13,7 @@ defmodule Stripe.Resources.Billing.CreditBalanceTransaction do
   * `debit` - Debit details for this credit balance transaction. Only present if type is `debit`. Nullable. Expandable.
   * `effective_at` - The effective time of this credit balance transaction. Format: Unix timestamp.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `billing.credit_balance_transaction`.
   * `test_clock` - ID of the test clock this credit balance transaction belongs to. Nullable. Expandable.
   * `type` - The type of credit balance transaction (credit or debit). Possible values: `credit`, `debit`. Nullable.

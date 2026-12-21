@@ -12,7 +12,7 @@ defmodule Stripe.Params.InvoiceListParams do
   * `expand` - Specifies which fields in the response should be expanded.
   * `limit` - A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10.
   * `starting_after` - A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. Max length: 5000.
-  * `status` - The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/billing/invoices/workflow#workflow-overview) Possible values: `draft`, `open`, `paid`, `uncollectible`, `void`.
+  * `status` - The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/invoicing/overview#invoice-statuses) Possible values: `draft`, `open`, `paid`, `uncollectible`, `void`.
   * `subscription` - Only return invoices for the subscription specified by this subscription ID. Max length: 5000.
   """
   @type t :: %__MODULE__{}

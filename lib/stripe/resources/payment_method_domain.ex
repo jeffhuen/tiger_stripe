@@ -19,7 +19,7 @@ defmodule Stripe.Resources.PaymentMethodDomain do
   * `id` - Unique identifier for the object. Max length: 5000.
   * `klarna` - Expandable.
   * `link` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `payment_method_domain`.
   * `paypal` - Expandable.
   """

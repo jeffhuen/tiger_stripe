@@ -11,7 +11,7 @@ defmodule Stripe.Params.Identity.VerificationSessionCreateParams do
   * `related_customer` - Customer ID Max length: 5000.
   * `related_customer_account` - The ID of the Account representing a customer. Max length: 5000.
   * `related_person` - Tokens referencing a Person resource and its associated account.
-  * `return_url` - The URL that the user will be redirected to upon completing the verification flow.
+  * `return_url` - The URL that the user will be redirected to upon completing the verification flow. Max length: 2048.
   * `type` - The type of [verification check](https://docs.stripe.com/identity/verification-checks) to be performed. You must provide a `type` if not passing `verification_flow`. Possible values: `document`, `id_number`.
   * `verification_flow` - The ID of a verification flow from the Dashboard. See https://docs.stripe.com/identity/verification-flows. Max length: 5000.
   """

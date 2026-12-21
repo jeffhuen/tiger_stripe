@@ -141,6 +141,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
           },
           "handle_failure" => %{
             fields: %{
+              "failure_message" => :scalar,
               "failure_reason" => :scalar
             }
           },

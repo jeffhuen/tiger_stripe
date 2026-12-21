@@ -26,7 +26,7 @@ defmodule Stripe.Services.Billing.AlertService do
   @doc """
   Archive a billing alert
 
-  Archives this alert, removing it from the list view and APIs. This is non-reversible.
+  Archives this alert, removing it from the list view and list results. You can still retrieve an archived alert, but you can’t reactivate it. This is non-reversible.
   """
   @spec archive(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Billing.Alert.t()} | {:error, Stripe.Error.t()}

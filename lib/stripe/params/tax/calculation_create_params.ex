@@ -10,7 +10,7 @@ defmodule Stripe.Params.Tax.CalculationCreateParams do
   * `line_items` - A list of items the customer is purchasing. You can pass up to 100 line items, or 1,000 if your account has an increased limit.
   * `ship_from_details` - Details about the address from which the goods are being shipped.
   * `shipping_cost` - Shipping cost details to be used for the calculation.
-  * `tax_date` - The calculation uses the tax rules and rates that are in effect at this timestamp. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
+  * `tax_date` - The calculation uses the tax rules and rates that are in effect at this timestamp, expressed in seconds since the Unix epoch (January 1, 1970, at 00:00 UTC). Stripe Tax interprets this timestamp in each taxing jurisdiction's timezone to determine the applicable rules and rates. You can use a date up to 31 days in the past or up to 31 days in the future. If you use a future date, Stripe doesn't guarantee that the expected tax rules and rate being used match the actual rules and rate that will be in effect on that date. We deploy tax changes before their effective date, but not within a fixed window.
   """
   @type t :: %__MODULE__{}
 

@@ -6,8 +6,9 @@ defmodule Stripe.Resources.Account do
   For new integrations, we recommend using the [Accounts v2 API](https://docs.stripe.com/api/v2/core/accounts), in place of /v1/accounts and /v1/customers to represent a user.
 
   This is an object representing a Stripe account. You can retrieve it to see
-  properties on the account like its current requirements or if the account is
-  enabled to make live charges or receive payouts.
+  properties on the account like whether the account is enabled to make live charges
+  or receive payouts. Connect platforms can also retrieve a connected account to see
+  its current requirements.
 
   For accounts where [controller.requirement_collection](https://docs.stripe.com/api/accounts/object#account_object-controller-requirement_collection)
   is `application`, which includes Custom accounts, the properties below are always
@@ -190,6 +191,7 @@ defmodule Stripe.Resources.Account do
           "upi_payments" => :scalar,
           "us_bank_account_ach_payments" => :scalar,
           "us_bank_transfer_payments" => :scalar,
+          "vipps_payments" => :scalar,
           "wero_payments" => :scalar,
           "zip_payments" => :scalar
         }

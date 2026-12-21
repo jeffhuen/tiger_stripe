@@ -6,7 +6,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.CardService do
   alias Stripe.Client
 
   @doc """
-  Deliver a testmode card
+  Deliver a card in a sandbox
 
   Updates the shipping status of the specified Issuing `Card` object to `delivered`.
   """
@@ -22,7 +22,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.CardService do
   end
 
   @doc """
-  Fail a testmode card
+  Fail a card in a sandbox
 
   Updates the shipping status of the specified Issuing `Card` object to `failure`.
   """
@@ -38,7 +38,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.CardService do
   end
 
   @doc """
-  Return a testmode card
+  Return a card in a sandbox
 
   Updates the shipping status of the specified Issuing `Card` object to `returned`.
   """
@@ -54,7 +54,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.CardService do
   end
 
   @doc """
-  Ship a testmode card
+  Ship a card in a sandbox
 
   Updates the shipping status of the specified Issuing `Card` object to `shipped`.
   """
@@ -70,7 +70,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.CardService do
   end
 
   @doc """
-  Submit a testmode card
+  Submit a card in a sandbox
 
   Updates the shipping status of the specified Issuing `Card` object to `submitted`. This method requires Stripe Version ‘2024-09-30.acacia’ or later.
   """

@@ -6,7 +6,7 @@ defmodule Stripe.Resources.FinancialAccount do
 
   @typedoc """
   * `id` - The FinancialAccount ID. Max length: 5000.
-  * `network` - The rails the ReceivedCredit was sent over. A FinancialAccount can only send funds over `stripe`. Possible values: `stripe`.
+  * `network` - The rails used to move the funds. A FinancialAccount can only move funds over `stripe`. Possible values: `stripe`.
   """
   @type t :: %__MODULE__{}
 

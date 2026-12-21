@@ -2,6 +2,8 @@
 defmodule Stripe.Services.PaymentIntentAmountDetailsLineItemService do
   @moduledoc """
   PaymentIntent LineItem
+
+  A line item of a given PaymentIntent.
   """
   alias Stripe.Client
 
