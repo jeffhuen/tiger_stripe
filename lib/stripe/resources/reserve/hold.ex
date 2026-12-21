@@ -15,7 +15,7 @@ defmodule Stripe.Resources.Reserve.Hold do
   * `destination` - The balance destination to which the reserved funds are sent. Possible values: `other`, `risk_reserved`, `settlement_reserved`.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `is_releasable` - Whether there are any funds available to release on this ReserveHold. Note that if the ReserveHold is in the process of being released, this could be false, even though the funds haven't been fully released yet.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `reserve.hold`.
   * `reason` - The reason for the ReserveHold. Possible values: `charge`, `standalone`.

@@ -6,7 +6,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.TransactionService do
   alias Stripe.Client
 
   @doc """
-  Create a test-mode force capture
+  Create a force capture in a sandbox
 
   Allows the user to capture an arbitrary amount, also known as a forced capture.
   """
@@ -22,7 +22,7 @@ defmodule Stripe.Services.TestHelpers.Issuing.TransactionService do
   end
 
   @doc """
-  Create a test-mode unlinked refund
+  Create an unlinked refund in a sandbox
 
   Allows the user to refund an arbitrary amount, also known as a unlinked refund.
   """
@@ -38,9 +38,9 @@ defmodule Stripe.Services.TestHelpers.Issuing.TransactionService do
   end
 
   @doc """
-  Refund a test-mode transaction
+  Refund a transaction in a sandbox
 
-  Refund a test-mode Transaction.
+  Refund a Transaction in a sandbox.
   """
   @spec refund(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Issuing.Transaction.t()} | {:error, Stripe.Error.t()}

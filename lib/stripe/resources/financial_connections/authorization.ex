@@ -9,7 +9,7 @@ defmodule Stripe.Resources.FinancialConnections.Authorization do
   @typedoc """
   * `id` - Unique identifier for the object. Max length: 5000.
   * `institution_name` - The name of the institution that this authorization belongs to. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `financial_connections.authorization`.
   * `status` - The status of the connection to the Authorization. Possible values: `active`, `inactive`.
   * `status_details` - Expandable.

@@ -14,6 +14,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.InboundTransfer do
   * `from` - A nested object containing information about the origin of the InboundTransfer.
   * `id` - Unique identifier for the InboundTransfer.
   * `livemode` - Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
+  * `metadata` - Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `object` - String representing the object's type. Objects of the same type share the same value of the object field. Possible values: `v2.money_management.inbound_transfer`.
   * `to` - A nested object containing information about the destination of the InboundTransfer.
   * `transfer_history` - A list of history objects, representing changes in the state of the InboundTransfer. The most recent entry's type indicates the current status of the InboundTransfer.
@@ -27,6 +28,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.InboundTransfer do
     :from,
     :id,
     :livemode,
+    :metadata,
     :object,
     :to,
     :transfer_history

@@ -12,7 +12,7 @@ defmodule Stripe.Resources.Issuing.Token do
   * `device_fingerprint` - The hashed ID derived from the device ID from the card network associated with the token. Max length: 5000. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `last4` - The last four digits of the token. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `network` - The token service provider / card network associated with the token. Possible values: `mastercard`, `visa`.
   * `network_data` - Expandable.
   * `network_updated_at` - Time at which the token was last updated by the card network. Measured in seconds since the Unix epoch. Format: Unix timestamp.

@@ -47,7 +47,7 @@ defmodule Stripe.Resources.PaymentMethod do
   * `konbini` - Expandable.
   * `kr_card` - Expandable.
   * `link` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `mb_way` - Expandable.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Nullable.
   * `mobilepay` - Expandable.
@@ -76,10 +76,11 @@ defmodule Stripe.Resources.PaymentMethod do
   * `sunbit` - Expandable.
   * `swish` - Expandable.
   * `twint` - Expandable.
-  * `type` - The type of the PaymentMethod. An additional hash is included on the PaymentMethod with a name matching this value. It contains additional information specific to the PaymentMethod type. Possible values: `acss_debit`, `affirm`, `afterpay_clearpay`, `alipay`, `alma`, `amazon_pay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `billie`, `bizum`, `blik`, `boleto`, `card`, `card_present`, `cashapp`, `crypto`, `custom`, `customer_balance`, `eps`, `fpx`, `giropay`, `grabpay`, `ideal`, `interac_present`, `kakao_pay`, `klarna`, `konbini`, `kr_card`, `link`, `mb_way`, `mobilepay`, `multibanco`, `naver_pay`, `nz_bank_account`, `oxxo`, `p24`, `pay_by_bank`, `payco`, `paynow`, `paypal`, `paypay`, `payto`, `pix`, `promptpay`, `revolut_pay`, `samsung_pay`, `satispay`, `scalapay`, `sepa_debit`, `sequra`, `sofort`, `sunbit`, `swish`, `twint`, `upi`, `us_bank_account`, `wechat_pay`, `zip`.
+  * `type` - The type of the PaymentMethod. An additional hash is included on the PaymentMethod with a name matching this value. It contains additional information specific to the PaymentMethod type. Possible values: `acss_debit`, `affirm`, `afterpay_clearpay`, `alipay`, `alma`, `amazon_pay`, `au_becs_debit`, `bacs_debit`, `bancontact`, `billie`, `bizum`, `blik`, `boleto`, `card`, `card_present`, `cashapp`, `crypto`, `custom`, `customer_balance`, `eps`, `fpx`, `giropay`, `grabpay`, `ideal`, `interac_present`, `kakao_pay`, `klarna`, `konbini`, `kr_card`, `link`, `mb_way`, `mobilepay`, `multibanco`, `naver_pay`, `nz_bank_account`, `oxxo`, `p24`, `pay_by_bank`, `payco`, `paynow`, `paypal`, `paypay`, `payto`, `pix`, `promptpay`, `revolut_pay`, `samsung_pay`, `satispay`, `scalapay`, `sepa_debit`, `sequra`, `sofort`, `sunbit`, `swish`, `twint`, `upi`, `us_bank_account`, `wechat_pay`, `wero`, `zip`.
   * `upi` - Expandable.
   * `us_bank_account` - Expandable.
   * `wechat_pay` - Expandable.
+  * `wero` - Expandable.
   * `zip` - Expandable.
   """
   @type t :: %__MODULE__{}
@@ -154,6 +155,7 @@ defmodule Stripe.Resources.PaymentMethod do
     :upi,
     :us_bank_account,
     :wechat_pay,
+    :wero,
     :zip
   ]
 
@@ -223,6 +225,7 @@ defmodule Stripe.Resources.PaymentMethod do
       "upi",
       "us_bank_account",
       "wechat_pay",
+      "wero",
       "zip"
     ]
 
@@ -587,7 +590,8 @@ defmodule Stripe.Resources.PaymentMethod do
       "payco" => {:resource, Stripe.Resources.Payco},
       "samsung_pay" => {:resource, Stripe.Resources.SamsungPay},
       "scalapay" => {:resource, Stripe.Resources.Scalapay},
-      "sequra" => {:resource, Stripe.Resources.Sequra}
+      "sequra" => {:resource, Stripe.Resources.Sequra},
+      "wero" => {:resource, Stripe.Resources.Wero}
     }
   end
 end

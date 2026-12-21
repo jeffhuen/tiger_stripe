@@ -7,6 +7,8 @@ defmodule Stripe.Services.ConfirmationTokenService do
   to your server for confirming a PaymentIntent or SetupIntent. If the confirmation
   is successful, values present on the ConfirmationToken are written onto the Intent.
 
+  If unused, the ConfirmationToken expires 12 hours after creation.
+
   To learn more about how to use ConfirmationToken, visit the related guides:
   - [Finalize payments on the server](https://docs.stripe.com/payments/finalize-payments-on-the-server)
   - [Build two-step confirmation](https://docs.stripe.com/payments/build-a-two-step-confirmation).

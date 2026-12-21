@@ -1,0 +1,21 @@
+# File generated from our OpenAPI spec
+defmodule Stripe.Events.V1SourceMandateNotificationSubmittedEvent do
+  @moduledoc """
+  Occurs whenever a mandate notification is successfully submitted.
+  """
+
+  defstruct [
+    :changes,
+    :context,
+    :created,
+    :data,
+    :id,
+    :livemode,
+    :object,
+    :reason,
+    :snapshot_event,
+    :type
+  ]
+
+  def lookup_type, do: "v1.source.mandate_notification.submitted"
+end

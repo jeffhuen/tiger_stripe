@@ -11,6 +11,8 @@ defmodule Stripe.Services.SourceTransactionService do
   alias Stripe.Client
 
   @doc """
+  List source transactions
+
   List source transactions for a given source.
   """
   @spec source_transactions(Client.t(), String.t(), map(), keyword()) ::

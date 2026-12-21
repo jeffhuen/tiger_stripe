@@ -24,7 +24,7 @@ defmodule Stripe.Resources.PaymentRecord do
   * `description` - An arbitrary string attached to the object. Often useful for displaying to users. Max length: 5000. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `latest_payment_attempt_record` - ID of the latest Payment Attempt Record attached to this Payment Record. Max length: 5000. Nullable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `payment_record`.
   * `payment_method_details` - Information about the Payment Method debited for this payment. Nullable. Expandable.
@@ -340,7 +340,11 @@ defmodule Stripe.Resources.PaymentRecord do
                   },
                   "dynamic_last4" => :scalar,
                   "google_pay" => :scalar,
-                  "link" => :scalar,
+                  "link" => %{
+                    fields: %{
+                      "funding_source_group" => :scalar
+                    }
+                  },
                   "type" => :scalar
                 }
               }
@@ -500,7 +504,56 @@ defmodule Stripe.Resources.PaymentRecord do
           "link" => %{
             fields: %{
               "country" => :scalar,
-              "funding_source_group" => :scalar
+              "funding_source_group" => :scalar,
+              "funding_sources" =>
+                {:list,
+                 %{
+                   fields: %{
+                     "card" => %{
+                       fields: %{
+                         "authorization_code" => :scalar,
+                         "brand" => :scalar,
+                         "checks" => %{
+                           fields: %{
+                             "address_line1_check" => :scalar,
+                             "address_postal_code_check" => :scalar,
+                             "cvc_check" => :scalar
+                           }
+                         },
+                         "country" => :scalar,
+                         "description" => :scalar,
+                         "exp_month" => :scalar,
+                         "exp_year" => :scalar,
+                         "fingerprint" => :scalar,
+                         "funding" => :scalar,
+                         "iin" => :scalar,
+                         "issuer" => :scalar,
+                         "last4" => :scalar,
+                         "network" => :scalar,
+                         "network_advice_code" => :scalar,
+                         "network_decline_code" => :scalar,
+                         "network_token" => %{
+                           fields: %{
+                             "used" => :scalar
+                           }
+                         },
+                         "network_transaction_id" => :scalar,
+                         "three_d_secure" => %{
+                           fields: %{
+                             "authentication_flow" => :scalar,
+                             "electronic_commerce_indicator" => :scalar,
+                             "exemption_indicator" => :scalar,
+                             "exemption_indicator_applied" => :scalar,
+                             "result" => :scalar,
+                             "result_reason" => :scalar,
+                             "version" => :scalar
+                           }
+                         }
+                       }
+                     },
+                     "type" => :scalar
+                   }
+                 }}
             }
           },
           "mb_way" => {:resource, Stripe.Resources.MbWay},
@@ -703,6 +756,7 @@ defmodule Stripe.Resources.PaymentRecord do
               "transaction_id" => :scalar
             }
           },
+          "wero" => {:resource, Stripe.Resources.Wero},
           "zip" => :scalar
         }
       },

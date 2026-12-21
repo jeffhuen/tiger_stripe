@@ -8,7 +8,7 @@ defmodule Stripe.Resources.Billing.AlertTriggered do
   * `alert` - Expandable.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `customer` - ID of customer for which the alert triggered Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `billing.alert_triggered`.
   * `value` - The value triggering the alert
   """

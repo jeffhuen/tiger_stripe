@@ -19,7 +19,7 @@ defmodule Stripe.Resources.Treasury.ReceivedDebit do
   * `id` - Unique identifier for the object. Max length: 5000.
   * `initiating_payment_method_details` - Expandable.
   * `linked_flows` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `network` - The network used for the ReceivedDebit. Possible values: `ach`, `card`, `stripe`.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `treasury.received_debit`.
   * `reversal_details` - Details describing when a ReceivedDebit might be reversed. Nullable. Expandable.

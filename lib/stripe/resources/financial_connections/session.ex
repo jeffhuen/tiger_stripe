@@ -14,7 +14,7 @@ defmodule Stripe.Resources.FinancialConnections.Session do
   * `filters` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `limits` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `manual_entry` - Expandable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `financial_connections.session`.
   * `permissions` - Permissions requested for accounts collected during this session.

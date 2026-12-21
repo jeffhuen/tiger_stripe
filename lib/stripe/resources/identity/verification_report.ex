@@ -23,7 +23,7 @@ defmodule Stripe.Resources.Identity.VerificationReport do
   * `email` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `id_number` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `identity.verification_report`.
   * `options` - Expandable.
   * `phone` - Expandable.

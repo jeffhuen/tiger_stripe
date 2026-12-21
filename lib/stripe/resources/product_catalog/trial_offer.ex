@@ -15,7 +15,7 @@ defmodule Stripe.Resources.ProductCatalog.TrialOffer do
   * `duration` - Expandable.
   * `end_behavior` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `nickname` - A brief description of the trial offer, hidden from customers. Max length: 255. Nullable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `product_catalog.trial_offer`.
   * `price` - The price during the trial offer. Expandable.

@@ -3,7 +3,7 @@ defmodule Stripe.Params.SubscriptionScheduleListParams do
   @moduledoc "Parameters for subscription schedule list."
 
   @typedoc """
-  * `canceled_at` - Only return subscription schedules that were created canceled the given date interval.
+  * `canceled_at` - Only return subscription schedules that were canceled during the given date interval.
   * `completed_at` - Only return subscription schedules that completed during the given date interval.
   * `created` - Only return subscription schedules that were created during the given date interval.
   * `customer` - Only return subscription schedules for the given customer. The response will not include subscription schedules for customers with a test clock attached if this parameter is not set. Max length: 5000.

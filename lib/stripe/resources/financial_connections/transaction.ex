@@ -12,7 +12,7 @@ defmodule Stripe.Resources.FinancialConnections.Transaction do
   * `currency` - Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). Max length: 5000.
   * `description` - The description of this transaction. Max length: 5000.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `financial_connections.transaction`.
   * `status` - The status of the transaction. Possible values: `pending`, `posted`, `void`.
   * `status_transitions` - Expandable.

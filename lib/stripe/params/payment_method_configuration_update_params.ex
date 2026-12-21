@@ -67,6 +67,7 @@ defmodule Stripe.Params.PaymentMethodConfigurationUpdateParams do
   * `upi` - Unified Payment Interface (UPI) is India's leading payment method with exponential growth since it launched in 2016.
   * `us_bank_account` - Stripe users in the United States can accept ACH direct debit payments from customers with a US bank account using the Automated Clearing House (ACH) payments system operated by Nacha. Check this [page](https://docs.stripe.com/payments/ach-direct-debit) for more details.
   * `wechat_pay` - WeChat, owned by Tencent, is China's leading mobile app with over 1 billion monthly active users. Chinese consumers can use WeChat Pay to pay for goods and services inside of businesses' apps and websites. WeChat Pay users buy most frequently in gaming, e-commerce, travel, online education, and food/nutrition. Check this [page](https://docs.stripe.com/payments/wechat-pay) for more details.
+  * `wero` - Wero is a pan-European payment method that enables secure and instant money transfers between bank accounts. Learn more about the [Wero](https://docs.stripe.com/payments/wero) payment method.
   * `zip` - Zip gives your customers a way to split purchases over a series of payments. Check this [page](https://docs.stripe.com/payments/zip) for more details like country availability.
   """
   @type t :: %__MODULE__{}
@@ -136,6 +137,7 @@ defmodule Stripe.Params.PaymentMethodConfigurationUpdateParams do
     :upi,
     :us_bank_account,
     :wechat_pay,
+    :wero,
     :zip
   ]
 end

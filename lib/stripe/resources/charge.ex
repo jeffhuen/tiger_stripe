@@ -32,7 +32,7 @@ defmodule Stripe.Resources.Charge do
   * `id` - Unique identifier for the object. Max length: 5000.
   * `invoice` - ID of the invoice this charge is for if one exists. Nullable.
   * `level3` - Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `charge`.
   * `on_behalf_of` - The account (if any) the charge was made on behalf of without triggering an automatic transfer. See the [Connect documentation](https://docs.stripe.com/connect/separate-charges-and-transfers) for details. Nullable. Expandable.
@@ -893,6 +893,7 @@ defmodule Stripe.Resources.Charge do
               "transaction_id" => :scalar
             }
           },
+          "wero" => {:resource, Stripe.Resources.Wero},
           "zip" => :scalar
         }
       },

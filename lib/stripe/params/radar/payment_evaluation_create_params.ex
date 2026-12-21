@@ -8,6 +8,7 @@ defmodule Stripe.Params.Radar.PaymentEvaluationCreateParams do
   * `expand` - Specifies which fields in the response should be expanded.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`.
   * `payment_details` - Details about the payment.
+  * `requested_signals` - The signals to return in the Payment Evaluation response. Must include `fraudulent_payment`. If omitted for a tokenized card payment, the default signals are `fraudulent_payment`, `fraudulent_dispute`, and `early_fraud_warning`.
   """
   @type t :: %__MODULE__{}
 
@@ -16,6 +17,7 @@ defmodule Stripe.Params.Radar.PaymentEvaluationCreateParams do
     :customer_details,
     :expand,
     :metadata,
-    :payment_details
+    :payment_details,
+    :requested_signals
   ]
 end

@@ -7,12 +7,13 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
   """
 
   @typedoc """
+  * `additional_details` - Expandable.
   * `client_device_metadata_details` - Expandable.
   * `created_at` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `customer_details` - Expandable.
   * `events` - Event information associated with the payment evaluation, such as refunds, dispute, early fraud warnings, or user interventions. Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Nullable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `radar.payment_evaluation`.
   * `outcome` - Indicates the final outcome for the payment evaluation. Nullable. Expandable.
@@ -23,6 +24,7 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
   @type t :: %__MODULE__{}
 
   defstruct [
+    :additional_details,
     :client_device_metadata_details,
     :created_at,
     :customer_details,
@@ -42,6 +44,7 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
 
   def expandable_fields,
     do: [
+      "additional_details",
       "client_device_metadata_details",
       "customer_details",
       "events",
@@ -52,6 +55,15 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
 
   def __nested_fields__ do
     %{
+      "additional_details" => %{
+        fields: %{
+          "name_verification" => %{
+            fields: %{
+              "outcome" => :scalar
+            }
+          }
+        }
+      },
       "client_device_metadata_details" => %{
         fields: %{
           "radar_session" => :scalar
@@ -201,6 +213,20 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
       },
       "signals" => %{
         fields: %{
+          "bot" => %{
+            fields: %{
+              "evaluated_at" => :scalar,
+              "risk_level" => :scalar,
+              "score" => :scalar
+            }
+          },
+          "card_testing" => %{
+            fields: %{
+              "evaluated_at" => :scalar,
+              "risk_level" => :scalar,
+              "score" => :scalar
+            }
+          },
           "early_fraud_warning" => %{
             fields: %{
               "evaluated_at" => :scalar,

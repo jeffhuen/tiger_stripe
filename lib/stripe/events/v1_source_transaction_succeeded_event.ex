@@ -1,0 +1,21 @@
+# File generated from our OpenAPI spec
+defmodule Stripe.Events.V1SourceTransactionSucceededEvent do
+  @moduledoc """
+  Occurs whenever a source transaction is confirmed.
+  """
+
+  defstruct [
+    :changes,
+    :context,
+    :created,
+    :data,
+    :id,
+    :livemode,
+    :object,
+    :reason,
+    :snapshot_event,
+    :type
+  ]
+
+  def lookup_type, do: "v1.source.transaction.succeeded"
+end

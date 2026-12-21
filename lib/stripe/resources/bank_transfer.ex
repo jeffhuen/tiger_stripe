@@ -7,7 +7,7 @@ defmodule Stripe.Resources.BankTransfer do
   @typedoc """
   * `country` - The country of the bank account to fund Max length: 5000.
   * `financial_addresses` - A list of financial addresses that can be used to fund a particular balance Expandable.
-  * `type` - The bank_transfer type Possible values: `eu_bank_transfer`, `jp_bank_transfer`.
+  * `type` - The bank_transfer type Possible values: `eu_bank_transfer`, `gb_bank_transfer`, `jp_bank_transfer`, `mx_bank_transfer`, `us_bank_transfer`.
   """
   @type t :: %__MODULE__{}
 

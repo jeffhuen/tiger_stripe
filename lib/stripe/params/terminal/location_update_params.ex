@@ -7,6 +7,7 @@ defmodule Stripe.Params.Terminal.LocationUpdateParams do
   * `address_kana` - The Kana variation of the full address of the location (Japan only).
   * `address_kanji` - The Kanji variation of the full address of the location (Japan only).
   * `configuration_overrides` - The ID of a configuration that will be used to customize all readers in this location.
+  * `device_deploy_groups` - An array of device deploy groups.
   * `display_name` - A name for the location.
   * `display_name_kana` - The Kana variation of the name for the location (Japan only).
   * `display_name_kanji` - The Kanji variation of the name for the location (Japan only).
@@ -21,6 +22,7 @@ defmodule Stripe.Params.Terminal.LocationUpdateParams do
     :address_kana,
     :address_kanji,
     :configuration_overrides,
+    :device_deploy_groups,
     :display_name,
     :display_name_kana,
     :display_name_kanji,

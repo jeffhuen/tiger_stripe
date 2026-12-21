@@ -9,7 +9,7 @@ defmodule Stripe.Resources.Billing.MeterEventAdjustment do
   @typedoc """
   * `cancel` - Specifies which event to cancel. Nullable. Expandable.
   * `event_name` - The name of the meter event. Corresponds with the `event_name` field on a meter. Max length: 100.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `billing.meter_event_adjustment`.
   * `status` - The meter event adjustment's status. Possible values: `complete`, `pending`.
   * `type` - Specifies whether to cancel a single event or a range of events for a time period. Time period cancellation is not supported yet. Possible values: `cancel`.

@@ -9,7 +9,7 @@ defmodule Stripe.Services.Reporting.ReportTypeService do
   [API Access to Reports documentation](https://docs.stripe.com/reporting/statements/api)
   for those Report Type IDs, along with required and optional parameters.
 
-  Note that certain report types can only be run based on your live-mode data (not test-mode
+  Certain report types can only be run based on your live-mode data (not sandbox
   data), and will error when queried without a [live-mode API key](https://docs.stripe.com/keys#test-live-modes).
   """
   alias Stripe.Client

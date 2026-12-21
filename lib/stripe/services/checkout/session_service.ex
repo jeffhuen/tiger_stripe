@@ -83,7 +83,7 @@ defmodule Stripe.Services.Checkout.SessionService do
 
   Updates a Checkout Session object.
 
-  Related guide: [Dynamically update a Checkout Session](https://stripe.com/payments/advanced/dynamic-updates)
+  Related guide: [Dynamically update a Checkout Session](https://stripe.com/payments/checkout/dynamic-updates)
   """
   @spec update(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Checkout.Session.t()} | {:error, Stripe.Error.t()}

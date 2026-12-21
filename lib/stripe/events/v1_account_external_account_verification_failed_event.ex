@@ -1,0 +1,21 @@
+# File generated from our OpenAPI spec
+defmodule Stripe.Events.V1AccountExternalAccountVerificationFailedEvent do
+  @moduledoc """
+  Occurs whenever an external account's verification fails.
+  """
+
+  defstruct [
+    :changes,
+    :context,
+    :created,
+    :data,
+    :id,
+    :livemode,
+    :object,
+    :reason,
+    :snapshot_event,
+    :type
+  ]
+
+  def lookup_type, do: "v1.account.external_account.verification_failed"
+end

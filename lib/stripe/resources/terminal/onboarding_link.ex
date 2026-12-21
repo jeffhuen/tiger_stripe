@@ -11,7 +11,7 @@ defmodule Stripe.Resources.Terminal.OnboardingLink do
   * `link_type` - The type of link being generated. Possible values: `apple_terms_and_conditions`.
   * `object` - Possible values: `terminal.onboarding_link`.
   * `on_behalf_of` - Stripe account ID to generate the link for. Max length: 5000. Nullable.
-  * `redirect_url` - The link passed back to the user for their onboarding. Max length: 5000.
+  * `redirect_url` - The link passed back to the user for their onboarding. This URL expires 30 minutes after creation. If it expires, create a new onboarding link. Max length: 5000.
   """
   @type t :: %__MODULE__{}
 

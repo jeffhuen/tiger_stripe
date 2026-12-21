@@ -22,7 +22,7 @@ defmodule Stripe.Resources.Apps.Install do
   * `endpoints_granted` - The endpoint URLs authorized by the installer.
   * `endpoints_pending` - The endpoint URLs requested by the latest app version that the installer has not authorized.
   * `id` - Unique identifier for the object. Max length: 5000.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `apps.install`.
   * `permissions_granted` - The permissions authorized by the installer.
   * `permissions_pending` - The permissions requested by the latest app version that the installer has not authorized.

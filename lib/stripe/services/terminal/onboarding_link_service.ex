@@ -11,6 +11,7 @@ defmodule Stripe.Services.Terminal.OnboardingLinkService do
   Create an Onboarding Link
 
   Creates a new `OnboardingLink` object that contains a redirect_url used for onboarding onto Tap to Pay on iPhone.
+  The returned URL expires 30 minutes after creation.
   """
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.Terminal.OnboardingLink.t()} | {:error, Stripe.Error.t()}

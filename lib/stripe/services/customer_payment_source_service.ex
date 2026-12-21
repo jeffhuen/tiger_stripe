@@ -42,6 +42,8 @@ defmodule Stripe.Services.CustomerPaymentSourceService do
   end
 
   @doc """
+  List customer sources
+
   List sources for a specified customer.
   """
   @spec list(Client.t(), String.t(), map(), keyword()) ::

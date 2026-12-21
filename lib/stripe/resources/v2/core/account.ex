@@ -23,6 +23,7 @@ defmodule Stripe.Resources.V2.Core.Account do
   * `livemode` - Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
   * `metadata` - Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
   * `object` - String representing the object's type. Objects of the same type share the same value of the object field. Possible values: `v2.core.account`.
+  * `rejection` - Information about the rejection of the Account. Null if the platform has not rejected the Account.
   * `requirements` - Information about the active requirements for the Account, including what information needs to be collected, and by when.
   """
   @type t :: %__MODULE__{}
@@ -43,6 +44,7 @@ defmodule Stripe.Resources.V2.Core.Account do
     :livemode,
     :metadata,
     :object,
+    :rejection,
     :requirements
   ]
 
@@ -843,6 +845,19 @@ defmodule Stripe.Resources.V2.Core.Account do
                          }}
                     }
                   },
+                  "wero_payments" => %{
+                    fields: %{
+                      "status" => :scalar,
+                      "status_details" =>
+                        {:list,
+                         %{
+                           fields: %{
+                             "code" => :scalar,
+                             "resolution" => :scalar
+                           }
+                         }}
+                    }
+                  },
                   "zip_payments" => %{
                     fields: %{
                       "status" => :scalar,
@@ -1042,6 +1057,19 @@ defmodule Stripe.Resources.V2.Core.Account do
                              }}
                         }
                       },
+                      "sepa_instant" => %{
+                        fields: %{
+                          "status" => :scalar,
+                          "status_details" =>
+                            {:list,
+                             %{
+                               fields: %{
+                                 "code" => :scalar,
+                                 "resolution" => :scalar
+                               }
+                             }}
+                        }
+                      },
                       "swift" => %{
                         fields: %{
                           "status" => :scalar,
@@ -1120,6 +1148,7 @@ defmodule Stripe.Resources.V2.Core.Account do
           },
           "responsibilities" => %{
             fields: %{
+              "application_controller" => :scalar,
               "fees_collector" => :scalar,
               "losses_collector" => :scalar,
               "requirements_collector" => :scalar
@@ -1652,6 +1681,15 @@ defmodule Stripe.Resources.V2.Core.Account do
               },
               "surname" => :scalar,
               "updated" => :scalar
+            }
+          }
+        }
+      },
+      "rejection" => %{
+        fields: %{
+          "platform_rejection" => %{
+            fields: %{
+              "reason" => :scalar
             }
           }
         }

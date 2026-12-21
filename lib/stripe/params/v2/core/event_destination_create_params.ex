@@ -17,6 +17,9 @@ defmodule Stripe.Params.V2.Core.EventDestinationCreateParams do
   * `metadata` - User-defined key/value data for the destination.
   * `name` - A user-defined label for identifying the destination.
   * `snapshot_api_version` - For snapshot events only, the Stripe API version used to render event objects; do not provide this for thin events.
+  * `status` - The initial status of the destination. Defaults to `enabled`. A destination created as
+  `disabled` receives no delivery attempts until it is enabled. After creation, use the enable
+  and disable actions to change the status. Possible values: `disabled`, `enabled`.
   * `type` - The delivery transport. Chosen when the destination is created and cannot be changed by update. Possible values: `amazon_eventbridge`, `azure_event_grid`, `webhook_endpoint`.
   * `webhook_endpoint` - Delivery target for the webhook endpoint. Live mode requires HTTPS; sandbox mode also supports HTTP.
   """
@@ -33,6 +36,7 @@ defmodule Stripe.Params.V2.Core.EventDestinationCreateParams do
     :metadata,
     :name,
     :snapshot_api_version,
+    :status,
     :type,
     :webhook_endpoint
   ]

@@ -5,7 +5,7 @@ defmodule Stripe.Resources.InvoicePayment do
 
   Invoice Payments represent payments made against invoices. Invoice Payments can
   be accessed in two ways:
-  1. By expanding the `payments` field on the [Invoice](https://docs.stripe.com/api#invoice) resource.
+  1. By expanding the `payments` field on the [Invoice](https://docs.stripe.com/api/invoices/object#invoice_object-payments) resource.
   2. By using the Invoice Payment retrieve and list endpoints.
 
   Invoice Payments include the mapping between payment objects, such as Payment Intent, and Invoices.
@@ -21,7 +21,7 @@ defmodule Stripe.Resources.InvoicePayment do
   * `id` - Unique identifier for the object. Max length: 5000.
   * `invoice` - The invoice that was paid. Expandable.
   * `is_default` - Stripe automatically creates a default InvoicePayment when the invoice is finalized, and keeps it synchronized with the invoice’s `amount_remaining`. The PaymentIntent associated with the default payment can’t be edited or canceled directly.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `invoice_payment`.
   * `payment` - Expandable.
   * `status` - The status of the payment, one of `open`, `paid`, or `canceled`. Max length: 5000.

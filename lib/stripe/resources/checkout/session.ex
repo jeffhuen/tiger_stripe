@@ -64,8 +64,8 @@ defmodule Stripe.Resources.Checkout.Session do
   * `invoice` - ID of the invoice created by the Checkout Session, if it exists. Nullable. Expandable.
   * `invoice_creation` - Details on the state of invoice creation for the Checkout Session. Nullable. Expandable.
   * `line_items` - The line items purchased by the customer. Expandable.
-  * `livemode` - If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.
-  * `locale` - The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. Possible values: `auto`, `bg`, `cs`, `da`, `de`, `el`, `en`, `en-GB`, `es`, `es-419`, `et`, `fi`, `fil`, `fr`, `fr-CA`, `hi-IN`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `lv`, `ms`, `mt`, `nb`, `nl`, `pl`, `pt`, `pt-BR`, `ro`, `ru`, `sk`, `sl`, `sv`, `th`, `tr`, `vi`, `zh`, `zh-HK`, `zh-TW`. Nullable.
+  * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
+  * `locale` - The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used. Possible values: `ar`, `auto`, `bg`, `cs`, `da`, `de`, `el`, `en`, `en-GB`, `es`, `es-419`, `et`, `fi`, `fil`, `fr`, `fr-CA`, `he`, `hi-IN`, `hr`, `hu`, `id`, `it`, `ja`, `ko`, `lt`, `lv`, `ms`, `mt`, `nb`, `nl`, `pl`, `pt`, `pt-BR`, `ro`, `ru`, `sk`, `sl`, `sv`, `th`, `tr`, `vi`, `zh`, `zh-HK`, `zh-TW`. Nullable.
   * `managed_payments` - Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](https://docs.stripe.com/api/payment_intents/object), [Invoices](https://docs.stripe.com/api/invoices/object), and [Subscriptions](https://docs.stripe.com/api/subscriptions/object). Nullable. Expandable.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Nullable.
   * `mode` - The mode of the Checkout Session. Possible values: `payment`, `setup`, `subscription`.
@@ -98,7 +98,8 @@ defmodule Stripe.Resources.Checkout.Session do
   * `status` - The status of the Checkout Session, one of `open`, `complete`, or `expired`. Possible values: `complete`, `expired`, `open`. Nullable.
   * `submit_type` - Describes the type of transaction being performed by Checkout in order to customize
   relevant text on the page, such as the submit button. `submit_type` can only be
-  specified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used. Possible values: `auto`, `book`, `donate`, `pay`, `subscribe`. Nullable.
+  specified on Checkout Sessions in `payment` or `subscription` mode. If blank or `auto`,
+  `pay` is used for `payment` mode sessions and `subscribe` for `subscription` mode sessions. Possible values: `auto`, `book`, `donate`, `pay`, `subscribe`. Nullable.
   * `subscription` - The ID of the [Subscription](https://docs.stripe.com/api/subscriptions) for Checkout Sessions in `subscription` mode. Nullable. Expandable.
   * `success_url` - The URL the customer will be directed to after the payment or
   subscription creation is successful. Max length: 5000. Nullable.
