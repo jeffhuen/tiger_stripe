@@ -126,7 +126,8 @@ end
 
 If the signature is invalid or the timestamp is stale, `WebhookPlug` responds
 with `400 Bad Request` and halts the connection. Your downstream plugs and
-controllers are never invoked.
+controllers are never invoked. The same happens when the body cannot be read: `408`
+if reading times out, `413` if it is over 8 MB, otherwise `400`.
 
 ## Typed Event Modules
 

@@ -2,7 +2,64 @@ defmodule Stripe.ListObjectTest do
   use ExUnit.Case, async: true
 
   alias Stripe.{ListObject, SearchResult}
+  alias Stripe.Services.{ProductService, SubscriptionService}
   alias Stripe.V2
+
+  # Answers each request with the next response and reports its query params to the test.
+  defp stub_responses(responses) do
+    test = self()
+    {:ok, agent} = Agent.start_link(fn -> responses end)
+
+    Stripe.Test.stub(fn %{url: url} ->
+      send(test, {:query, URI.decode_query(URI.parse(url).query || "")})
+      Agent.get_and_update(agent, fn [next | rest] -> {next, rest} end)
+    end)
+
+    Stripe.Test.client("sk_test_123", max_retries: 0)
+  end
+
+  defp list_page(ids, has_more) do
+    json(%{
+      object: "list",
+      url: "/v1/products",
+      has_more: has_more,
+      data: Enum.map(ids, &%{object: "product", id: &1})
+    })
+  end
+
+  defp search_page(ids, next_page) do
+    json(%{
+      object: "search_result",
+      url: "/v1/products/search",
+      has_more: next_page != nil,
+      next_page: next_page,
+      data: Enum.map(ids, &%{object: "product", id: &1})
+    })
+  end
+
+  defp json(body), do: {200, [], JSON.encode!(body)}
+
+  defp unauthorized, do: {401, [], ~s({"error": {"message": "Expired API Key"}})}
+
+  # Collects items as they arrive, so the test sees what was delivered before a raise.
+  defp collect_until_raise(stream) do
+    test = self()
+
+    error =
+      assert_raise Stripe.Error, fn ->
+        Enum.each(stream, &send(test, {:item, &1.id}))
+      end
+
+    {received_items(), error}
+  end
+
+  defp received_items do
+    receive do
+      {:item, id} -> [id | received_items()]
+    after
+      0 -> []
+    end
+  end
 
   # -- V1 ListObject auto-paging -----------------------------------------------
 
@@ -25,7 +82,7 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 2
+      assert [_, _] = items
       assert %Stripe.Resources.Charge{id: "ch_1"} = hd(items)
     end
 
@@ -63,7 +120,7 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 3
+      assert [_, _, _] = items
       assert Enum.map(items, & &1.id) == ["ch_1", "ch_2", "ch_3"]
       assert Process.get(:page_call) == 1
     end
@@ -117,24 +174,160 @@ defmodule Stripe.ListObjectTest do
       assert Process.get(:page_call) == 2
     end
 
-    test "stops on error response" do
-      Stripe.Test.stub(fn _req ->
-        {500, [], ~s({"error": {"message": "Internal error"}})}
-      end)
+    test "later pages keep the original params and only move the cursor" do
+      client =
+        stub_responses([
+          list_page(["p1"], true),
+          list_page(["p2"], true),
+          list_page(["p3"], false)
+        ])
 
-      page = %ListObject{
-        object: "list",
-        data: [%Stripe.Resources.Charge{id: "ch_1"}],
-        has_more: true,
-        url: "/v1/charges"
-      }
+      {:ok, page} =
+        ProductService.list(client, %{active: true, limit: 1}, expand: ["data.default_price"])
 
-      client = Stripe.Test.client("sk_test_123", max_retries: 0)
-      items = page |> ListObject.auto_paging_stream(client) |> Enum.to_list()
+      items = page |> ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
 
-      # Only gets the first page's items, stops gracefully on error
-      assert length(items) == 1
-      assert hd(items).id == "ch_1"
+      first = %{"active" => "true", "limit" => "1", "expand[0]" => "data.default_price"}
+      second = Map.put(first, "starting_after", "p1")
+      third = Map.put(first, "starting_after", "p2")
+
+      assert items == ["p1", "p2", "p3"]
+      assert_received {:query, ^first}
+      assert_received {:query, ^second}
+      assert_received {:query, ^third}
+    end
+
+    test "merges params from opts over the original ones, whatever their key type" do
+      client = stub_responses([list_page(["p1"], true), list_page(["p2"], false)])
+      {:ok, page} = ProductService.list(client, %{active: true, limit: 1})
+
+      page
+      |> ListObject.auto_paging_stream(client, params: %{"limit" => 100, "type" => "good"})
+      |> Stream.run()
+
+      assert_received {:query, %{"limit" => "1"}}
+      assert_received {:query, second}
+
+      assert second == %{
+               "active" => "true",
+               "limit" => "100",
+               "type" => "good",
+               "starting_after" => "p1"
+             }
+    end
+
+    test "walks backwards when the list was requested with ending_before" do
+      client = stub_responses([list_page(["p4", "p5"], true), list_page(["p2", "p3"], false)])
+      {:ok, page} = ProductService.list(client, %{ending_before: "p6", limit: 2})
+
+      items = page |> ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
+
+      assert items == ["p5", "p4", "p3", "p2"]
+      assert_received {:query, %{"ending_before" => "p6"}}
+      assert_received {:query, second}
+      assert second == %{"ending_before" => "p4", "limit" => "2"}
+    end
+
+    test "pages through a nested list and keeps the filter in its url" do
+      items = fn url, id, has_more ->
+        %{
+          object: "list",
+          url: url,
+          has_more: has_more,
+          data: [%{object: "subscription_item", id: id}]
+        }
+      end
+
+      url = "/v1/subscription_items?subscription=sub_1"
+
+      client =
+        stub_responses([
+          json(%{object: "subscription", id: "sub_1", items: items.(url, "si_1", true)}),
+          json(items.("/v1/subscription_items", "si_2", true)),
+          json(items.("/v1/subscription_items", "si_3", false))
+        ])
+
+      {:ok, subscription} = SubscriptionService.retrieve(client, "sub_1")
+      ids = subscription.items |> ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
+
+      assert ids == ["si_1", "si_2", "si_3"]
+      assert_received {:query, first} when first == %{}
+      assert_received {:query, second}
+      assert second == %{"subscription" => "sub_1", "starting_after" => "si_1"}
+      assert_received {:query, third}
+      assert third == %{"subscription" => "sub_1", "starting_after" => "si_2"}
+    end
+
+    test "raises the API error of a later page after yielding the items before it" do
+      client = stub_responses([list_page(["p1"], true), unauthorized()])
+      {:ok, page} = ProductService.list(client)
+
+      {items, error} = page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+      assert items == ["p1"]
+      assert %{type: :authentication_error, http_status: 401} = error
+    end
+
+    test "raises when a later page is not a list" do
+      client = stub_responses([list_page(["p1"], true), {200, [], "<html></html>"}])
+      {:ok, page} = ProductService.list(client)
+
+      {items, error} = page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+      assert items == ["p1"]
+      assert error.type == :api_error
+    end
+
+    test "later pages repeat the request options, and opts override them" do
+      page_opts = [stripe_account: "acct_1", stripe_context: "ctx_1", api_version: nil]
+
+      for {stream_opts, account} <- [{[], "acct_1"}, {[stripe_account: "acct_2"], "acct_2"}] do
+        test = self()
+
+        Stripe.Test.stub(fn %{url: url, headers: headers} ->
+          send(test, {:headers, Map.new(headers)})
+          list_page(["p1"], not (url =~ "starting_after"))
+        end)
+
+        client = Stripe.Test.client("sk_test_123")
+        {:ok, page} = ProductService.list(client, %{}, [idempotency_key: "once"] ++ page_opts)
+        page |> ListObject.auto_paging_stream(client, stream_opts) |> Stream.run()
+
+        assert_received {:headers, %{"stripe-account" => "acct_1"}}
+        assert_received {:headers, second}
+        assert %{"stripe-account" => ^account, "stripe-context" => "ctx_1"} = second
+        refute Map.has_key?(second, "stripe-version")
+        refute Map.has_key?(second, "idempotency-key")
+      end
+    end
+
+    test "inspect does not show an API key passed with the request" do
+      client = stub_responses([list_page(["p1"], false)])
+      {:ok, page} = ProductService.list(client, %{}, api_key: "sk_test_other")
+
+      refute inspect(page) =~ "sk_test_other"
+    end
+
+    test "raises when has_more is true but there is no id or url to continue from" do
+      for {url, data} <- [
+            {"/v1/products", []},
+            {"/v1/products", [%{object: "product"}]},
+            {nil, [%{object: "product", id: "p1"}]}
+          ] do
+        client = stub_responses([json(%{object: "list", url: url, has_more: true, data: data})])
+        {:ok, page} = ProductService.list(client)
+
+        assert_raise Stripe.Error, ~r/has_more/, fn ->
+          page |> ListObject.auto_paging_stream(client) |> Stream.run()
+        end
+      end
+    end
+
+    test "does not fetch a page before the stream reaches it" do
+      client = stub_responses([list_page(["p1", "p2"], true), unauthorized()])
+      {:ok, page} = ProductService.list(client)
+
+      assert [_, _] = page |> ListObject.auto_paging_stream(client) |> Enum.take(2)
     end
 
     test "laziness — Enum.take does not exhaust infinite pages" do
@@ -167,9 +360,8 @@ defmodule Stripe.ListObjectTest do
       # Take only 4 items from an infinite stream — should not fetch all pages
       items = page |> ListObject.auto_paging_stream(client) |> Enum.take(4)
 
-      assert length(items) == 4
-      # Stream.unfold evaluates one-ahead, but should not run unbounded
-      assert Process.get(:page_call) <= 2
+      assert [_, _, _, _] = items
+      assert Process.get(:page_call) == 1
     end
   end
 
@@ -193,7 +385,7 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> SearchResult.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 1
+      assert [_] = items
     end
 
     test "multi-page iteration uses page token" do
@@ -251,7 +443,29 @@ defmodule Stripe.ListObjectTest do
       assert Process.get(:page_call) == 2
     end
 
-    test "stops when next_page is nil even if has_more is true" do
+    test "later pages keep the query and other params" do
+      client = stub_responses([search_page(["p1"], "tok"), search_page(["p2"], nil)])
+      {:ok, page} = ProductService.search(client, %{query: "active:'true'", limit: 1})
+
+      items = page |> SearchResult.auto_paging_stream(client) |> Enum.map(& &1.id)
+
+      assert items == ["p1", "p2"]
+      assert_received {:query, %{"query" => "active:'true'"}}
+      assert_received {:query, second}
+      assert second == %{"query" => "active:'true'", "limit" => "1", "page" => "tok"}
+    end
+
+    test "raises the API error of a later page after yielding the items before it" do
+      client = stub_responses([search_page(["p1"], "tok"), unauthorized()])
+      {:ok, page} = ProductService.search(client, %{query: "active:'true'"})
+
+      {items, error} = page |> SearchResult.auto_paging_stream(client) |> collect_until_raise()
+
+      assert items == ["p1"]
+      assert error.type == :authentication_error
+    end
+
+    test "raises when has_more is true but next_page is nil" do
       Stripe.Test.stub(fn _req ->
         flunk("should not fetch another page")
       end)
@@ -266,9 +480,11 @@ defmodule Stripe.ListObjectTest do
       }
 
       client = Stripe.Test.client("sk_test_123")
-      items = page |> SearchResult.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 1
+      {items, error} = page |> SearchResult.auto_paging_stream(client) |> collect_until_raise()
+
+      assert items == ["ch_1"]
+      assert error.message =~ "next_page"
     end
   end
 
@@ -293,7 +509,7 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 1
+      assert [_] = items
     end
 
     test "multi-page iteration uses next_page_url" do
@@ -341,8 +557,66 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 3
+      assert [_, _, _] = items
       assert Process.get(:page_call) == 1
+    end
+
+    test "raises the API error of a later page after yielding the items before it" do
+      client = stub_responses([unauthorized()])
+
+      page = %V2.ListObject{
+        data: [%{id: "id_1"}],
+        next_page_url: "https://api.stripe.com/v2/core/accounts?page=2"
+      }
+
+      {items, error} = page |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+      assert items == ["id_1"]
+      assert error.type == :authentication_error
+    end
+
+    test "never sends the API key to another host" do
+      client = stub_responses([])
+
+      for url <- ["https://api.stripe.com.evil.test/v2/x?page=2", "https://evil.test/v2/x"] do
+        page = %V2.ListObject{data: [%{id: "id_1"}], next_page_url: url}
+
+        {items, error} = page |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+        assert items == ["id_1"]
+        assert error.message =~ "is not on https://api.stripe.com"
+      end
+
+      refute_received {:query, _}
+    end
+
+    test "later pages repeat the request options and follow next_page_url unchanged" do
+      test = self()
+
+      next_page_url =
+        "/v2/core/accounts?page=2&limit=1" <>
+          "&applied_configurations=customer&applied_configurations=merchant"
+
+      Stripe.Test.stub(fn %{url: url, headers: headers} ->
+        send(test, {:request, url, Map.new(headers)})
+        next = if url =~ "page=2", do: nil, else: next_page_url
+        json(%{data: [%{id: "acct_1"}], next_page_url: next})
+      end)
+
+      client = Stripe.Test.client("sk_test_123")
+
+      {:ok, page} =
+        Stripe.Client.request(client, :get, "/v2/core/accounts",
+          api_mode: :v2,
+          params: %{limit: 1, applied_configurations: ["customer", "merchant"]},
+          stripe_context: "ctx_1"
+        )
+
+      assert [_, _] = page |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
+
+      assert_received {:request, _first, _headers}
+      assert_received {:request, second, %{"stripe-context" => "ctx_1"}}
+      assert second == "https://api.stripe.com" <> next_page_url
     end
 
     test "three-page V2 iteration" do
@@ -389,7 +663,7 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert length(items) == 3
+      assert [_, _, _] = items
       assert Process.get(:page_call) == 2
     end
   end

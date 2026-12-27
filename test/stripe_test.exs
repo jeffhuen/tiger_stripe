@@ -43,4 +43,23 @@ defmodule StripeTest do
              start: {Finch, :start_link, [[name: Stripe.Finch]]}
            } = Stripe.child_spec([])
   end
+
+  test "child_spec/1 sets :open_timeout on the default pool" do
+    assert %{start: {Finch, :start_link, [finch_opts]}} = Stripe.child_spec(open_timeout: 30_000)
+
+    assert finch_opts[:name] == Stripe.Finch
+    assert finch_opts[:pools].default[:conn_opts][:transport_opts][:timeout] == 30_000
+    refute Keyword.has_key?(finch_opts, :open_timeout)
+  end
+
+  test "child_spec/1 keeps the caller's pools and rejects a timeout it would ignore" do
+    pools = %{default: [size: 10]}
+
+    assert %{start: {Finch, :start_link, [finch_opts]}} = Stripe.child_spec(pools: pools)
+    assert finch_opts[:pools] == pools
+
+    assert_raise ArgumentError, ~r/:open_timeout or :pools/, fn ->
+      Stripe.child_spec(pools: pools, open_timeout: 5_000)
+    end
+  end
 end

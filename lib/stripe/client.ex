@@ -46,6 +46,8 @@ defmodule Stripe.Client do
           transport: transport()
         }
 
+  # Keep the secret key out of logs and crash reports.
+  @derive {Inspect, except: [:api_key]}
   defstruct [
     :api_key,
     api_version: Stripe.ApiVersion.current(),
@@ -57,6 +59,7 @@ defmodule Stripe.Client do
     stripe_context: nil,
     client_id: nil,
     max_retries: 2,
+    # Accepted for compatibility only: Finch sets the connection timeout per pool.
     open_timeout: 30_000,
     read_timeout: 80_000,
     finch: Stripe.Finch,
@@ -76,27 +79,17 @@ defmodule Stripe.Client do
       `Stripe-Version` header and use the account's default version
     * `:stripe_account` - Override connected account for this request
     * `:stripe_context` - Override Stripe context for this request
-    * `:idempotency_key` - Idempotency key for POST/DELETE requests
+    * `:idempotency_key` - Idempotency key for POST/DELETE requests. When omitted, one is
+      generated and reused on every retry of the request (V1: only if the client's
+      `:max_retries` is above 0)
     * `:expand` - List of fields to expand
   """
   @spec request(t(), atom(), String.t(), keyword()) ::
           {:ok, struct() | map()} | {:error, Error.t()}
   def request(%__MODULE__{} = client, method, path, opts \\ []) do
-    params = Keyword.get(opts, :params, %{})
     base_address = Keyword.get(opts, :base_address, :api)
     api_mode = Keyword.get(opts, :api_mode, :v1)
-    url = base_url(client, base_address) <> path
-
-    # Merge expand into params
-    params =
-      case Keyword.get(opts, :expand) do
-        nil -> params
-        fields -> Map.put(params, "expand", fields)
-      end
-
-    headers = build_headers(client, method, api_mode, opts)
-
-    {url, headers, body} = encode_request(method, url, headers, params, api_mode)
+    {request, params} = build_request(client, method, path, opts)
 
     metadata = %{method: method, path: path, base_address: base_address}
     start_time = System.monotonic_time()
@@ -107,13 +100,7 @@ defmodule Stripe.Client do
       metadata
     )
 
-    {result, resp_meta} =
-      execute_with_retries(
-        client,
-        %{method: method, url: url, headers: headers, body: body},
-        0,
-        api_mode
-      )
+    {result, resp_meta} = execute_with_retries(client, request, 0, api_mode)
 
     duration = System.monotonic_time() - start_time
     stop_metadata = Map.merge(metadata, resp_meta)
@@ -121,7 +108,7 @@ defmodule Stripe.Client do
     case result do
       {:ok, data} ->
         :telemetry.execute([:stripe, :request, :stop], %{duration: duration}, stop_metadata)
-        {:ok, data}
+        {:ok, remember_request(data, method, params, opts)}
 
       {:error, error} ->
         :telemetry.execute(
@@ -143,21 +130,9 @@ defmodule Stripe.Client do
   @spec raw_request(t(), atom(), String.t(), keyword()) ::
           {:ok, %{status: integer(), headers: list(), body: binary()}} | {:error, Error.t()}
   def raw_request(%__MODULE__{} = client, method, path, opts \\ []) do
-    params = Keyword.get(opts, :params, %{})
-    base_address = Keyword.get(opts, :base_address, :api)
-    api_mode = Keyword.get(opts, :api_mode, :v1)
-    url = base_url(client, base_address) <> path
+    {request, _params} = build_request(client, method, path, opts)
 
-    params =
-      case Keyword.get(opts, :expand) do
-        nil -> params
-        fields -> Map.put(params, "expand", fields)
-      end
-
-    headers = build_headers(client, method, api_mode, opts)
-    {url, headers, body} = encode_request(method, url, headers, params, api_mode)
-
-    case do_request(client, %{method: method, url: url, headers: headers, body: body}) do
+    case do_request(client, request) do
       {:ok, status, resp_headers, resp_body} ->
         {:ok, %{status: status, headers: resp_headers, body: resp_body}}
 
@@ -194,17 +169,11 @@ defmodule Stripe.Client do
           {:ok, acc} | {:error, Error.t()}
         when acc: term()
   def stream_request(%__MODULE__{} = client, method, path, fun, acc, opts \\ []) do
-    params = Keyword.get(opts, :params, %{})
-    base_address = Keyword.get(opts, :base_address, :api)
-    api_mode = Keyword.get(opts, :api_mode, :v1)
-    url = base_url(client, base_address) <> path
-
-    headers = build_headers(client, method, api_mode, opts)
-    {url, headers, body} = encode_request(method, url, headers, params, api_mode)
+    {request, _params} = build_request(client, method, path, opts)
 
     case client.transport do
       :finch ->
-        req = Finch.build(method, url, headers, body)
+        req = Finch.build(request.method, request.url, request.headers, request.body)
 
         case Finch.stream(req, client.finch, acc, fun, receive_timeout: client.read_timeout) do
           {:ok, acc} ->
@@ -215,7 +184,7 @@ defmodule Stripe.Client do
         end
 
       _custom ->
-        case do_request(client, %{method: method, url: url, headers: headers, body: body}) do
+        case do_request(client, request) do
           {:ok, status, resp_headers, resp_body} ->
             acc = fun.({:status, status}, acc)
             acc = fun.({:headers, resp_headers}, acc)
@@ -228,7 +197,78 @@ defmodule Stripe.Client do
     end
   end
 
+  @paged_opts [
+    :api_key,
+    :api_mode,
+    :api_version,
+    :base_address,
+    :stripe_account,
+    :stripe_context
+  ]
+
+  # Stripe does not echo the request, and auto-paging must repeat it on later pages.
+  defp remember_request(%module{} = page, :get, params, opts)
+       when module in [Stripe.ListObject, Stripe.SearchResult, Stripe.V2.ListObject] do
+    %{page | request_opts: [params: params] ++ Keyword.take(opts, @paged_opts)}
+  end
+
+  defp remember_request(data, _method, _params, _opts), do: data
+
   # -- Request Encoding -------------------------------------------------------
+
+  # Also returns the params as sent, with `:expand` and the path's query merged in.
+  defp build_request(client, method, path, opts) do
+    params = Keyword.get(opts, :params, %{})
+    base_address = Keyword.get(opts, :base_address, :api)
+    api_mode = Keyword.get(opts, :api_mode, :v1)
+
+    params =
+      case Keyword.get(opts, :expand) do
+        nil -> params
+        fields -> Map.put(params, "expand", fields)
+      end
+
+    {path, params} = take_query(method, path, params, api_mode)
+    url = base_url(client, base_address) <> path
+    headers = build_headers(client, method, api_mode, opts)
+    {url, headers, body} = encode_request(method, url, headers, params, api_mode)
+
+    {%{method: method, url: url, headers: headers, body: body}, params}
+  end
+
+  # A path can already hold a query: the url of `subscription.items` does, and so does
+  # a V2 `next_page_url`. Params win over it (matches Ruby SDK).
+  defp take_query(method, path, params, api_mode) when method in [:get, :head, :delete] do
+    case String.split(path, "?", parts: 2) do
+      # Nothing to merge, so follow a `next_page_url` exactly as Stripe sent it.
+      [_path, _query] when api_mode == :v2 and params == %{} -> {path, params}
+      [path, query] -> {path, merge_params(decode_query(query), params)}
+      [path] -> {path, params}
+    end
+  end
+
+  defp take_query(_method, path, params, _api_mode), do: {path, params}
+
+  # "a[]=1&a[]=2" and "a=1&a=2" are lists; a plain map would keep only the last value.
+  defp decode_query(query) do
+    query
+    |> URI.query_decoder()
+    |> Enum.group_by(fn {key, _value} -> String.replace_suffix(key, "[]", "") end)
+    |> Map.new(fn
+      {key, [{key, value}]} -> {key, value}
+      {name, pairs} -> {name, Enum.map(pairs, &elem(&1, 1))}
+    end)
+  end
+
+  # String keys throughout, so `%{limit: 1}` and `%{"limit" => 1}` override each other
+  # instead of both being sent.
+  @doc false
+  @spec merge_params(map(), map()) :: map()
+  def merge_params(params, overrides) do
+    Map.merge(stringify_keys(params), stringify_keys(overrides))
+  end
+
+  defp stringify_keys(params), do: Map.new(params, fn {key, value} -> {to_string(key), value} end)
 
   defp encode_request(method, url, headers, params, _api_mode)
        when method in [:get, :head, :delete] do
@@ -296,12 +336,13 @@ defmodule Stripe.Client do
         {result, response_meta(status, resp_headers, attempt)}
 
       {:ok, status, resp_headers, resp_body} ->
-        if should_retry?(status, resp_headers, attempt, client.max_retries) do
+        error = Error.from_response(status, resp_body, resp_headers)
+
+        if attempt < client.max_retries and should_retry?(error) do
           Process.sleep(backoff_ms(attempt))
           execute_with_retries(client, request, attempt + 1, api_mode)
         else
-          error = {:error, Error.from_response(status, resp_body, resp_headers)}
-          {error, response_meta(status, resp_headers, attempt)}
+          {{:error, error}, response_meta(status, resp_headers, attempt)}
         end
 
       {:error, reason} ->
@@ -365,15 +406,15 @@ defmodule Stripe.Client do
 
   defp normalize_transport_result({:error, reason}), do: {:error, reason}
 
-  defp should_retry?(status, headers, attempt, max_retries) when attempt < max_retries do
-    case List.keyfind(headers, "stripe-should-retry", 0) do
+  # The header is checked here and not in `Error.retryable?/1`: Stripe sends "false" on
+  # most 500s, where resending now is pointless but the outcome is still unknown.
+  defp should_retry?(error) do
+    case List.keyfind(error.http_headers, "stripe-should-retry", 0) do
       {_, "true"} -> true
       {_, "false"} -> false
-      _ -> status in [409, 429, 500, 503]
+      _ -> Error.retryable?(error)
     end
   end
-
-  defp should_retry?(_status, _headers, _attempt, _max_retries), do: false
 
   # Exponential backoff with jitter. Matches Ruby: 0.5s * 2^n, max 5s, +0-50% jitter.
   defp backoff_ms(attempt) do
@@ -416,8 +457,8 @@ defmodule Stripe.Client do
 
     headers = put_header_if(headers, "idempotency-key", Keyword.get(opts, :idempotency_key))
 
-    # Auto-generate idempotency key for POST/DELETE in V2 (matches Ruby SDK)
-    if method in [:post, :delete] and api_mode == :v2 and
+    # A POST/DELETE is only safe to retry with an idempotency key (matches Ruby SDK)
+    if method in [:post, :delete] and (api_mode == :v2 or client.max_retries > 0) and
          not List.keymember?(headers, "idempotency-key", 0) do
       [{"idempotency-key", generate_idempotency_key()} | headers]
     else

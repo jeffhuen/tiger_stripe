@@ -2,7 +2,9 @@ defmodule Stripe.Error do
   @moduledoc """
   Stripe API error.
 
-  All API errors are returned as `{:error, %Stripe.Error{}}` tuples.
+  API calls return errors as `{:error, %Stripe.Error{}}` tuples. It is also an
+  exception: the `auto_paging_stream` functions raise it when a page cannot be
+  fetched.
 
   ## Error Types
 
@@ -46,7 +48,7 @@ defmodule Stripe.Error do
           retry_after: number() | nil
         }
 
-  defstruct [
+  defexception [
     :type,
     :message,
     :code,
@@ -63,6 +65,16 @@ defmodule Stripe.Error do
     :doc_url,
     :retry_after
   ]
+
+  @impl true
+  def message(%__MODULE__{} = error) do
+    details =
+      [error.type, error.http_status && "HTTP #{error.http_status}", error.request_id]
+      |> Enum.filter(& &1)
+      |> Enum.join(", ")
+
+    "#{error.message || "Stripe request failed"} (#{details})"
+  end
 
   @doc "Build an error from an HTTP response."
   @spec from_response(integer(), String.t(), [{String.t(), String.t()}]) :: t()
@@ -107,12 +119,17 @@ defmodule Stripe.Error do
     %__MODULE__{type: :signature_verification_error, message: message}
   end
 
-  @doc "Returns true if this error is retryable."
+  @doc """
+  Returns true if the same request may succeed later: connection errors, 409,
+  429, and every 5xx.
+
+  The client retries these by itself up to `:max_retries`, unless Stripe's
+  `stripe-should-retry` response header says otherwise.
+  """
   @spec retryable?(t()) :: boolean()
   def retryable?(%__MODULE__{type: :api_connection_error}), do: true
-  def retryable?(%__MODULE__{http_status: 409}), do: true
-  def retryable?(%__MODULE__{http_status: status}) when status >= 500, do: true
-  def retryable?(%__MODULE__{http_status: 429, code: "lock_timeout"}), do: true
+  def retryable?(%__MODULE__{http_status: status}) when status in [409, 429], do: true
+  def retryable?(%__MODULE__{http_status: status}) when is_integer(status), do: status >= 500
   def retryable?(_), do: false
 
   # Map HTTP status + error body to our error type.

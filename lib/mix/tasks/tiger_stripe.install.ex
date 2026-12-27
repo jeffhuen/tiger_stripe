@@ -37,49 +37,31 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # -- Step 1: Stripe wrapper --------------------------------------------------
 
     defp add_stripe_wrapper(igniter) do
-      case Igniter.Project.Application.app_module(igniter) do
-        nil ->
-          Igniter.add_notice(igniter, """
-          Could not determine your application module. Add a helper manually:
+      Igniter.Project.Module.create_module(igniter, stripe_wrapper(igniter), """
+        @moduledoc \"\"\"
+        Builds Stripe clients and resolves Stripe runtime secrets.
+        \"\"\"
 
-              defmodule MyApp.Stripe do
-                def client do
-                  Stripe.client(System.fetch_env!("STRIPE_SECRET_KEY"))
-                end
+        def client do
+          Stripe.client(secret_key())
+        end
 
-                def webhook_secret do
-                  System.fetch_env!("STRIPE_WEBHOOK_SECRET")
-                end
-              end
-          """)
+        def client(opts) do
+          secret_key()
+          |> Stripe.client(opts)
+        end
 
-        app_module ->
-          stripe_module = Module.concat(app_module, Stripe)
+        def webhook_secret do
+          System.fetch_env!("STRIPE_WEBHOOK_SECRET")
+        end
 
-          Igniter.Project.Module.create_module(igniter, stripe_module, """
-            @moduledoc \"\"\"
-            Builds Stripe clients and resolves Stripe runtime secrets.
-            \"\"\"
-
-            def client do
-              Stripe.client(secret_key())
-            end
-
-            def client(opts) do
-              secret_key()
-              |> Stripe.client(opts)
-            end
-
-            def webhook_secret do
-              System.fetch_env!("STRIPE_WEBHOOK_SECRET")
-            end
-
-            defp secret_key do
-              System.fetch_env!("STRIPE_SECRET_KEY")
-            end
-          """)
-      end
+        defp secret_key do
+          System.fetch_env!("STRIPE_SECRET_KEY")
+        end
+      """)
     end
+
+    defp stripe_wrapper(igniter), do: Igniter.Project.Module.module_name(igniter, "Stripe")
 
     # -- Step 2: Finch child -----------------------------------------------------
 
@@ -102,13 +84,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
           """)
 
         {igniter, endpoint} ->
-          secret_module =
-            igniter
-            |> Igniter.Project.Application.app_module()
-            |> case do
-              nil -> MyApp.Stripe
-              app_module -> Module.concat(app_module, Stripe)
-            end
+          secret_module = stripe_wrapper(igniter)
 
           Igniter.Project.Module.find_and_update_module!(igniter, endpoint, fn zipper ->
             plug_code =

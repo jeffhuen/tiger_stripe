@@ -106,6 +106,20 @@ defmodule Stripe.ErrorTest do
     end
   end
 
+  test "can be raised, with type, status and request id in the message" do
+    body = JSON.encode!(%{"error" => %{"message" => "Expired API Key"}})
+    error = Error.from_response(401, body, [{"request-id", "req_abc"}])
+
+    assert_raise Error, "Expired API Key (authentication_error, HTTP 401, req_abc)", fn ->
+      raise error
+    end
+  end
+
+  test "has a message when Stripe sent none" do
+    error = Error.from_response(502, "", [])
+    assert Exception.message(error) == "Stripe request failed (api_error, HTTP 502)"
+  end
+
   describe "retryable?/1" do
     test "connection errors are retryable" do
       assert Error.retryable?(Error.connection_error("timeout"))
@@ -120,12 +134,18 @@ defmodule Stripe.ErrorTest do
       assert Error.retryable?(%Error{http_status: 503})
     end
 
-    test "429 lock_timeout is retryable" do
+    test "429 is retryable" do
       assert Error.retryable?(%Error{http_status: 429, code: "lock_timeout"})
+      assert Error.retryable?(%Error{http_status: 429, code: "rate_limit"})
     end
 
-    test "429 without lock_timeout is not retryable" do
-      refute Error.retryable?(%Error{http_status: 429, code: "rate_limit"})
+    test "a 5xx stays retryable when Stripe advises against an immediate retry" do
+      error = Error.from_response(500, "{}", [{"stripe-should-retry", "false"}])
+      assert Error.retryable?(error)
+    end
+
+    test "errors without an HTTP status are not retryable, except connection errors" do
+      refute Error.retryable?(Error.signature_verification_error("Bad signature"))
     end
 
     test "400 errors are not retryable" do

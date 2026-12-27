@@ -5,6 +5,11 @@ defmodule Stripe.WebhookPlugTest do
 
   alias Stripe.{Webhook, WebhookPlug}
 
+  defmodule FailingBodyAdapter do
+    def read_req_body(reason, _opts), do: {:error, reason}
+    def send_resp(reason, _status, _headers, body), do: {:ok, body, reason}
+  end
+
   @secret "whsec_test_plug_secret"
   @path "/webhook/stripe"
   @payload ~s({"id": "evt_plug", "object": "event", "type": "charge.succeeded"})
@@ -95,6 +100,36 @@ defmodule Stripe.WebhookPlugTest do
       assert conn.resp_body =~ "Missing Stripe-Signature"
     end
 
+    test "returns 413 when the body is over the read limit" do
+      opts = WebhookPlug.init(secret: @secret, path: @path)
+      conn = conn(:post, @path, String.duplicate("a", 8_000_001)) |> WebhookPlug.call(opts)
+
+      assert conn.halted
+      assert conn.status == 413
+    end
+
+    test "returns 408 or 400 when the body cannot be read" do
+      opts = WebhookPlug.init(secret: @secret, path: @path)
+
+      for {reason, status} <- [timeout: 408, closed: 400] do
+        conn = %{signed_conn() | adapter: {FailingBodyAdapter, reason}} |> WebhookPlug.call(opts)
+
+        assert conn.halted
+        assert conn.status == status
+      end
+    end
+
+    test "verifies every spelling of the path that a router would match" do
+      opts = WebhookPlug.init(secret: @secret, path: @path)
+
+      for path <- ["/webhook/stripe/", "/webhook//stripe", "/webhook/%73tripe"] do
+        conn = conn(:post, path, @payload) |> WebhookPlug.call(opts)
+
+        assert conn.halted
+        assert conn.status == 400
+      end
+    end
+
     test "passes through non-matching paths" do
       opts = WebhookPlug.init(secret: @secret, path: @path)
 
@@ -104,6 +139,8 @@ defmodule Stripe.WebhookPlugTest do
 
       refute conn.halted
       refute Map.has_key?(conn.assigns, :stripe_event)
+
+      refute WebhookPlug.call(conn(:get, "/webhook/%zz"), opts).halted
     end
   end
 
