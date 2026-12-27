@@ -145,10 +145,10 @@ as **string-key maps**:
 
 - `metadata` — arbitrary user key-value pairs
 - `previous_attributes` on v1 events
-- `data` and `related_object` on `Stripe.Resources.V2.Core.Event`
+- `data`, `related_object`, and `changes` on `Stripe.Resources.V2.Core.Event`
 - `price.currency_options` and `coupon.currency_options`, at every level
 - the items of a list directly on a resource, when they have no `"object"` key, such as
-  `balance.available` and `invoice.total_taxes`
+  `balance.available` and `invoice.total_taxes`, with everything inside them
 - unknown keys preserved on nested response maps
 - an object of a type that this SDK version does not know, in a field that can hold several
   types, such as `charge.source`

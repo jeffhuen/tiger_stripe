@@ -26,23 +26,15 @@ defmodule Stripe.Pagination do
     page.request_opts |> Keyword.merge(opts) |> Keyword.put(:params, params)
   end
 
-  # A page that continues with the request it came from would repeat without end.
-  @spec ensure_progress!(String.t() | nil, String.t()) :: :ok
-  def ensure_progress!(sent, next) when sent == next do
-    raise page_error("The page continues with its own request again (#{inspect(next)})")
-  end
-
-  def ensure_progress!(_sent, _next), do: :ok
-
-  # A param of the request that returned `page`.
-  @spec sent_param(struct(), String.t()) :: term()
-  def sent_param(page, name) do
-    page.request_opts |> Keyword.get(:params, %{}) |> Client.merge_params(%{}) |> Map.get(name)
-  end
-
-  @spec fetch!(Client.t(), module(), String.t(), keyword()) :: struct()
-  def fetch!(client, module, url, opts) do
+  # Fetches the page that follows `page`.
+  @spec fetch!(Client.t(), struct(), String.t(), keyword()) :: struct()
+  def fetch!(client, %module{} = page, url, opts) do
     path = path!(client, url)
+
+    # Compares what is sent, so the form of a cursor or a param does not matter.
+    if Client.request_url(client, path, opts) == page.request_opts[:url] do
+      raise page_error("The page leads back to itself (GET #{path})")
+    end
 
     case Client.request(client, :get, path, opts) do
       {:ok, %{__struct__: ^module} = page} -> page
@@ -55,10 +47,9 @@ defmodule Stripe.Pagination do
   def page_error(message), do: %Error{type: :api_error, message: message}
 
   # The request carries the API key, so it must never follow a url to another host.
-  @spec path!(Client.t(), String.t()) :: String.t()
-  def path!(_client, "/" <> _ = path), do: path
+  defp path!(_client, "/" <> _ = path), do: path
 
-  def path!(client, url) do
+  defp path!(client, url) do
     base = String.trim_trailing(client.api_base, "/")
 
     if String.starts_with?(url, base <> "/"),
@@ -147,8 +138,7 @@ defmodule Stripe.ListObject do
 
     opts = Pagination.request_opts(page, opts)
     cursor = if backward?(opts), do: "ending_before", else: "starting_after"
-    Pagination.ensure_progress!(Pagination.sent_param(page, cursor), last_id)
-    Pagination.fetch!(client, __MODULE__, page.url, put_in(opts, [:params, cursor], last_id))
+    Pagination.fetch!(client, page, page.url, put_in(opts, [:params, cursor], last_id))
   end
 
   defp next_page(%__MODULE__{has_more: false}, _client, _opts), do: nil
@@ -224,10 +214,8 @@ defmodule Stripe.SearchResult do
             )
     end
 
-    Pagination.ensure_progress!(Pagination.sent_param(page, "page"), page.next_page)
-
     opts = page |> Pagination.request_opts(opts) |> put_in([:params, "page"], page.next_page)
-    Pagination.fetch!(client, __MODULE__, page.url, opts)
+    Pagination.fetch!(client, page, page.url, opts)
   end
 
   defp next_page(%__MODULE__{has_more: false}, _client, _opts), do: nil
@@ -288,15 +276,12 @@ defmodule Stripe.V2.ListObject do
   defp next_page(%__MODULE__{next_page_url: nil}, _client, _opts), do: nil
 
   defp next_page(%__MODULE__{next_page_url: url} = page, client, opts) do
-    path = Pagination.path!(client, url)
-    Pagination.ensure_progress!(page.request_opts[:path], path)
-
     opts =
       page.request_opts
       |> Keyword.delete(:params)
       |> Keyword.merge(opts)
       |> Keyword.put(:api_mode, :v2)
 
-    Pagination.fetch!(client, __MODULE__, path, opts)
+    Pagination.fetch!(client, page, url, opts)
   end
 end

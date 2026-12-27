@@ -345,14 +345,14 @@ defmodule Stripe.ListObjectTest do
     end
 
     test "raises instead of requesting the same page again" do
-      # The first request already has a cursor, and an atom key for it.
-      for params <- [%{}, %{starting_after: "p1"}, %{ending_before: "p1"}] do
-        client = stub_responses(List.duplicate(list_page(["p1"], true), 3))
+      # The first request can already have the cursor, under an atom key or as a number.
+      for params <- [%{}, %{starting_after: "1"}, %{ending_before: "1"}, %{starting_after: 1}] do
+        client = stub_responses(List.duplicate(list_page(["1"], true), 3))
         {:ok, page} = ProductService.list(client, params)
 
         {items, _error} = page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
 
-        assert items == if(params == %{}, do: ["p1", "p1"], else: ["p1"])
+        assert items == if(params == %{}, do: ["1", "1"], else: ["1"])
       end
     end
 
@@ -630,13 +630,33 @@ defmodule Stripe.ListObjectTest do
 
     test "raises when next_page_url leads to the page it is on" do
       event = %{object: "v2.core.event", id: "id_1"}
-      page = json(%{data: [event], next_page_url: "https://api.stripe.com/v2/x?page=2"})
+      page = json(%{data: [event], next_page_url: "https://api.stripe.com/v2/x?limit=1"})
       client = stub_responses([page, page, page])
-      {:ok, first} = Stripe.Client.request(client, :get, "/v2/x", api_mode: :v2)
 
-      {items, _error} = first |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
+      # The params are part of the page's address: with limit=1 the first page repeats.
+      for {params, items} <- [{%{limit: 1}, ["id_1"]}, {%{}, ["id_1", "id_1"]}] do
+        {:ok, first} =
+          Stripe.Client.request(client, :get, "/v2/x", api_mode: :v2, params: params)
 
-      assert items == ["id_1", "id_1"]
+        assert {^items, _error} =
+                 first |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
+      end
+    end
+
+    test "follows next_page_url when params overrode the query of the first path" do
+      page = fn id, next ->
+        json(%{data: [%{object: "v2.core.event", id: id}], next_page_url: next})
+      end
+
+      path = "/v2/x?page=two"
+      client = stub_responses([page.("id_1", path), page.("id_2", nil)])
+
+      {:ok, first} =
+        Stripe.Client.request(client, :get, path, api_mode: :v2, params: %{page: "one"})
+
+      items = first |> V2.ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
+
+      assert items == ["id_1", "id_2"]
     end
 
     test "never sends the API key to another host" do
