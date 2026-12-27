@@ -13,19 +13,9 @@ defmodule Stripe.Resources.Custom do
 
   defstruct [:display_name, :logo, :type]
 
-  @object_name "payment_method_custom"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["logo"]
 
   def __nested_fields__ do
-    %{
-      "logo" => %{
-        fields: %{
-          "content_type" => :scalar,
-          "url" => :scalar
-        }
-      }
-    }
+    %{"logo" => %{fields: %{"content_type" => :scalar, "url" => :scalar}}}
   end
 end

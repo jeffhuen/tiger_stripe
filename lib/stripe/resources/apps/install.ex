@@ -50,8 +50,7 @@ defmodule Stripe.Resources.Apps.Install do
     :status
   ]
 
-  @object_name "apps.install"
-  def object_name, do: @object_name
+  def object_name, do: "apps.install"
 
   def expandable_fields,
     do: ["content_security_policy_granted", "content_security_policy_pending"]
@@ -59,16 +58,10 @@ defmodule Stripe.Resources.Apps.Install do
   def __nested_fields__ do
     %{
       "content_security_policy_granted" => %{
-        fields: %{
-          "connect_src" => {:list, :scalar},
-          "image_src" => {:list, :scalar}
-        }
+        fields: %{"connect_src" => :scalar, "image_src" => :scalar}
       },
       "content_security_policy_pending" => %{
-        fields: %{
-          "connect_src" => {:list, :scalar},
-          "image_src" => {:list, :scalar}
-        }
+        fields: %{"connect_src" => :scalar, "image_src" => :scalar}
       }
     }
   end

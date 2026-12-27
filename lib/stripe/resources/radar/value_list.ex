@@ -37,8 +37,7 @@ defmodule Stripe.Resources.Radar.ValueList do
     :object
   ]
 
-  @object_name "radar.value_list"
-  def object_name, do: @object_name
+  def object_name, do: "radar.value_list"
 
   def expandable_fields, do: ["list_items"]
 

@@ -5,7 +5,7 @@ defmodule Stripe.Events.V2CoreAccountIncludingConfigurationRecipientCapabilitySt
   """
 
   @typedoc """
-  * `updated_capability` - Open Enum. The capability which had its status updated.
+  * `updated_capability` - Open Enum. The capability which had its status updated. Possible values: `bank_accounts.ach`, `bank_accounts.fedwire`, `bank_accounts.fps`, `bank_accounts.local`, `bank_accounts.rtp`, `bank_accounts.sepa`, `bank_accounts.sepa_instant`, `bank_accounts.swift`, `bank_accounts.wire`, `cards`, `stripe_balance.payouts`, `stripe_balance.stripe_transfers`, `stripe.transfers`.
   """
   @type data :: %{
           optional(:updated_capability) => term() | nil,
@@ -30,21 +30,15 @@ defmodule Stripe.Events.V2CoreAccountIncludingConfigurationRecipientCapabilitySt
 
   def __nested_fields__ do
     %{
-      "data" => %{
+      "changes" => %{fields: %{"after" => :raw, "before" => :raw}},
+      "data" => %{fields: %{"updated_capability" => :scalar}},
+      "reason" => %{
         fields: %{
-          "updated_capability" => :scalar
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
         }
-      }
+      },
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
     }
-  end
-
-  def fetch_related_object(%__MODULE__{related_object: %{"url" => url}} = event, client) do
-    opts =
-      case Map.get(event, :context) do
-        nil -> []
-        ctx -> [stripe_context: ctx]
-      end
-
-    Stripe.Client.request(client, :get, url, opts)
   end
 end

@@ -75,8 +75,7 @@ defmodule Stripe.Resources.Account do
     :type
   ]
 
-  @object_name "account"
-  def object_name, do: @object_name
+  def object_name, do: "account"
 
   def expandable_fields,
     do: [
@@ -98,21 +97,12 @@ defmodule Stripe.Resources.Account do
       "business_profile" => %{
         fields: %{
           "annual_revenue" => %{
-            fields: %{
-              "amount" => :scalar,
-              "currency" => :scalar,
-              "fiscal_year_end" => :scalar
-            }
+            fields: %{"amount" => :scalar, "currency" => :scalar, "fiscal_year_end" => :scalar}
           },
           "estimated_worker_count" => :scalar,
           "mcc" => :scalar,
-          "minority_owned_business_designation" => {:list, :scalar},
-          "monthly_estimated_revenue" => %{
-            fields: %{
-              "amount" => :scalar,
-              "currency" => :scalar
-            }
-          },
+          "minority_owned_business_designation" => :scalar,
+          "monthly_estimated_revenue" => %{fields: %{"amount" => :scalar, "currency" => :scalar}},
           "name" => :scalar,
           "product_description" => :scalar,
           "specified_commercial_transactions_act_url" => :scalar,
@@ -226,11 +216,7 @@ defmodule Stripe.Resources.Account do
           "administrative_address" => {:resource, Stripe.Resources.Address},
           "directors_provided" => :scalar,
           "directorship_declaration" => %{
-            fields: %{
-              "date" => :scalar,
-              "ip" => :scalar,
-              "user_agent" => :scalar
-            }
+            fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}
           },
           "executives_provided" => :scalar,
           "export_license_id" => :scalar,
@@ -240,29 +226,17 @@ defmodule Stripe.Resources.Account do
           "name_kanji" => :scalar,
           "owners_provided" => :scalar,
           "ownership_declaration" => %{
-            fields: %{
-              "date" => :scalar,
-              "ip" => :scalar,
-              "user_agent" => :scalar
-            }
+            fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}
           },
           "ownership_exemption_reason" => :scalar,
           "phone" => :scalar,
           "physical_address" => {:resource, Stripe.Resources.Address},
           "principal_place_of_business" => {:resource, Stripe.Resources.Address},
           "registration_date" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
+            fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}
           },
           "representative_declaration" => %{
-            fields: %{
-              "date" => :scalar,
-              "ip" => :scalar,
-              "user_agent" => :scalar
-            }
+            fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}
           },
           "structure" => :scalar,
           "tax_id_provided" => :scalar,
@@ -284,100 +258,56 @@ defmodule Stripe.Resources.Account do
       },
       "controller" => %{
         fields: %{
-          "fees" => %{
-            fields: %{
-              "payer" => :scalar
-            }
-          },
+          "fees" => %{fields: %{"payer" => :scalar}},
           "is_controller" => :scalar,
-          "losses" => %{
-            fields: %{
-              "payments" => :scalar
-            }
-          },
+          "losses" => %{fields: %{"payments" => :scalar}},
           "requirement_collection" => :scalar,
-          "stripe_dashboard" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "stripe_dashboard" => %{fields: %{"type" => :scalar}},
           "type" => :scalar
         }
       },
       "external_accounts" => %{
-        fields: %{
-          "data" => {:list, :scalar},
-          "has_more" => :scalar,
-          "object" => :scalar,
-          "url" => :scalar
-        }
+        fields: %{"data" => :scalar, "has_more" => :scalar, "object" => :scalar, "url" => :scalar}
       },
       "future_requirements" => %{
         fields: %{
           "alternatives" =>
             {:list,
-             %{
-               fields: %{
-                 "alternative_fields_due" => {:list, :scalar},
-                 "original_fields_due" => {:list, :scalar}
-               }
-             }},
+             %{fields: %{"alternative_fields_due" => :scalar, "original_fields_due" => :scalar}}},
           "current_deadline" => :scalar,
-          "currently_due" => {:list, :scalar},
+          "currently_due" => :scalar,
           "disabled_reason" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "eventually_due" => {:list, :scalar},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "eventually_due" => :scalar,
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       },
-      "groups" => %{
-        fields: %{
-          "payments_pricing" => :scalar
-        }
-      },
+      "groups" => %{fields: %{"payments_pricing" => :scalar}},
+      "individual" => {:resource, Stripe.Resources.Person},
+      "metadata" => :raw,
       "requirements" => %{
         fields: %{
           "alternatives" =>
             {:list,
-             %{
-               fields: %{
-                 "alternative_fields_due" => {:list, :scalar},
-                 "original_fields_due" => {:list, :scalar}
-               }
-             }},
+             %{fields: %{"alternative_fields_due" => :scalar, "original_fields_due" => :scalar}}},
           "current_deadline" => :scalar,
-          "currently_due" => {:list, :scalar},
+          "currently_due" => :scalar,
           "disabled_reason" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "eventually_due" => {:list, :scalar},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "eventually_due" => :scalar,
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       },
       "settings" => %{
         fields: %{
           "bacs_debit_payments" => %{
-            fields: %{
-              "display_name" => :scalar,
-              "service_user_number" => :scalar
-            }
+            fields: %{"display_name" => :scalar, "service_user_number" => :scalar}
           },
           "branding" => %{
             fields: %{
@@ -390,33 +320,19 @@ defmodule Stripe.Resources.Account do
           "card_issuing" => %{
             fields: %{
               "tos_acceptance" => %{
-                fields: %{
-                  "date" => :scalar,
-                  "ip" => :scalar,
-                  "user_agent" => :scalar
-                }
+                fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}
               }
             }
           },
           "card_payments" => %{
             fields: %{
-              "decline_on" => %{
-                fields: %{
-                  "avs_failure" => :scalar,
-                  "cvc_failure" => :scalar
-                }
-              },
+              "decline_on" => %{fields: %{"avs_failure" => :scalar, "cvc_failure" => :scalar}},
               "statement_descriptor_prefix" => :scalar,
               "statement_descriptor_prefix_kana" => :scalar,
               "statement_descriptor_prefix_kanji" => :scalar
             }
           },
-          "dashboard" => %{
-            fields: %{
-              "display_name" => :scalar,
-              "timezone" => :scalar
-            }
-          },
+          "dashboard" => %{fields: %{"display_name" => :scalar, "timezone" => :scalar}},
           "invoices" => %{
             fields: %{
               "default_account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
@@ -440,9 +356,9 @@ defmodule Stripe.Resources.Account do
                   "delay_days" => :scalar,
                   "interval" => :scalar,
                   "monthly_anchor" => :scalar,
-                  "monthly_payout_days" => {:list, :scalar},
+                  "monthly_payout_days" => :scalar,
                   "weekly_anchor" => :scalar,
-                  "weekly_payout_days" => {:list, :scalar}
+                  "weekly_payout_days" => :scalar
                 }
               },
               "statement_descriptor" => :scalar
@@ -450,40 +366,25 @@ defmodule Stripe.Resources.Account do
           },
           "paypay_payments" => %{
             fields: %{
-              "additional_files" => {:list, :scalar},
+              "additional_files" => :scalar,
               "goods_type" => :scalar,
               "site" => %{
                 fields: %{
                   "accessible" => :raw,
                   "in_development" => %{
-                    fields: %{
-                      "password_provided" => :scalar,
-                      "username" => :scalar
-                    }
+                    fields: %{"password_provided" => :scalar, "username" => :scalar}
                   },
-                  "restricted" => %{
-                    fields: %{
-                      "payment_flow_file" => :scalar
-                    }
-                  },
+                  "restricted" => %{fields: %{"payment_flow_file" => :scalar}},
                   "type" => :scalar
                 }
               }
             }
           },
-          "sepa_debit_payments" => %{
-            fields: %{
-              "creditor_id" => :scalar
-            }
-          },
+          "sepa_debit_payments" => %{fields: %{"creditor_id" => :scalar}},
           "treasury" => %{
             fields: %{
               "tos_acceptance" => %{
-                fields: %{
-                  "date" => :scalar,
-                  "ip" => :scalar,
-                  "user_agent" => :scalar
-                }
+                fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}
               }
             }
           }
@@ -496,9 +397,7 @@ defmodule Stripe.Resources.Account do
           "service_agreement" => :scalar,
           "user_agent" => :scalar
         }
-      },
-      "individual" => {:resource, Stripe.Resources.Person},
-      "metadata" => :raw
+      }
     }
   end
 end

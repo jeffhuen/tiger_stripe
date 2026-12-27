@@ -18,7 +18,7 @@ defmodule Stripe.Services.V2.TestHelpers.MoneyManagementService do
       client,
       :post,
       "/v2/test_helpers/money_management/recipient_verifications",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

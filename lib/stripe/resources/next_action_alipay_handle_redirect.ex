@@ -13,7 +13,4 @@ defmodule Stripe.Resources.NextActionAlipayHandleRedirect do
   @type t :: %__MODULE__{}
 
   defstruct [:native_data, :native_url, :return_url, :url]
-
-  @object_name "payment_intent_next_action_alipay_handle_redirect"
-  def object_name, do: @object_name
 end

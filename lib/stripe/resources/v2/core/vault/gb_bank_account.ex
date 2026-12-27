@@ -37,6 +37,5 @@ defmodule Stripe.Resources.V2.Core.Vault.GbBankAccount do
     :supported_currencies
   ]
 
-  @object_name "v2.core.vault.gb_bank_account"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.vault.gb_bank_account"
 end

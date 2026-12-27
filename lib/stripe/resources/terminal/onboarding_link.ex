@@ -17,8 +17,7 @@ defmodule Stripe.Resources.Terminal.OnboardingLink do
 
   defstruct [:link_options, :link_type, :object, :on_behalf_of, :redirect_url]
 
-  @object_name "terminal.onboarding_link"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.onboarding_link"
 
   def expandable_fields, do: ["link_options"]
 
@@ -27,10 +26,7 @@ defmodule Stripe.Resources.Terminal.OnboardingLink do
       "link_options" => %{
         fields: %{
           "apple_terms_and_conditions" => %{
-            fields: %{
-              "allow_relinking" => :scalar,
-              "merchant_display_name" => :scalar
-            }
+            fields: %{"allow_relinking" => :scalar, "merchant_display_name" => :scalar}
           }
         }
       }

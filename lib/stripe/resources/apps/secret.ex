@@ -29,19 +29,11 @@ defmodule Stripe.Resources.Apps.Secret do
 
   defstruct [:created, :deleted, :expires_at, :id, :livemode, :name, :object, :payload, :scope]
 
-  @object_name "apps.secret"
-  def object_name, do: @object_name
+  def object_name, do: "apps.secret"
 
   def expandable_fields, do: ["scope"]
 
   def __nested_fields__ do
-    %{
-      "scope" => %{
-        fields: %{
-          "type" => :scalar,
-          "user" => :scalar
-        }
-      }
-    }
+    %{"scope" => %{fields: %{"type" => :scalar, "user" => :scalar}}}
   end
 end

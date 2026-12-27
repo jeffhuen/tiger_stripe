@@ -3,7 +3,7 @@ defmodule Stripe.DeserializerTest do
 
   alias Stripe.Deserializer
 
-  describe "cast/2 basic objects" do
+  describe "cast/1 basic objects" do
     test "casts a known object type to struct" do
       data = %{
         "object" => "charge",
@@ -49,7 +49,7 @@ defmodule Stripe.DeserializerTest do
   end
 
   # DeserializerSpecTest covers every field. These show the cases callers meet.
-  describe "cast/2 objects that several Stripe schemas describe" do
+  describe "cast/1 objects that several Stripe schemas describe" do
     test "a union field is cast to the type that the data names" do
       card = %{"object" => "card", "id" => "card_1", "last4" => "4242"}
       bank = %{"object" => "bank_account", "id" => "ba_1", "last4" => "6789"}
@@ -90,10 +90,7 @@ defmodule Stripe.DeserializerTest do
         customer = Deserializer.cast(%{"object" => "customer", "metadata" => chosen})
         v1_event = Deserializer.cast(%{"object" => "billing.meter_event", "payload" => chosen})
 
-        v2_event =
-          Deserializer.cast(%{"object" => "v2.billing.meter_event", "payload" => chosen},
-            api_mode: :v2
-          )
+        v2_event = Deserializer.cast(%{"object" => "v2.billing.meter_event", "payload" => chosen})
 
         assert customer.metadata == chosen
         assert v1_event.payload == chosen
@@ -101,23 +98,43 @@ defmodule Stripe.DeserializerTest do
       end
     end
 
-    test "a dictionary holds only the keys that Stripe sent" do
-      dictionary = %{
-        "a" => %{"amount" => 1000},
-        "b" => %{"amount" => 900, "object" => "customer"}
+    test "a dictionary keeps its own keys and casts the values" do
+      options = %{
+        "usd" => %{"unit_amount" => 1000},
+        "eur" => %{"unit_amount" => 900, "object" => "customer", "new_field" => 1}
       }
 
-      for {object, field, api_mode} <- [
-            {"price", :currency_options, :v1},
-            {"coupon", :currency_options, :v1},
-            {"climate.product", :current_prices_per_metric_ton, :v1},
-            {"v2.money_management.payout_methods_bank_account_spec", :countries, :v2}
-          ] do
-        data = %{"object" => object, to_string(field) => dictionary}
-        resource = Deserializer.cast(data, api_mode: api_mode)
+      price = Deserializer.cast(%{"object" => "price", "currency_options" => options})
 
-        assert Map.fetch!(resource, field) == dictionary
-      end
+      assert Map.keys(price.currency_options) == ["eur", "usd"]
+
+      assert %{:unit_amount => 900, :tiers => nil, "object" => "customer", "new_field" => 1} =
+               price.currency_options["eur"]
+    end
+
+    test "null and an empty list stay as they are" do
+      invoice =
+        Deserializer.cast(%{"object" => "invoice", "total_taxes" => nil, "custom_fields" => []})
+
+      assert invoice.total_taxes == nil
+      assert invoice.custom_fields == []
+    end
+
+    test "the items of a list have atom keys, and Stripe objects in them have their struct" do
+      schedule =
+        Deserializer.cast(%{
+          "object" => "subscription_schedule",
+          "phases" => [
+            %{
+              "start_date" => 1,
+              "metadata" => %{"plan" => "pro"},
+              "default_payment_method" => %{"object" => "payment_method", "id" => "pm_1"}
+            }
+          ]
+        })
+
+      assert [%{start_date: 1, metadata: %{"plan" => "pro"}} = phase] = schedule.phases
+      assert %Stripe.Resources.PaymentMethod{id: "pm_1"} = phase.default_payment_method
     end
 
     test "a snapshot event casts the object in its data" do
@@ -165,32 +182,9 @@ defmodule Stripe.DeserializerTest do
       assert %{account_type: "checking", last4: "6789"} =
                payment.destination_payment_method_details.us_bank_account
     end
-
-    test "a V2 event keeps data and related_object as Stripe sent them" do
-      data = %{
-        "object" => "billing.meter",
-        "reason" => %{"error_count" => 3, "object" => "customer"}
-      }
-
-      related = %{"id" => "mtr_1", "type" => "billing.meter", "url" => "/v1/billing/meters/mtr_1"}
-
-      event =
-        Deserializer.cast(
-          %{
-            "object" => "v2.core.event",
-            "id" => "evt_1",
-            "data" => data,
-            "related_object" => related
-          },
-          api_mode: :v2
-        )
-
-      assert %Stripe.Resources.V2.Core.Event{id: "evt_1", data: ^data, related_object: ^related} =
-               event
-    end
   end
 
-  describe "cast/2 list wrappers" do
+  describe "cast/1 list wrappers" do
     test "casts V1 list object with deserialized items" do
       data = %{
         "object" => "list",
@@ -243,7 +237,7 @@ defmodule Stripe.DeserializerTest do
         "next_page_url" => "https://api.stripe.com/v2/billing/meter_events?page=2"
       }
 
-      result = Deserializer.cast(data, api_mode: :v2)
+      result = Deserializer.cast(data)
       assert %Stripe.V2.ListObject{} = result
       assert result.next_page_url == "https://api.stripe.com/v2/billing/meter_events?page=2"
       assert [_] = result.data
@@ -251,7 +245,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 nested shapes" do
+  describe "cast/1 nested shapes" do
     test "casts known nested resource shapes to atom-key maps" do
       data = %{
         "object" => "charge",
@@ -296,7 +290,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 deeply nested shapes" do
+  describe "cast/1 deeply nested shapes" do
     test "casts InvoiceLineItem.Parent.SubscriptionItemDetails to atom-key maps" do
       data = %{
         "object" => "line_item",
@@ -337,7 +331,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 expandable fields" do
+  describe "cast/1 expandable fields" do
     test "expandable field as string ID passes through" do
       data = %{
         "object" => "charge",
@@ -367,7 +361,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 expandable field edge cases" do
+  describe "cast/1 expandable field edge cases" do
     test "array of expandable objects with mixed string IDs and expanded objects" do
       data = %{
         "object" => "list",
@@ -463,7 +457,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 event data deserialization" do
+  describe "cast/1 event data deserialization" do
     test "event.data is an EventData struct" do
       data = %{
         "object" => "event",
@@ -559,7 +553,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 V2 objects" do
+  describe "cast/1 V2 objects" do
     test "casts V2 object to struct" do
       data = %{
         "object" => "v2.billing.meter_event",
@@ -571,25 +565,39 @@ defmodule Stripe.DeserializerTest do
         "payload" => %{"value" => "10"}
       }
 
-      result = Deserializer.cast(data, api_mode: :v2)
+      result = Deserializer.cast(data)
       assert %Stripe.Resources.V2.Billing.MeterEvent{} = result
       assert result.event_name == "api_calls"
       assert result.identifier == "id_123"
       assert result.livemode == false
     end
 
-    test "V2 mode can resolve V1 objects embedded in V2 responses" do
-      data = %{
-        "object" => "charge",
-        "id" => "ch_123"
-      }
+    test "from_json/1 restores the receipt of a V2 delete call" do
+      for object <- ["v2.core.event_destination", nil] do
+        receipt = %Stripe.V2.DeletedObject{id: "ed_1", object: object}
+        json = receipt |> Map.from_struct() |> JSON.encode!()
 
-      result = Deserializer.cast(data, api_mode: :v2)
-      assert %Stripe.Resources.Charge{id: "ch_123"} = result
+        assert Deserializer.from_json(json) == {:ok, receipt}
+      end
+    end
+
+    test "a V2 event of an unknown type keeps its data as Stripe sent it" do
+      data = %{"object" => "billing.meter", "reason" => %{"object" => "customer", "count" => 3}}
+
+      event =
+        Deserializer.cast(%{
+          "object" => "v2.core.event",
+          "type" => "v2.core.something_new",
+          "data" => data,
+          "related_object" => %{"id" => "mtr_1", "url" => "/v1/billing/meters/mtr_1"}
+        })
+
+      assert %Stripe.Resources.V2.Core.Event{type: "v2.core.something_new", data: ^data} = event
+      assert event.related_object.url == "/v1/billing/meters/mtr_1"
     end
   end
 
-  describe "cast/2 passthrough" do
+  describe "cast/1 passthrough" do
     test "nil passes through" do
       assert Deserializer.cast(nil) == nil
     end

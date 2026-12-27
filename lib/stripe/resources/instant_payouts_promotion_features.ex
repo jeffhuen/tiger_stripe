@@ -12,7 +12,4 @@ defmodule Stripe.Resources.InstantPayoutsPromotionFeatures do
   @type t :: %__MODULE__{}
 
   defstruct [:disable_stripe_user_authentication, :external_account_collection, :instant_payouts]
-
-  @object_name "connect_embedded_instant_payouts_promotion_features"
-  def object_name, do: @object_name
 end

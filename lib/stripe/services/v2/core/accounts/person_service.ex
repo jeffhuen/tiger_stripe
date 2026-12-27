@@ -17,7 +17,7 @@ defmodule Stripe.Services.V2.Core.Accounts.PersonService do
       client,
       :post,
       "/v2/core/accounts/#{account_id}/persons",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -27,13 +27,13 @@ defmodule Stripe.Services.V2.Core.Accounts.PersonService do
   Delete a Person associated with an Account.
   """
   @spec delete(Client.t(), String.t(), String.t(), map(), keyword()) ::
-          {:ok, term()} | {:error, Stripe.Error.t()}
+          {:ok, Stripe.V2.DeletedObject.t()} | {:error, Stripe.Error.t()}
   def delete(client, account_id, id, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :delete,
       "/v2/core/accounts/#{account_id}/persons/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -49,7 +49,7 @@ defmodule Stripe.Services.V2.Core.Accounts.PersonService do
       client,
       :get,
       "/v2/core/accounts/#{account_id}/persons",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -65,7 +65,7 @@ defmodule Stripe.Services.V2.Core.Accounts.PersonService do
       client,
       :get,
       "/v2/core/accounts/#{account_id}/persons/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -81,7 +81,7 @@ defmodule Stripe.Services.V2.Core.Accounts.PersonService do
       client,
       :post,
       "/v2/core/accounts/#{account_id}/persons/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

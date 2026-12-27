@@ -12,14 +12,9 @@ defmodule Stripe.Resources.PaymentMethodSettingsConfig do
 
   defstruct [:enabled, :features]
 
-  @object_name "connect_embedded_payment_method_settings_config_claim"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["features"]
 
   def __nested_fields__ do
-    %{
-      "features" => {:resource, Stripe.Resources.PaymentMethodSettingsFeatures}
-    }
+    %{"features" => {:resource, Stripe.Resources.PaymentMethodSettingsFeatures}}
   end
 end

@@ -11,7 +11,4 @@ defmodule Stripe.Resources.CustomFieldDropdownOption do
   @type t :: %__MODULE__{}
 
   defstruct [:label, :value]
-
-  @object_name "payment_links_resource_custom_fields_dropdown_option"
-  def object_name, do: @object_name
 end

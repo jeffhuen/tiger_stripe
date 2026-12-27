@@ -55,50 +55,24 @@ defmodule Stripe.Resources.V2.MoneyManagement.OutboundPayment do
     :tracking_details
   ]
 
-  @object_name "v2.money_management.outbound_payment"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.outbound_payment"
 
   def __nested_fields__ do
     %{
-      "amount" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      },
+      "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
       "from" => %{
         fields: %{
-          "debited" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "debited" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "financial_account" => :scalar
         }
       },
-      "recipient_notification" => %{
-        fields: %{
-          "setting" => :scalar
-        }
-      },
+      "metadata" => :raw,
+      "recipient_notification" => %{fields: %{"setting" => :scalar}},
       "status_details" => %{
         fields: %{
-          "failed" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          },
-          "processing" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          },
-          "returned" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          }
+          "failed" => %{fields: %{"reason" => :scalar}},
+          "processing" => %{fields: %{"reason" => :scalar}},
+          "returned" => %{fields: %{"reason" => :scalar}}
         }
       },
       "status_transitions" => %{
@@ -111,12 +85,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.OutboundPayment do
       },
       "to" => %{
         fields: %{
-          "credited" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "credited" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "payout_method" => :scalar,
           "payout_method_options" => %{
             fields: %{
@@ -125,14 +94,11 @@ defmodule Stripe.Resources.V2.MoneyManagement.OutboundPayment do
                   "preferred_network_options" => %{
                     fields: %{
                       "ach" => %{
-                        fields: %{
-                          "submission" => :scalar,
-                          "transaction_purpose" => :scalar
-                        }
+                        fields: %{"submission" => :scalar, "transaction_purpose" => :scalar}
                       }
                     }
                   },
-                  "preferred_networks" => {:list, :scalar}
+                  "preferred_networks" => :scalar
                 }
               }
             }
@@ -142,21 +108,12 @@ defmodule Stripe.Resources.V2.MoneyManagement.OutboundPayment do
       },
       "tracking_details" => %{
         fields: %{
-          "bank_account" => %{
-            fields: %{
-              "trace_id" => :scalar
-            }
-          },
-          "card" => %{
-            fields: %{
-              "retrieval_reference" => :scalar
-            }
-          },
+          "bank_account" => %{fields: %{"trace_id" => :scalar}},
+          "card" => %{fields: %{"retrieval_reference" => :scalar}},
           "status" => :scalar,
           "type" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

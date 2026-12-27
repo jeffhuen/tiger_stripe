@@ -11,7 +11,4 @@ defmodule Stripe.Resources.NextActionCardAwaitNotification do
   @type t :: %__MODULE__{}
 
   defstruct [:charge_attempt_at, :customer_approval_required]
-
-  @object_name "payment_intent_next_action_card_await_notification"
-  def object_name, do: @object_name
 end

@@ -15,11 +15,6 @@ defmodule Stripe.Services.V2.Core.AccountLinkService do
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.V2.Core.AccountLink.t()} | {:error, Stripe.Error.t()}
   def create(client, params \\ %{}, opts \\ []) do
-    Client.request(
-      client,
-      :post,
-      "/v2/core/account_links",
-      Keyword.merge(opts, params: params, api_mode: :v2)
-    )
+    Client.request(client, :post, "/v2/core/account_links", Keyword.merge(opts, params: params))
   end
 end

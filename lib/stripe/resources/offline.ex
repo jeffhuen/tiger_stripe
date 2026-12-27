@@ -11,7 +11,4 @@ defmodule Stripe.Resources.Offline do
   @type t :: %__MODULE__{}
 
   defstruct [:stored_at, :type]
-
-  @object_name "payment_method_details_card_present_offline"
-  def object_name, do: @object_name
 end

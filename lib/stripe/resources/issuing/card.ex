@@ -67,8 +67,7 @@ defmodule Stripe.Resources.Issuing.Card do
     :wallets
   ]
 
-  @object_name "issuing.card"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.card"
 
   def expandable_fields,
     do: [
@@ -85,21 +84,15 @@ defmodule Stripe.Resources.Issuing.Card do
 
   def __nested_fields__ do
     %{
-      "latest_fraud_warning" => %{
-        fields: %{
-          "started_at" => :scalar,
-          "type" => :scalar
-        }
-      },
+      "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder},
+      "latest_fraud_warning" => %{fields: %{"started_at" => :scalar, "type" => :scalar}},
       "lifecycle_controls" => %{
-        fields: %{
-          "cancel_after" => %{
-            fields: %{
-              "payment_count" => :scalar
-            }
-          }
-        }
+        fields: %{"cancel_after" => %{fields: %{"payment_count" => :scalar}}}
       },
+      "metadata" => :raw,
+      "personalization_design" => {:resource, Stripe.Resources.Issuing.PersonalizationDesign},
+      "replaced_by" => {:resource, Stripe.Resources.Issuing.Card},
+      "replacement_for" => {:resource, Stripe.Resources.Issuing.Card},
       "shipping" => %{
         fields: %{
           "address" => {:resource, Stripe.Resources.Address},
@@ -112,11 +105,7 @@ defmodule Stripe.Resources.Issuing.Card do
           },
           "business_name" => :scalar,
           "carrier" => :scalar,
-          "customs" => %{
-            fields: %{
-              "eori_number" => :scalar
-            }
-          },
+          "customs" => %{fields: %{"eori_number" => :scalar}},
           "delivered_at" => :scalar,
           "eta" => :scalar,
           "name" => :scalar,
@@ -132,43 +121,25 @@ defmodule Stripe.Resources.Issuing.Card do
       },
       "spending_controls" => %{
         fields: %{
-          "allowed_card_presences" => {:list, :scalar},
-          "allowed_categories" => {:list, :scalar},
-          "allowed_merchant_countries" => {:list, :scalar},
-          "blocked_card_presences" => {:list, :scalar},
-          "blocked_categories" => {:list, :scalar},
-          "blocked_merchant_countries" => {:list, :scalar},
+          "allowed_card_presences" => :scalar,
+          "allowed_categories" => :scalar,
+          "allowed_merchant_countries" => :scalar,
+          "blocked_card_presences" => :scalar,
+          "blocked_categories" => :scalar,
+          "blocked_merchant_countries" => :scalar,
           "spending_limits" =>
             {:list,
-             %{
-               fields: %{
-                 "amount" => :scalar,
-                 "categories" => {:list, :scalar},
-                 "interval" => :scalar
-               }
-             }},
+             %{fields: %{"amount" => :scalar, "categories" => :scalar, "interval" => :scalar}}},
           "spending_limits_currency" => :scalar
         }
       },
       "wallets" => %{
         fields: %{
-          "apple_pay" => %{
-            fields: %{
-              "eligible" => :scalar,
-              "ineligible_reason" => :scalar
-            }
-          },
-          "google_pay" => %{
-            fields: %{
-              "eligible" => :scalar,
-              "ineligible_reason" => :scalar
-            }
-          },
+          "apple_pay" => %{fields: %{"eligible" => :scalar, "ineligible_reason" => :scalar}},
+          "google_pay" => %{fields: %{"eligible" => :scalar, "ineligible_reason" => :scalar}},
           "primary_account_identifier" => :scalar
         }
-      },
-      "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder},
-      "metadata" => :raw
+      }
     }
   end
 end

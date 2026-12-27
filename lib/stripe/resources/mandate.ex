@@ -35,8 +35,7 @@ defmodule Stripe.Resources.Mandate do
     :type
   ]
 
-  @object_name "mandate"
-  def object_name, do: @object_name
+  def object_name, do: "mandate"
 
   def expandable_fields,
     do: [
@@ -53,30 +52,17 @@ defmodule Stripe.Resources.Mandate do
         fields: %{
           "accepted_at" => :scalar,
           "offline" => :raw,
-          "online" => %{
-            fields: %{
-              "ip_address" => :scalar,
-              "user_agent" => :scalar
-            }
-          },
+          "online" => %{fields: %{"ip_address" => :scalar, "user_agent" => :scalar}},
           "type" => :scalar
         }
       },
-      "multi_use" => %{
-        fields: %{
-          "amount" => :scalar,
-          "currency" => :scalar
-        }
-      },
+      "multi_use" => %{fields: %{"amount" => :scalar, "currency" => :scalar}},
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
       "payment_method_details" => %{
         fields: %{
           "acss_debit" => {:resource, Stripe.Resources.AcssDebit},
           "amazon_pay" => {:resource, Stripe.Resources.AmazonPay},
-          "au_becs_debit" => %{
-            fields: %{
-              "url" => :scalar
-            }
-          },
+          "au_becs_debit" => %{fields: %{"url" => :scalar}},
           "bacs_debit" => %{
             fields: %{
               "display_name" => :scalar,
@@ -87,17 +73,8 @@ defmodule Stripe.Resources.Mandate do
               "url" => :scalar
             }
           },
-          "blik" => %{
-            fields: %{
-              "expires_at" => :scalar,
-              "type" => :scalar
-            }
-          },
-          "card" => %{
-            fields: %{
-              "india" => {:resource, Stripe.Resources.India}
-            }
-          },
+          "blik" => %{fields: %{"expires_at" => :scalar, "type" => :scalar}},
+          "card" => %{fields: %{"india" => {:resource, Stripe.Resources.India}}},
           "cashapp" => {:resource, Stripe.Resources.Cashapp},
           "kakao_pay" => {:resource, Stripe.Resources.KakaoPay},
           "klarna" => :raw,
@@ -105,12 +82,7 @@ defmodule Stripe.Resources.Mandate do
           "link" => :raw,
           "naver_pay" => :raw,
           "nz_bank_account" => {:resource, Stripe.Resources.NzBankAccount},
-          "paypal" => %{
-            fields: %{
-              "billing_agreement_id" => :scalar,
-              "payer_id" => :scalar
-            }
-          },
+          "paypal" => %{fields: %{"billing_agreement_id" => :scalar, "payer_id" => :scalar}},
           "payto" => {:resource, Stripe.Resources.Payto},
           "pix" => %{
             fields: %{
@@ -130,12 +102,7 @@ defmodule Stripe.Resources.Mandate do
           "us_bank_account" => {:resource, Stripe.Resources.UsBankAccount}
         }
       },
-      "single_use" => %{
-        fields: %{
-          "amount" => :scalar,
-          "currency" => :scalar
-        }
-      }
+      "single_use" => %{fields: %{"amount" => :scalar, "currency" => :scalar}}
     }
   end
 end

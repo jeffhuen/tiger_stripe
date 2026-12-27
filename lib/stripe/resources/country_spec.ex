@@ -34,30 +34,19 @@ defmodule Stripe.Resources.CountrySpec do
     :verification_fields
   ]
 
-  @object_name "country_spec"
-  def object_name, do: @object_name
+  def object_name, do: "country_spec"
 
   def expandable_fields, do: ["verification_fields"]
 
   def __nested_fields__ do
     %{
+      "supported_bank_account_currencies" => :raw,
       "verification_fields" => %{
         fields: %{
-          "company" => %{
-            fields: %{
-              "additional" => {:list, :scalar},
-              "minimum" => {:list, :scalar}
-            }
-          },
-          "individual" => %{
-            fields: %{
-              "additional" => {:list, :scalar},
-              "minimum" => {:list, :scalar}
-            }
-          }
+          "company" => %{fields: %{"additional" => :scalar, "minimum" => :scalar}},
+          "individual" => %{fields: %{"additional" => :scalar, "minimum" => :scalar}}
         }
-      },
-      "supported_bank_account_currencies" => :raw
+      }
     }
   end
 end

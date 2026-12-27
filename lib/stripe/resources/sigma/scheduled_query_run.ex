@@ -38,19 +38,11 @@ defmodule Stripe.Resources.Sigma.ScheduledQueryRun do
     :title
   ]
 
-  @object_name "scheduled_query_run"
-  def object_name, do: @object_name
+  def object_name, do: "scheduled_query_run"
 
   def expandable_fields, do: ["error", "file"]
 
   def __nested_fields__ do
-    %{
-      "error" => %{
-        fields: %{
-          "message" => :scalar
-        }
-      },
-      "file" => {:resource, Stripe.Resources.File}
-    }
+    %{"error" => %{fields: %{"message" => :scalar}}, "file" => {:resource, Stripe.Resources.File}}
   end
 end

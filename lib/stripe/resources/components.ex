@@ -61,9 +61,6 @@ defmodule Stripe.Resources.Components do
     :terminal_hardware_shop
   ]
 
-  @object_name "connect_embedded_account_session_create_components"
-  def object_name, do: @object_name
-
   def expandable_fields,
     do: [
       "account_management",

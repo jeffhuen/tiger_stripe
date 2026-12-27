@@ -3,6 +3,7 @@ defmodule Stripe.Generator.ServiceGenerator do
 
   alias Stripe.Generator.DocFormatter
   alias Stripe.Generator.Naming
+  alias Stripe.Generator.RegistryGenerator
 
   @file_header "# File generated from our OpenAPI spec"
   @deep_v2_namespace_packages [
@@ -19,7 +20,7 @@ defmodule Stripe.Generator.ServiceGenerator do
     services = group_operations(spec.resources)
     path_specs = spec.path_specs
     resource_docs = spec.resource_docs
-    object_map = build_object_map(spec.resources)
+    object_map = RegistryGenerator.object_modules(spec.resources)
 
     service_files =
       Enum.flat_map(services, &generate_service(&1, path_specs, resource_docs, object_map))
@@ -48,9 +49,7 @@ defmodule Stripe.Generator.ServiceGenerator do
           path: op.path,
           path_params: op.path_params,
           service_class: op.service_class,
-          package: package,
-          base_address: op.base_address,
-          api_mode: op.api_mode
+          package: package
         }
       end)
     end)
@@ -66,15 +65,6 @@ defmodule Stripe.Generator.ServiceGenerator do
       }
     end)
     |> Enum.sort_by(fn s -> {s.package, s.class_name} end)
-  end
-
-  # Builds `object_name => resource module`, mirroring Stripe.ObjectTypes, so
-  # operation return types resolve to the struct the deserializer actually
-  # produces (keyed on the response's `"object"` field).
-  defp build_object_map(resources) do
-    resources
-    |> Enum.filter(fn r -> r.is_primary && r.object_name != nil end)
-    |> Map.new(fn r -> {r.object_name, Naming.resource_module(r.class_name, r.package)} end)
   end
 
   # -- Generate individual service modules ------------------------------------
@@ -148,12 +138,12 @@ defmodule Stripe.Generator.ServiceGenerator do
     # Build the path string with interpolation
     path_str = build_path_string(op.path)
 
-    # Build opts for Client.request
-    merge_opts = build_merge_opts(op)
-
     # Look up operation docs from path_specs
     path_key = "#{String.upcase(to_string(op.http_method))} #{op.path}"
     op_spec = Map.get(path_specs, path_key, %{})
+
+    # Build opts for Client.request
+    merge_opts = build_merge_opts(op_spec[:base_address])
 
     # @doc
     doc_content = DocFormatter.operation_doc(op_spec[:summary], op_spec[:description])
@@ -203,26 +193,10 @@ defmodule Stripe.Generator.ServiceGenerator do
     end
   end
 
-  defp build_merge_opts(op) do
-    extra_opts = []
-    extra_opts = if op.api_mode == :v2, do: extra_opts ++ ["api_mode: :v2"], else: extra_opts
+  defp build_merge_opts(nil), do: "Keyword.merge(opts, params: params)"
 
-    extra_opts =
-      if op.base_address && op.base_address != "api" do
-        extra_opts ++ ["base_address: :#{op.base_address}"]
-      else
-        extra_opts
-      end
-
-    case extra_opts do
-      [] ->
-        "Keyword.merge(opts, params: params)"
-
-      extras ->
-        opts_str = ["params: params" | extras] |> Enum.join(", ")
-        "Keyword.merge(opts, #{opts_str})"
-    end
-  end
+  defp build_merge_opts(base_address),
+    do: "Keyword.merge(opts, params: params, base_address: #{inspect(base_address)})"
 
   # The generated success type is derived from the operation's actual 200
   # response object — not the service's primary resource — so it matches what
@@ -244,6 +218,9 @@ defmodule Stripe.Generator.ServiceGenerator do
   defp response_module(list, _object_map) when list in [:v2_list, "v2.list"],
     do: "Stripe.V2.ListObject.t()"
 
+  # The struct depends on the type of the event.
+  defp response_module("v2.core.event", _object_map), do: "struct()"
+  defp response_module(:v2_deleted, _object_map), do: "Stripe.V2.DeletedObject.t()"
   defp response_module("list", _object_map), do: "Stripe.ListObject.t()"
   defp response_module("search_result", _object_map), do: "Stripe.SearchResult.t()"
   defp response_module(nil, _object_map), do: "term()"

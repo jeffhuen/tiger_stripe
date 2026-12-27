@@ -19,6 +19,5 @@ defmodule Stripe.Resources.V2.Billing.MeterEventSession do
 
   defstruct [:authentication_token, :created, :expires_at, :id, :livemode, :object]
 
-  @object_name "v2.billing.meter_event_session"
-  def object_name, do: @object_name
+  def object_name, do: "v2.billing.meter_event_session"
 end

@@ -41,19 +41,14 @@ defmodule Stripe.Resources.V2.Core.Vault.UsBankAccount do
     :verification
   ]
 
-  @object_name "v2.core.vault.us_bank_account"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.vault.us_bank_account"
 
   def __nested_fields__ do
     %{
       "verification" => %{
         fields: %{
           "microdeposit_verification_details" => %{
-            fields: %{
-              "expires" => :scalar,
-              "microdeposit_type" => :scalar,
-              "sent" => :scalar
-            }
+            fields: %{"expires" => :scalar, "microdeposit_type" => :scalar, "sent" => :scalar}
           },
           "status" => :scalar
         }

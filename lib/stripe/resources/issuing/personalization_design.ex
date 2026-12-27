@@ -39,14 +39,14 @@ defmodule Stripe.Resources.Issuing.PersonalizationDesign do
     :status
   ]
 
-  @object_name "issuing.personalization_design"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.personalization_design"
 
   def expandable_fields,
     do: ["card_logo", "carrier_text", "physical_bundle", "preferences", "rejection_reasons"]
 
   def __nested_fields__ do
     %{
+      "card_logo" => {:resource, Stripe.Resources.File},
       "carrier_text" => %{
         fields: %{
           "footer_body" => :scalar,
@@ -55,19 +55,10 @@ defmodule Stripe.Resources.Issuing.PersonalizationDesign do
           "header_title" => :scalar
         }
       },
-      "preferences" => %{
-        fields: %{
-          "is_default" => :scalar,
-          "is_platform_default" => :scalar
-        }
-      },
-      "rejection_reasons" => %{
-        fields: %{
-          "card_logo" => {:list, :scalar},
-          "carrier_text" => {:list, :scalar}
-        }
-      },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "physical_bundle" => {:resource, Stripe.Resources.Issuing.PhysicalBundle},
+      "preferences" => %{fields: %{"is_default" => :scalar, "is_platform_default" => :scalar}},
+      "rejection_reasons" => %{fields: %{"card_logo" => :scalar, "carrier_text" => :scalar}}
     }
   end
 end

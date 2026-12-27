@@ -61,46 +61,35 @@ defmodule Stripe.Resources.BankAccount do
     :status
   ]
 
-  @object_name "bank_account"
-  def object_name, do: @object_name
+  def object_name, do: "bank_account"
 
   def expandable_fields, do: ["account", "customer", "future_requirements", "requirements"]
 
   def __nested_fields__ do
     %{
+      "account" => {:resource, Stripe.Resources.Account},
+      "customer" => {:resource, Stripe.Resources.Customer},
       "future_requirements" => %{
         fields: %{
-          "currently_due" => {:list, :scalar},
+          "currently_due" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       },
+      "metadata" => :raw,
       "requirements" => %{
         fields: %{
-          "currently_due" => {:list, :scalar},
+          "currently_due" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

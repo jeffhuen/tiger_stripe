@@ -34,66 +34,39 @@ defmodule Stripe.Resources.V2.MoneyManagement.InboundTransfer do
     :transfer_history
   ]
 
-  @object_name "v2.money_management.inbound_transfer"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.inbound_transfer"
 
   def __nested_fields__ do
     %{
-      "amount" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      },
+      "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
       "from" => %{
         fields: %{
-          "debited" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "payment_method" => %{
-            fields: %{
-              "type" => :scalar,
-              "us_bank_account" => :scalar
-            }
-          }
+          "debited" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+          "payment_method" => %{fields: %{"type" => :scalar, "us_bank_account" => :scalar}}
         }
       },
+      "metadata" => :raw,
       "to" => %{
         fields: %{
-          "credited" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "credited" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "financial_account" => :scalar
         }
       },
-      "transfer_history" => %{
-        fields: %{
-          "bank_debit_failed" => %{
-            fields: %{
-              "failure_reason" => :scalar
-            }
-          },
-          "bank_debit_processing" => :raw,
-          "bank_debit_queued" => :raw,
-          "bank_debit_returned" => %{
-            fields: %{
-              "return_reason" => :scalar
-            }
-          },
-          "bank_debit_succeeded" => :raw,
-          "created" => :scalar,
-          "effective_at" => :scalar,
-          "id" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "transfer_history" =>
+        {:list,
+         %{
+           fields: %{
+             "bank_debit_failed" => %{fields: %{"failure_reason" => :scalar}},
+             "bank_debit_processing" => :raw,
+             "bank_debit_queued" => :raw,
+             "bank_debit_returned" => %{fields: %{"return_reason" => :scalar}},
+             "bank_debit_succeeded" => :raw,
+             "created" => :scalar,
+             "effective_at" => :scalar,
+             "id" => :scalar,
+             "type" => :scalar
+           }
+         }}
     }
   end
 end

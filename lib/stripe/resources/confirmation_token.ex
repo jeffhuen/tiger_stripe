@@ -53,8 +53,7 @@ defmodule Stripe.Resources.ConfirmationToken do
     :use_stripe_sdk
   ]
 
-  @object_name "confirmation_token"
-  def object_name, do: @object_name
+  def object_name, do: "confirmation_token"
 
   def expandable_fields,
     do: ["mandate_data", "payment_method_options", "payment_method_preview", "shipping"]
@@ -65,17 +64,13 @@ defmodule Stripe.Resources.ConfirmationToken do
         fields: %{
           "customer_acceptance" => %{
             fields: %{
-              "online" => %{
-                fields: %{
-                  "ip_address" => :scalar,
-                  "user_agent" => :scalar
-                }
-              },
+              "online" => %{fields: %{"ip_address" => :scalar, "user_agent" => :scalar}},
               "type" => :scalar
             }
           }
         }
       },
+      "metadata" => :raw,
       "payment_method_options" => %{
         fields: %{
           "card" => %{
@@ -84,11 +79,7 @@ defmodule Stripe.Resources.ConfirmationToken do
               "installments" => %{
                 fields: %{
                   "plan" => %{
-                    fields: %{
-                      "count" => :scalar,
-                      "interval" => :scalar,
-                      "type" => :scalar
-                    }
+                    fields: %{"count" => :scalar, "interval" => :scalar, "type" => :scalar}
                   }
                 }
               }
@@ -114,18 +105,10 @@ defmodule Stripe.Resources.ConfirmationToken do
           "alma" => :raw,
           "amazon_pay" => :raw,
           "au_becs_debit" => %{
-            fields: %{
-              "bsb_number" => :scalar,
-              "fingerprint" => :scalar,
-              "last4" => :scalar
-            }
+            fields: %{"bsb_number" => :scalar, "fingerprint" => :scalar, "last4" => :scalar}
           },
           "bacs_debit" => %{
-            fields: %{
-              "fingerprint" => :scalar,
-              "last4" => :scalar,
-              "sort_code" => :scalar
-            }
+            fields: %{"fingerprint" => :scalar, "last4" => :scalar, "sort_code" => :scalar}
           },
           "bancontact" => :raw,
           "billie" => :raw,
@@ -138,21 +121,9 @@ defmodule Stripe.Resources.ConfirmationToken do
               "tax_id" => :scalar
             }
           },
-          "bizum" => %{
-            fields: %{
-              "buyer_id" => :scalar
-            }
-          },
-          "blik" => %{
-            fields: %{
-              "buyer_id" => :scalar
-            }
-          },
-          "boleto" => %{
-            fields: %{
-              "tax_id" => :scalar
-            }
-          },
+          "bizum" => %{fields: %{"buyer_id" => :scalar}},
+          "blik" => %{fields: %{"buyer_id" => :scalar}},
+          "boleto" => %{fields: %{"tax_id" => :scalar}},
           "card" => %{
             fields: %{
               "brand" => :scalar,
@@ -199,7 +170,7 @@ defmodule Stripe.Resources.ConfirmationToken do
                           "network_transaction_id" => :scalar,
                           "offline" => {:resource, Stripe.Resources.Offline},
                           "overcapture_supported" => :scalar,
-                          "preferred_locales" => {:list, :scalar},
+                          "preferred_locales" => :scalar,
                           "read_method" => :scalar,
                           "reader" => :scalar,
                           "receipt" => %{
@@ -215,11 +186,7 @@ defmodule Stripe.Resources.ConfirmationToken do
                               "transaction_status_information" => :scalar
                             }
                           },
-                          "wallet" => %{
-                            fields: %{
-                              "type" => :scalar
-                            }
-                          }
+                          "wallet" => %{fields: %{"type" => :scalar}}
                         }
                       },
                       "type" => :scalar
@@ -231,18 +198,9 @@ defmodule Stripe.Resources.ConfirmationToken do
               "iin" => :scalar,
               "issuer" => :scalar,
               "last4" => :scalar,
-              "networks" => %{
-                fields: %{
-                  "available" => {:list, :scalar},
-                  "preferred" => :scalar
-                }
-              },
+              "networks" => %{fields: %{"available" => :scalar, "preferred" => :scalar}},
               "regulated_status" => :scalar,
-              "three_d_secure_usage" => %{
-                fields: %{
-                  "supported" => :scalar
-                }
-              },
+              "three_d_secure_usage" => %{fields: %{"supported" => :scalar}},
               "wallet" => %{
                 fields: %{
                   "amex_express_checkout" => :raw,
@@ -286,51 +244,23 @@ defmodule Stripe.Resources.ConfirmationToken do
               "iin" => :scalar,
               "issuer" => :scalar,
               "last4" => :scalar,
-              "networks" => %{
-                fields: %{
-                  "available" => {:list, :scalar},
-                  "preferred" => :scalar
-                }
-              },
+              "networks" => %{fields: %{"available" => :scalar, "preferred" => :scalar}},
               "offline" => {:resource, Stripe.Resources.Offline},
-              "preferred_locales" => {:list, :scalar},
+              "preferred_locales" => :scalar,
               "read_method" => :scalar,
-              "wallet" => %{
-                fields: %{
-                  "type" => :scalar
-                }
-              }
+              "wallet" => %{fields: %{"type" => :scalar}}
             }
           },
-          "cashapp" => %{
-            fields: %{
-              "buyer_id" => :scalar,
-              "cashtag" => :scalar
-            }
-          },
+          "cashapp" => %{fields: %{"buyer_id" => :scalar, "cashtag" => :scalar}},
           "crypto" => {:resource, Stripe.Resources.Crypto},
           "customer" => {:resource, Stripe.Resources.Customer},
           "customer_account" => :scalar,
           "customer_balance" => :raw,
-          "eps" => %{
-            fields: %{
-              "bank" => :scalar
-            }
-          },
-          "fpx" => %{
-            fields: %{
-              "account_holder_type" => :scalar,
-              "bank" => :scalar
-            }
-          },
+          "eps" => %{fields: %{"bank" => :scalar}},
+          "fpx" => %{fields: %{"account_holder_type" => :scalar, "bank" => :scalar}},
           "giropay" => :raw,
           "grabpay" => :raw,
-          "ideal" => %{
-            fields: %{
-              "bank" => :scalar,
-              "bic" => :scalar
-            }
-          },
+          "ideal" => %{fields: %{"bank" => :scalar, "bic" => :scalar}},
           "interac_present" => %{
             fields: %{
               "brand" => :scalar,
@@ -344,36 +274,20 @@ defmodule Stripe.Resources.ConfirmationToken do
               "iin" => :scalar,
               "issuer" => :scalar,
               "last4" => :scalar,
-              "networks" => %{
-                fields: %{
-                  "available" => {:list, :scalar},
-                  "preferred" => :scalar
-                }
-              },
-              "preferred_locales" => {:list, :scalar},
+              "networks" => %{fields: %{"available" => :scalar, "preferred" => :scalar}},
+              "preferred_locales" => :scalar,
               "read_method" => :scalar
             }
           },
           "kakao_pay" => {:resource, Stripe.Resources.KakaoPay},
           "klarna" => %{
             fields: %{
-              "dob" => %{
-                fields: %{
-                  "day" => :scalar,
-                  "month" => :scalar,
-                  "year" => :scalar
-                }
-              }
+              "dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}}
             }
           },
           "konbini" => :raw,
           "kr_card" => {:resource, Stripe.Resources.KrCard},
-          "link" => %{
-            fields: %{
-              "email" => :scalar,
-              "persistent_token" => :scalar
-            }
-          },
+          "link" => %{fields: %{"email" => :scalar, "persistent_token" => :scalar}},
           "mb_way" => {:resource, Stripe.Resources.MbWay},
           "mobilepay" => :raw,
           "multibanco" => :raw,
@@ -389,34 +303,18 @@ defmodule Stripe.Resources.ConfirmationToken do
             }
           },
           "oxxo" => :raw,
-          "p24" => %{
-            fields: %{
-              "bank" => :scalar
-            }
-          },
+          "p24" => %{fields: %{"bank" => :scalar}},
           "pay_by_bank" => :raw,
           "payco" => {:resource, Stripe.Resources.Payco},
           "paynow" => :raw,
           "paypal" => %{
-            fields: %{
-              "country" => :scalar,
-              "payer_email" => :scalar,
-              "payer_id" => :scalar
-            }
+            fields: %{"country" => :scalar, "payer_email" => :scalar, "payer_id" => :scalar}
           },
           "paypay" => :raw,
           "payto" => %{
-            fields: %{
-              "bsb_number" => :scalar,
-              "last4" => :scalar,
-              "pay_id" => :scalar
-            }
+            fields: %{"bsb_number" => :scalar, "last4" => :scalar, "pay_id" => :scalar}
           },
-          "pix" => %{
-            fields: %{
-              "fingerprint" => :scalar
-            }
-          },
+          "pix" => %{fields: %{"fingerprint" => :scalar}},
           "promptpay" => :raw,
           "revolut_pay" => :raw,
           "samsung_pay" => {:resource, Stripe.Resources.SamsungPay},
@@ -438,20 +336,12 @@ defmodule Stripe.Resources.ConfirmationToken do
             }
           },
           "sequra" => {:resource, Stripe.Resources.Sequra},
-          "sofort" => %{
-            fields: %{
-              "country" => :scalar
-            }
-          },
+          "sofort" => %{fields: %{"country" => :scalar}},
           "sunbit" => :raw,
           "swish" => :raw,
           "twint" => :raw,
           "type" => :scalar,
-          "upi" => %{
-            fields: %{
-              "vpa" => :scalar
-            }
-          },
+          "upi" => %{fields: %{"vpa" => :scalar}},
           "us_bank_account" => %{
             fields: %{
               "account_holder_type" => :scalar,
@@ -460,21 +350,11 @@ defmodule Stripe.Resources.ConfirmationToken do
               "financial_connections_account" => :scalar,
               "fingerprint" => :scalar,
               "last4" => :scalar,
-              "networks" => %{
-                fields: %{
-                  "preferred" => :scalar,
-                  "supported" => {:list, :scalar}
-                }
-              },
+              "networks" => %{fields: %{"preferred" => :scalar, "supported" => :scalar}},
               "routing_number" => :scalar,
               "status_details" => %{
                 fields: %{
-                  "blocked" => %{
-                    fields: %{
-                      "network_code" => :scalar,
-                      "reason" => :scalar
-                    }
-                  }
+                  "blocked" => %{fields: %{"network_code" => :scalar, "reason" => :scalar}}
                 }
               }
             }
@@ -490,8 +370,7 @@ defmodule Stripe.Resources.ConfirmationToken do
           "name" => :scalar,
           "phone" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

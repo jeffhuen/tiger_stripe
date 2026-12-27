@@ -13,23 +13,14 @@ defmodule Stripe.Resources.ReturnedDetails do
 
   defstruct [:code, :network_details, :transaction]
 
-  @object_name "treasury_outbound_transfers_resource_returned_details"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["network_details", "transaction"]
 
   def __nested_fields__ do
     %{
       "network_details" => %{
-        fields: %{
-          "ach" => %{
-            fields: %{
-              "return_code" => :scalar,
-              "return_reason" => :scalar
-            }
-          }
-        }
-      }
+        fields: %{"ach" => %{fields: %{"return_code" => :scalar, "return_reason" => :scalar}}}
+      },
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

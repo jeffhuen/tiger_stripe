@@ -44,13 +44,13 @@ defmodule Stripe.Resources.Review do
     :session
   ]
 
-  @object_name "review"
-  def object_name, do: @object_name
+  def object_name, do: "review"
 
   def expandable_fields, do: ["charge", "ip_address_location", "payment_intent", "session"]
 
   def __nested_fields__ do
     %{
+      "charge" => {:resource, Stripe.Resources.Charge},
       "ip_address_location" => %{
         fields: %{
           "city" => :scalar,
@@ -60,6 +60,7 @@ defmodule Stripe.Resources.Review do
           "region" => :scalar
         }
       },
+      "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
       "session" => %{
         fields: %{
           "browser" => :scalar,

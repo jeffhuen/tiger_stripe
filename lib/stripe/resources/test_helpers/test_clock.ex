@@ -35,21 +35,14 @@ defmodule Stripe.Resources.TestHelpers.TestClock do
     :status_details
   ]
 
-  @object_name "test_helpers.test_clock"
-  def object_name, do: @object_name
+  def object_name, do: "test_helpers.test_clock"
 
   def expandable_fields, do: ["status_details"]
 
   def __nested_fields__ do
     %{
       "status_details" => %{
-        fields: %{
-          "advancing" => %{
-            fields: %{
-              "target_frozen_time" => :scalar
-            }
-          }
-        }
+        fields: %{"advancing" => %{fields: %{"target_frozen_time" => :scalar}}}
       }
     }
   end

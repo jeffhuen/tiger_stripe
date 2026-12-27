@@ -86,8 +86,7 @@ defmodule Stripe.Resources.Quote do
     :transfer_data
   ]
 
-  @object_name "quote"
-  def object_name, do: @object_name
+  def object_name, do: "quote"
 
   def expandable_fields,
     do: [
@@ -113,14 +112,12 @@ defmodule Stripe.Resources.Quote do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
       "automatic_tax" => %{
         fields: %{
           "enabled" => :scalar,
           "liability" => %{
-            fields: %{
-              "account" => {:resource, Stripe.Resources.Account},
-              "type" => :scalar
-            }
+            fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
           },
           "provider" => :scalar,
           "status" => :scalar
@@ -210,30 +207,21 @@ defmodule Stripe.Resources.Quote do
           }
         }
       },
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "default_tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
+      "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
       "from_quote" => %{
-        fields: %{
-          "is_revision" => :scalar,
-          "quote" => {:resource, Stripe.Resources.Quote}
-        }
+        fields: %{"is_revision" => :scalar, "quote" => {:resource, Stripe.Resources.Quote}}
       },
+      "invoice" => {:resource, Stripe.Resources.Invoice},
       "invoice_settings" => %{
         fields: %{
-          "custom_fields" =>
-            {:list,
-             %{
-               fields: %{
-                 "name" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
           "days_until_due" => :scalar,
           "description" => :scalar,
           "footer" => :scalar,
           "issuer" => %{
-            fields: %{
-              "account" => {:resource, Stripe.Resources.Account},
-              "type" => :scalar
-            }
+            fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
           }
         }
       },
@@ -245,22 +233,17 @@ defmodule Stripe.Resources.Quote do
           "url" => :scalar
         }
       },
+      "metadata" => :raw,
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
       "status_transitions" => %{
-        fields: %{
-          "accepted_at" => :scalar,
-          "canceled_at" => :scalar,
-          "finalized_at" => :scalar
-        }
+        fields: %{"accepted_at" => :scalar, "canceled_at" => :scalar, "finalized_at" => :scalar}
       },
+      "subscription" => {:resource, Stripe.Resources.Subscription},
       "subscription_data" => %{
         fields: %{
           "billing_mode" => %{
             fields: %{
-              "flexible" => %{
-                fields: %{
-                  "proration_discounts" => :scalar
-                }
-              },
+              "flexible" => %{fields: %{"proration_discounts" => :scalar}},
               "type" => :scalar
             }
           },
@@ -270,6 +253,8 @@ defmodule Stripe.Resources.Quote do
           "trial_period_days" => :scalar
         }
       },
+      "subscription_schedule" => {:resource, Stripe.Resources.SubscriptionSchedule},
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock},
       "total_details" => %{
         fields: %{
           "amount_discount" => :scalar,
@@ -305,8 +290,7 @@ defmodule Stripe.Resources.Quote do
           "amount_percent" => :scalar,
           "destination" => {:resource, Stripe.Resources.Account}
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

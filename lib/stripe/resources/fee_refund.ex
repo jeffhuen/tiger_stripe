@@ -24,13 +24,14 @@ defmodule Stripe.Resources.FeeRefund do
 
   defstruct [:amount, :balance_transaction, :created, :currency, :fee, :id, :metadata, :object]
 
-  @object_name "fee_refund"
-  def object_name, do: @object_name
+  def object_name, do: "fee_refund"
 
   def expandable_fields, do: ["balance_transaction", "fee"]
 
   def __nested_fields__ do
     %{
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "fee" => {:resource, Stripe.Resources.ApplicationFee},
       "metadata" => :raw
     }
   end

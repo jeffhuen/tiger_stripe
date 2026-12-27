@@ -20,12 +20,9 @@ defmodule Stripe.Resources.Entitlements.Feature do
 
   defstruct [:active, :id, :livemode, :lookup_key, :metadata, :name, :object]
 
-  @object_name "entitlements.feature"
-  def object_name, do: @object_name
+  def object_name, do: "entitlements.feature"
 
   def __nested_fields__ do
-    %{
-      "metadata" => :raw
-    }
+    %{"metadata" => :raw}
   end
 end

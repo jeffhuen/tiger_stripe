@@ -49,8 +49,7 @@ defmodule Stripe.Resources.Billing.CreditGrant do
     :voided_at
   ]
 
-  @object_name "billing.credit_grant"
-  def object_name, do: @object_name
+  def object_name, do: "billing.credit_grant"
 
   def expandable_fields, do: ["amount", "applicability_config", "customer", "test_clock"]
 
@@ -58,32 +57,20 @@ defmodule Stripe.Resources.Billing.CreditGrant do
     %{
       "amount" => %{
         fields: %{
-          "monetary" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "monetary" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "type" => :scalar
         }
       },
       "applicability_config" => %{
         fields: %{
           "scope" => %{
-            fields: %{
-              "price_type" => :scalar,
-              "prices" =>
-                {:list,
-                 %{
-                   fields: %{
-                     "id" => :scalar
-                   }
-                 }}
-            }
+            fields: %{"price_type" => :scalar, "prices" => {:list, %{fields: %{"id" => :scalar}}}}
           }
         }
       },
-      "metadata" => :raw
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "metadata" => :raw,
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock}
     }
   end
 end

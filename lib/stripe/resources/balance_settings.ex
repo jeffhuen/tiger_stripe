@@ -14,8 +14,7 @@ defmodule Stripe.Resources.BalanceSettings do
 
   defstruct [:object, :payments]
 
-  @object_name "balance_settings"
-  def object_name, do: @object_name
+  def object_name, do: "balance_settings"
 
   def expandable_fields, do: ["payments"]
 
@@ -41,8 +40,8 @@ defmodule Stripe.Resources.BalanceSettings do
               "schedule" => %{
                 fields: %{
                   "interval" => :scalar,
-                  "monthly_payout_days" => {:list, :scalar},
-                  "weekly_payout_days" => {:list, :scalar}
+                  "monthly_payout_days" => :scalar,
+                  "weekly_payout_days" => :scalar
                 }
               },
               "statement_descriptor" => :scalar,
@@ -55,11 +54,7 @@ defmodule Stripe.Resources.BalanceSettings do
               "delay_days" => :scalar,
               "delay_days_override" => :scalar,
               "start_of_day" => %{
-                fields: %{
-                  "hour" => :scalar,
-                  "minutes" => :scalar,
-                  "timezone" => :scalar
-                }
+                fields: %{"hour" => :scalar, "minutes" => :scalar, "timezone" => :scalar}
               }
             }
           }

@@ -62,29 +62,26 @@ defmodule Stripe.Resources.Plan do
     :usage_type
   ]
 
-  @object_name "plan"
-  def object_name, do: @object_name
+  def object_name, do: "plan"
 
   def expandable_fields, do: ["product", "tiers", "transform_usage"]
 
   def __nested_fields__ do
     %{
-      "tiers" => %{
-        fields: %{
-          "flat_amount" => :scalar,
-          "flat_amount_decimal" => :scalar,
-          "unit_amount" => :scalar,
-          "unit_amount_decimal" => :scalar,
-          "up_to" => :scalar
-        }
-      },
-      "transform_usage" => %{
-        fields: %{
-          "divide_by" => :scalar,
-          "round" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "product" => {:resource, Stripe.Resources.Product},
+      "tiers" =>
+        {:list,
+         %{
+           fields: %{
+             "flat_amount" => :scalar,
+             "flat_amount_decimal" => :scalar,
+             "unit_amount" => :scalar,
+             "unit_amount_decimal" => :scalar,
+             "up_to" => :scalar
+           }
+         }},
+      "transform_usage" => %{fields: %{"divide_by" => :scalar, "round" => :scalar}}
     }
   end
 end

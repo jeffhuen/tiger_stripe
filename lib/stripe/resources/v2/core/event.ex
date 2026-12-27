@@ -36,25 +36,19 @@ defmodule Stripe.Resources.V2.Core.Event do
     :type
   ]
 
-  @object_name "v2.core.event"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.event"
 
   def __nested_fields__ do
     %{
+      "changes" => :raw,
+      "data" => :raw,
       "reason" => %{
         fields: %{
-          "request" => %{
-            fields: %{
-              "id" => :scalar,
-              "idempotency_key" => :scalar
-            }
-          },
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
           "type" => :scalar
         }
       },
-      "changes" => :raw,
-      "data" => :raw,
-      "related_object" => :raw
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
     }
   end
 end

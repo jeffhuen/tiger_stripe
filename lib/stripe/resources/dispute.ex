@@ -55,8 +55,7 @@ defmodule Stripe.Resources.Dispute do
     :status
   ]
 
-  @object_name "dispute"
-  def object_name, do: @object_name
+  def object_name, do: "dispute"
 
   def expandable_fields,
     do: [
@@ -70,16 +69,15 @@ defmodule Stripe.Resources.Dispute do
 
   def __nested_fields__ do
     %{
+      "balance_transactions" => {:list, {:resource, Stripe.Resources.BalanceTransaction}},
+      "charge" => {:resource, Stripe.Resources.Charge},
       "evidence" => %{
         fields: %{
           "access_activity_log" => :scalar,
           "appeal" => %{
             fields: %{
               "card" => %{
-                fields: %{
-                  "reason_for_filing" => :scalar,
-                  "supporting_files" => {:list, :scalar}
-                }
+                fields: %{"reason_for_filing" => :scalar, "supporting_files" => :scalar}
               }
             }
           },
@@ -97,11 +95,7 @@ defmodule Stripe.Resources.Dispute do
           "duplicate_charge_id" => :scalar,
           "enhanced_evidence" => %{
             fields: %{
-              "mastercard_compliance" => %{
-                fields: %{
-                  "fee_acknowledged" => :scalar
-                }
-              },
+              "mastercard_compliance" => %{fields: %{"fee_acknowledged" => :scalar}},
               "visa_compelling_evidence_3" => %{
                 fields: %{
                   "disputed_transaction" => %{
@@ -150,11 +144,7 @@ defmodule Stripe.Resources.Dispute do
                      }}
                 }
               },
-              "visa_compliance" => %{
-                fields: %{
-                  "fee_acknowledged" => :scalar
-                }
-              }
+              "visa_compliance" => %{fields: %{"fee_acknowledged" => :scalar}}
             }
           },
           "product_description" => :scalar,
@@ -179,22 +169,11 @@ defmodule Stripe.Resources.Dispute do
           "due_by" => :scalar,
           "enhanced_eligibility" => %{
             fields: %{
-              "mastercard_compliance" => %{
-                fields: %{
-                  "status" => :scalar
-                }
-              },
+              "mastercard_compliance" => %{fields: %{"status" => :scalar}},
               "visa_compelling_evidence_3" => %{
-                fields: %{
-                  "required_actions" => {:list, :scalar},
-                  "status" => :scalar
-                }
+                fields: %{"required_actions" => :scalar, "status" => :scalar}
               },
-              "visa_compliance" => %{
-                fields: %{
-                  "status" => :scalar
-                }
-              }
+              "visa_compliance" => %{fields: %{"status" => :scalar}}
             }
           },
           "has_evidence" => :scalar,
@@ -203,13 +182,11 @@ defmodule Stripe.Resources.Dispute do
           "submission_method" => :scalar
         }
       },
+      "metadata" => :raw,
+      "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
       "payment_method_details" => %{
         fields: %{
-          "amazon_pay" => %{
-            fields: %{
-              "dispute_type" => :scalar
-            }
-          },
+          "amazon_pay" => %{fields: %{"dispute_type" => :scalar}},
           "card" => %{
             fields: %{
               "brand" => :scalar,
@@ -225,16 +202,10 @@ defmodule Stripe.Resources.Dispute do
               "reason_code" => :scalar
             }
           },
-          "paypal" => %{
-            fields: %{
-              "case_id" => :scalar,
-              "reason_code" => :scalar
-            }
-          },
+          "paypal" => %{fields: %{"case_id" => :scalar, "reason_code" => :scalar}},
           "type" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

@@ -45,8 +45,7 @@ defmodule Stripe.Resources.Terminal.Location do
     :phone
   ]
 
-  @object_name "terminal.location"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.location"
 
   def expandable_fields, do: ["address", "address_kana", "address_kanji"]
 

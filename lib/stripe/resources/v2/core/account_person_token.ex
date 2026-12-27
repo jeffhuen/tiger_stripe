@@ -20,6 +20,5 @@ defmodule Stripe.Resources.V2.Core.AccountPersonToken do
 
   defstruct [:created, :expires_at, :id, :livemode, :object, :used]
 
-  @object_name "v2.core.account_person_token"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.account_person_token"
 end

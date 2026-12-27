@@ -20,7 +20,4 @@ defmodule Stripe.Resources.PaymentsFeatures do
     :refund_management,
     :smart_disputes_management
   ]
-
-  @object_name "connect_embedded_payments_features"
-  def object_name, do: @object_name
 end

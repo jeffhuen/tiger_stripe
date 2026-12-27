@@ -14,9 +14,6 @@ defmodule Stripe.Resources.DestinationPaymentMethodDetails do
 
   defstruct [:billing_details, :financial_account, :type, :us_bank_account]
 
-  @object_name "outbound_transfers_payment_method_details"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["billing_details", "financial_account", "us_bank_account"]
 
   def __nested_fields__ do

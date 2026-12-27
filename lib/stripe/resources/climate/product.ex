@@ -34,14 +34,22 @@ defmodule Stripe.Resources.Climate.Product do
     :suppliers
   ]
 
-  @object_name "climate.product"
-  def object_name, do: @object_name
+  def object_name, do: "climate.product"
 
   def expandable_fields, do: ["current_prices_per_metric_ton", "suppliers"]
 
   def __nested_fields__ do
     %{
-      "current_prices_per_metric_ton" => :raw
+      "current_prices_per_metric_ton" =>
+        {:map,
+         %{
+           fields: %{
+             "amount_fees" => :scalar,
+             "amount_subtotal" => :scalar,
+             "amount_total" => :scalar
+           }
+         }},
+      "suppliers" => {:list, {:resource, Stripe.Resources.Climate.Supplier}}
     }
   end
 end

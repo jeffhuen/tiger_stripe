@@ -57,8 +57,7 @@ defmodule Stripe.Resources.Treasury.InboundTransfer do
     :transaction
   ]
 
-  @object_name "treasury.inbound_transfer"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.inbound_transfer"
 
   def expandable_fields,
     do: [
@@ -75,22 +74,12 @@ defmodule Stripe.Resources.Treasury.InboundTransfer do
         fields: %{
           "code" => :scalar,
           "network_details" => %{
-            fields: %{
-              "ach" => %{
-                fields: %{
-                  "return_code" => :scalar,
-                  "return_reason" => :scalar
-                }
-              }
-            }
+            fields: %{"ach" => %{fields: %{"return_code" => :scalar, "return_reason" => :scalar}}}
           }
         }
       },
-      "linked_flows" => %{
-        fields: %{
-          "received_debit" => :scalar
-        }
-      },
+      "linked_flows" => %{fields: %{"received_debit" => :scalar}},
+      "metadata" => :raw,
       "origin_payment_method_details" => %{
         fields: %{
           "billing_details" => {:resource, Stripe.Resources.BillingDetails},
@@ -99,7 +88,7 @@ defmodule Stripe.Resources.Treasury.InboundTransfer do
         }
       },
       "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
-      "metadata" => :raw
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

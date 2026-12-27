@@ -24,33 +24,22 @@ defmodule Stripe.Resources.ProductCatalog.TrialOffer do
 
   defstruct [:active, :duration, :end_behavior, :id, :livemode, :nickname, :object, :price]
 
-  @object_name "product_catalog.trial_offer"
-  def object_name, do: @object_name
+  def object_name, do: "product_catalog.trial_offer"
 
   def expandable_fields, do: ["duration", "end_behavior", "price"]
 
   def __nested_fields__ do
     %{
       "duration" => %{
-        fields: %{
-          "relative" => %{
-            fields: %{
-              "iterations" => :scalar
-            }
-          },
-          "type" => :scalar
-        }
+        fields: %{"relative" => %{fields: %{"iterations" => :scalar}}, "type" => :scalar}
       },
       "end_behavior" => %{
         fields: %{
-          "transition" => %{
-            fields: %{
-              "price" => {:resource, Stripe.Resources.Price}
-            }
-          },
+          "transition" => %{fields: %{"price" => {:resource, Stripe.Resources.Price}}},
           "type" => :scalar
         }
-      }
+      },
+      "price" => {:resource, Stripe.Resources.Price}
     }
   end
 end

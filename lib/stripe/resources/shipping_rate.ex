@@ -38,8 +38,7 @@ defmodule Stripe.Resources.ShippingRate do
     :type
   ]
 
-  @object_name "shipping_rate"
-  def object_name, do: @object_name
+  def object_name, do: "shipping_rate"
 
   def expandable_fields, do: ["delivery_estimate", "fixed_amount", "tax_code"]
 
@@ -47,18 +46,8 @@ defmodule Stripe.Resources.ShippingRate do
     %{
       "delivery_estimate" => %{
         fields: %{
-          "maximum" => %{
-            fields: %{
-              "unit" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "minimum" => %{
-            fields: %{
-              "unit" => :scalar,
-              "value" => :scalar
-            }
-          }
+          "maximum" => %{fields: %{"unit" => :scalar, "value" => :scalar}},
+          "minimum" => %{fields: %{"unit" => :scalar, "value" => :scalar}}
         }
       },
       "fixed_amount" => %{
@@ -66,16 +55,11 @@ defmodule Stripe.Resources.ShippingRate do
           "amount" => :scalar,
           "currency" => :scalar,
           "currency_options" =>
-            {:map,
-             %{
-               fields: %{
-                 "amount" => :scalar,
-                 "tax_behavior" => :scalar
-               }
-             }}
+            {:map, %{fields: %{"amount" => :scalar, "tax_behavior" => :scalar}}}
         }
       },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "tax_code" => {:resource, Stripe.Resources.TaxCode}
     }
   end
 end

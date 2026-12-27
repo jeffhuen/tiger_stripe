@@ -57,8 +57,7 @@ defmodule Stripe.Resources.SubscriptionSchedule do
     :test_clock
   ]
 
-  @object_name "subscription_schedule"
-  def object_name, do: @object_name
+  def object_name, do: "subscription_schedule"
 
   def expandable_fields,
     do: [
@@ -75,23 +74,16 @@ defmodule Stripe.Resources.SubscriptionSchedule do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
       "billing_mode" => %{
         fields: %{
-          "flexible" => %{
-            fields: %{
-              "proration_discounts" => :scalar
-            }
-          },
+          "flexible" => %{fields: %{"proration_discounts" => :scalar}},
           "type" => :scalar,
           "updated_at" => :scalar
         }
       },
-      "current_phase" => %{
-        fields: %{
-          "end_date" => :scalar,
-          "start_date" => :scalar
-        }
-      },
+      "current_phase" => %{fields: %{"end_date" => :scalar, "start_date" => :scalar}},
+      "customer" => {:resource, Stripe.Resources.Customer},
       "default_settings" => %{
         fields: %{
           "application_fee_percent" => :scalar,
@@ -100,19 +92,13 @@ defmodule Stripe.Resources.SubscriptionSchedule do
               "disabled_reason" => :scalar,
               "enabled" => :scalar,
               "liability" => %{
-                fields: %{
-                  "account" => {:resource, Stripe.Resources.Account},
-                  "type" => :scalar
-                }
+                fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
               }
             }
           },
           "billing_cycle_anchor" => :scalar,
           "billing_thresholds" => %{
-            fields: %{
-              "amount_gte" => :scalar,
-              "reset_billing_cycle_anchor" => :scalar
-            }
+            fields: %{"amount_gte" => :scalar, "reset_billing_cycle_anchor" => :scalar}
           },
           "collection_method" => :scalar,
           "default_payment_method" => {:resource, Stripe.Resources.PaymentMethod},
@@ -120,22 +106,12 @@ defmodule Stripe.Resources.SubscriptionSchedule do
           "invoice_settings" => %{
             fields: %{
               "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
-              "custom_fields" =>
-                {:list,
-                 %{
-                   fields: %{
-                     "name" => :scalar,
-                     "value" => :scalar
-                   }
-                 }},
+              "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
               "days_until_due" => :scalar,
               "description" => :scalar,
               "footer" => :scalar,
               "issuer" => %{
-                fields: %{
-                  "account" => {:resource, Stripe.Resources.Account},
-                  "type" => :scalar
-                }
+                fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
               }
             }
           },
@@ -148,205 +124,169 @@ defmodule Stripe.Resources.SubscriptionSchedule do
           }
         }
       },
-      "pause_schedules" => %{
-        fields: %{
-          "key" => :scalar,
-          "pause" => %{
-            fields: %{
-              "pause_at" => :scalar,
-              "settings" => %{
-                fields: %{
-                  "bill_for" => %{
-                    fields: %{
-                      "outstanding_usage_through" => %{
-                        fields: %{
-                          "type" => :scalar
-                        }
-                      },
-                      "unused_time_from" => %{
-                        fields: %{
-                          "type" => :scalar
-                        }
-                      }
-                    }
-                  },
-                  "invoicing_behavior" => :scalar,
-                  "type" => :scalar
-                }
-              },
-              "status" => %{
-                fields: %{
-                  "error" => %{
-                    fields: %{
-                      "code" => :scalar,
-                      "message" => :scalar
-                    }
-                  },
-                  "type" => :scalar
-                }
-              }
-            }
-          },
-          "resume" => %{
-            fields: %{
-              "resume_at" => :scalar,
-              "settings" => %{
-                fields: %{
-                  "billing_cycle_anchor" => :scalar,
-                  "payment_behavior" => :scalar,
-                  "proration_behavior" => :scalar
-                }
-              },
-              "status" => %{
-                fields: %{
-                  "error" => %{
-                    fields: %{
-                      "code" => :scalar,
-                      "message" => :scalar
-                    }
-                  },
-                  "type" => :scalar
-                }
-              }
-            }
-          }
-        }
-      },
-      "phases" => %{
-        fields: %{
-          "add_invoice_items" =>
-            {:list,
-             %{
+      "metadata" => :raw,
+      "pause_schedules" =>
+        {:list,
+         %{
+           fields: %{
+             "key" => :scalar,
+             "pause" => %{
                fields: %{
-                 "discountable" => :scalar,
-                 "discounts" =>
-                   {:list,
-                    %{
-                      fields: %{
-                        "coupon" => {:resource, Stripe.Resources.Coupon},
-                        "discount" => {:resource, Stripe.Resources.Discount},
-                        "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
-                      }
-                    }},
-                 "metadata" => :raw,
-                 "period" => %{
+                 "pause_at" => :scalar,
+                 "settings" => %{
                    fields: %{
-                     "end" => %{
+                     "bill_for" => %{
                        fields: %{
-                         "timestamp" => :scalar,
-                         "type" => :scalar
+                         "outstanding_usage_through" => %{fields: %{"type" => :scalar}},
+                         "unused_time_from" => %{fields: %{"type" => :scalar}}
                        }
                      },
-                     "start" => %{
-                       fields: %{
-                         "timestamp" => :scalar,
-                         "type" => :scalar
-                       }
-                     }
+                     "invoicing_behavior" => :scalar,
+                     "type" => :scalar
                    }
                  },
-                 "price" => {:resource, Stripe.Resources.Price},
-                 "quantity" => :scalar,
-                 "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}}
-               }
-             }},
-          "application_fee_percent" => :scalar,
-          "automatic_tax" => %{
-            fields: %{
-              "disabled_reason" => :scalar,
-              "enabled" => :scalar,
-              "liability" => %{
-                fields: %{
-                  "account" => {:resource, Stripe.Resources.Account},
-                  "type" => :scalar
-                }
-              }
-            }
-          },
-          "billing_cycle_anchor" => :scalar,
-          "billing_thresholds" => %{
-            fields: %{
-              "amount_gte" => :scalar,
-              "reset_billing_cycle_anchor" => :scalar
-            }
-          },
-          "collection_method" => :scalar,
-          "currency" => :scalar,
-          "default_payment_method" => {:resource, Stripe.Resources.PaymentMethod},
-          "default_tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
-          "description" => :scalar,
-          "discounts" =>
-            {:list,
-             %{
-               fields: %{
-                 "coupon" => {:resource, Stripe.Resources.Coupon},
-                 "discount" => {:resource, Stripe.Resources.Discount},
-                 "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
-               }
-             }},
-          "end_date" => :scalar,
-          "invoice_settings" => %{
-            fields: %{
-              "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
-              "custom_fields" =>
-                {:list,
-                 %{
+                 "status" => %{
                    fields: %{
-                     "name" => :scalar,
-                     "value" => :scalar
+                     "error" => %{fields: %{"code" => :scalar, "message" => :scalar}},
+                     "type" => :scalar
                    }
-                 }},
-              "days_until_due" => :scalar,
-              "description" => :scalar,
-              "footer" => :scalar,
-              "issuer" => %{
-                fields: %{
-                  "account" => {:resource, Stripe.Resources.Account},
-                  "type" => :scalar
-                }
-              }
-            }
-          },
-          "items" =>
-            {:list,
-             %{
+                 }
+               }
+             },
+             "resume" => %{
                fields: %{
-                 "billing_thresholds" => %{
+                 "resume_at" => :scalar,
+                 "settings" => %{
                    fields: %{
-                     "usage_gte" => :scalar
+                     "billing_cycle_anchor" => :scalar,
+                     "payment_behavior" => :scalar,
+                     "proration_behavior" => :scalar
                    }
                  },
-                 "discounts" =>
-                   {:list,
-                    %{
+                 "status" => %{
+                   fields: %{
+                     "error" => %{fields: %{"code" => :scalar, "message" => :scalar}},
+                     "type" => :scalar
+                   }
+                 }
+               }
+             }
+           }
+         }},
+      "phases" =>
+        {:list,
+         %{
+           fields: %{
+             "add_invoice_items" =>
+               {:list,
+                %{
+                  fields: %{
+                    "discountable" => :scalar,
+                    "discounts" =>
+                      {:list,
+                       %{
+                         fields: %{
+                           "coupon" => {:resource, Stripe.Resources.Coupon},
+                           "discount" => {:resource, Stripe.Resources.Discount},
+                           "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
+                         }
+                       }},
+                    "metadata" => :raw,
+                    "period" => %{
                       fields: %{
-                        "coupon" => {:resource, Stripe.Resources.Coupon},
-                        "discount" => {:resource, Stripe.Resources.Discount},
-                        "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
+                        "end" => %{fields: %{"timestamp" => :scalar, "type" => :scalar}},
+                        "start" => %{fields: %{"timestamp" => :scalar, "type" => :scalar}}
                       }
-                    }},
-                 "metadata" => :raw,
-                 "plan" => {:resource, Stripe.Resources.Plan},
-                 "price" => {:resource, Stripe.Resources.Price},
-                 "quantity" => :scalar,
-                 "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}}
+                    },
+                    "price" => {:resource, Stripe.Resources.Price},
+                    "quantity" => :scalar,
+                    "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}}
+                  }
+                }},
+             "application_fee_percent" => :scalar,
+             "automatic_tax" => %{
+               fields: %{
+                 "disabled_reason" => :scalar,
+                 "enabled" => :scalar,
+                 "liability" => %{
+                   fields: %{
+                     "account" => {:resource, Stripe.Resources.Account},
+                     "type" => :scalar
+                   }
+                 }
                }
-             }},
-          "metadata" => :raw,
-          "on_behalf_of" => {:resource, Stripe.Resources.Account},
-          "proration_behavior" => :scalar,
-          "start_date" => :scalar,
-          "transfer_data" => %{
-            fields: %{
-              "amount_percent" => :scalar,
-              "destination" => {:resource, Stripe.Resources.Account}
-            }
-          },
-          "trial" => :scalar,
-          "trial_end" => :scalar
-        }
-      },
-      "metadata" => :raw
+             },
+             "billing_cycle_anchor" => :scalar,
+             "billing_thresholds" => %{
+               fields: %{"amount_gte" => :scalar, "reset_billing_cycle_anchor" => :scalar}
+             },
+             "collection_method" => :scalar,
+             "currency" => :scalar,
+             "default_payment_method" => {:resource, Stripe.Resources.PaymentMethod},
+             "default_tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
+             "description" => :scalar,
+             "discounts" =>
+               {:list,
+                %{
+                  fields: %{
+                    "coupon" => {:resource, Stripe.Resources.Coupon},
+                    "discount" => {:resource, Stripe.Resources.Discount},
+                    "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
+                  }
+                }},
+             "end_date" => :scalar,
+             "invoice_settings" => %{
+               fields: %{
+                 "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
+                 "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
+                 "days_until_due" => :scalar,
+                 "description" => :scalar,
+                 "footer" => :scalar,
+                 "issuer" => %{
+                   fields: %{
+                     "account" => {:resource, Stripe.Resources.Account},
+                     "type" => :scalar
+                   }
+                 }
+               }
+             },
+             "items" =>
+               {:list,
+                %{
+                  fields: %{
+                    "billing_thresholds" => %{fields: %{"usage_gte" => :scalar}},
+                    "discounts" =>
+                      {:list,
+                       %{
+                         fields: %{
+                           "coupon" => {:resource, Stripe.Resources.Coupon},
+                           "discount" => {:resource, Stripe.Resources.Discount},
+                           "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
+                         }
+                       }},
+                    "metadata" => :raw,
+                    "plan" => {:resource, Stripe.Resources.Plan},
+                    "price" => {:resource, Stripe.Resources.Price},
+                    "quantity" => :scalar,
+                    "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}}
+                  }
+                }},
+             "metadata" => :raw,
+             "on_behalf_of" => {:resource, Stripe.Resources.Account},
+             "proration_behavior" => :scalar,
+             "start_date" => :scalar,
+             "transfer_data" => %{
+               fields: %{
+                 "amount_percent" => :scalar,
+                 "destination" => {:resource, Stripe.Resources.Account}
+               }
+             },
+             "trial" => :scalar,
+             "trial_end" => :scalar
+           }
+         }},
+      "subscription" => {:resource, Stripe.Resources.Subscription},
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock}
     }
   end
 end

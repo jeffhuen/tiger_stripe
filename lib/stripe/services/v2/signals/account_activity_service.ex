@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.Signals.AccountActivityService do
       client,
       :post,
       "/v2/signals/account_activities",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -29,13 +29,13 @@ defmodule Stripe.Services.V2.Signals.AccountActivityService do
   Deletes an AccountActivity by its ID.
   """
   @spec delete(Client.t(), String.t(), map(), keyword()) ::
-          {:ok, term()} | {:error, Stripe.Error.t()}
+          {:ok, Stripe.V2.DeletedObject.t()} | {:error, Stripe.Error.t()}
   def delete(client, id, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :delete,
       "/v2/signals/account_activities/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -51,7 +51,7 @@ defmodule Stripe.Services.V2.Signals.AccountActivityService do
       client,
       :get,
       "/v2/signals/account_activities/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

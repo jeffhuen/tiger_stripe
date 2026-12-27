@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.MoneyManagement.ReceivedCreditService do
       client,
       :get,
       "/v2/money_management/received_credits",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -36,7 +36,7 @@ defmodule Stripe.Services.V2.MoneyManagement.ReceivedCreditService do
       client,
       :get,
       "/v2/money_management/received_credits/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

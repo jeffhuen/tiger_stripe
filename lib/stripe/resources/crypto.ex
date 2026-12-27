@@ -13,7 +13,4 @@ defmodule Stripe.Resources.Crypto do
   @type t :: %__MODULE__{}
 
   defstruct [:buyer_address, :network, :token_currency, :transaction_hash]
-
-  @object_name "payment_method_crypto"
-  def object_name, do: @object_name
 end

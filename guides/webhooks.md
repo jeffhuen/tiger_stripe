@@ -129,25 +129,38 @@ with `400 Bad Request` and halts the connection. Your downstream plugs and
 controllers are never invoked. The same happens when the body cannot be read: `408`
 if reading times out, `413` if it is over 8 MB, otherwise `400`.
 
-## Typed Event Modules
+## V2 Events
 
-V2 events and thin V1 events have dedicated modules with typed data maps:
+An event destination can send thin events, also called V2 events. `construct_event/4` and
+`WebhookPlug` return each one as the struct of its type.
+
+A thin event says what happened and, in its `related_object`, to which object. That field is
+`nil` for the few events that are not about an object. The `data` and `changes` of a thin
+event are `nil`, or a map whose values are `nil`. Fetch what you need:
 
 ```elixir
+require Logger
+
 alias Stripe.Events.V1BillingMeterErrorReportTriggeredEvent
+alias Stripe.Services.V2.Core.EventService
 
-# Each event module exposes the Stripe event type string
-V1BillingMeterErrorReportTriggeredEvent.lookup_type()
-#=> "billing.meter.error_report_triggered"
+def handle_event(%V1BillingMeterErrorReportTriggeredEvent{} = event, client) do
+  # The object that the event is about, as it is now
+  {:ok, meter} = Stripe.Events.fetch_related_object(event, client)
 
-# Events have typed nested data maps
-%V1BillingMeterErrorReportTriggeredEvent{
-  data: %{reason: %{error_count: 3}}
-}
+  # The event with its data
+  {:ok, event} =
+    EventService.retrieve(client, event.id, %{},
+      stripe_account: nil,
+      stripe_context: event.context
+    )
 
-# V2 events support fetching related objects
-{:ok, meter} = V2BillingMeterNoMeterFoundEvent.fetch_related_object(event, client)
+  Logger.warning("#{event.data.reason.error_count} errors on #{meter.display_name}")
+end
 ```
+
+`event.type` works for V1 and V2 events, so one `case` can handle both. An event of a type
+that this SDK version does not know is a `Stripe.Resources.V2.Core.Event`.
 
 ## Tips
 

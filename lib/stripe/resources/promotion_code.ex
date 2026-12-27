@@ -45,34 +45,25 @@ defmodule Stripe.Resources.PromotionCode do
     :times_redeemed
   ]
 
-  @object_name "promotion_code"
-  def object_name, do: @object_name
+  def object_name, do: "promotion_code"
 
   def expandable_fields, do: ["customer", "promotion", "restrictions"]
 
   def __nested_fields__ do
     %{
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "metadata" => :raw,
       "promotion" => %{
-        fields: %{
-          "coupon" => {:resource, Stripe.Resources.Coupon},
-          "type" => :scalar
-        }
+        fields: %{"coupon" => {:resource, Stripe.Resources.Coupon}, "type" => :scalar}
       },
       "restrictions" => %{
         fields: %{
-          "currency_options" =>
-            {:map,
-             %{
-               fields: %{
-                 "minimum_amount" => :scalar
-               }
-             }},
+          "currency_options" => {:map, %{fields: %{"minimum_amount" => :scalar}}},
           "first_time_transaction" => :scalar,
           "minimum_amount" => :scalar,
           "minimum_amount_currency" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

@@ -61,8 +61,7 @@ defmodule Stripe.Resources.Issuing.Transaction do
     :wallet
   ]
 
-  @object_name "issuing.transaction"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.transaction"
 
   def expandable_fields,
     do: [
@@ -81,12 +80,12 @@ defmodule Stripe.Resources.Issuing.Transaction do
 
   def __nested_fields__ do
     %{
-      "amount_details" => %{
-        fields: %{
-          "atm_fee" => :scalar,
-          "cashback_amount" => :scalar
-        }
-      },
+      "amount_details" => %{fields: %{"atm_fee" => :scalar, "cashback_amount" => :scalar}},
+      "authorization" => {:resource, Stripe.Resources.Issuing.Authorization},
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "card" => {:resource, Stripe.Resources.Issuing.Card},
+      "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder},
+      "dispute" => {:resource, Stripe.Resources.Issuing.Dispute},
       "merchant_data" => %{
         fields: %{
           "category" => :scalar,
@@ -102,6 +101,7 @@ defmodule Stripe.Resources.Issuing.Transaction do
           "url" => :scalar
         }
       },
+      "metadata" => :raw,
       "network_data" => %{
         fields: %{
           "authorization_code" => :scalar,
@@ -125,16 +125,8 @@ defmodule Stripe.Resources.Issuing.Transaction do
               "purchase_type" => :scalar,
               "reported_breakdown" => %{
                 fields: %{
-                  "fuel" => %{
-                    fields: %{
-                      "gross_amount_decimal" => :scalar
-                    }
-                  },
-                  "non_fuel" => %{
-                    fields: %{
-                      "gross_amount_decimal" => :scalar
-                    }
-                  },
+                  "fuel" => %{fields: %{"gross_amount_decimal" => :scalar}},
+                  "non_fuel" => %{fields: %{"gross_amount_decimal" => :scalar}},
                   "tax" => %{
                     fields: %{
                       "local_amount_decimal" => :scalar,
@@ -175,12 +167,7 @@ defmodule Stripe.Resources.Issuing.Transaction do
               "unit_cost_decimal" => :scalar
             }
           },
-          "lodging" => %{
-            fields: %{
-              "check_in_at" => :scalar,
-              "nights" => :scalar
-            }
-          },
+          "lodging" => %{fields: %{"check_in_at" => :scalar, "nights" => :scalar}},
           "receipt" =>
             {:list,
              %{
@@ -194,13 +181,8 @@ defmodule Stripe.Resources.Issuing.Transaction do
           "reference" => :scalar
         }
       },
-      "treasury" => %{
-        fields: %{
-          "received_credit" => :scalar,
-          "received_debit" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "token" => {:resource, Stripe.Resources.Issuing.Token},
+      "treasury" => %{fields: %{"received_credit" => :scalar, "received_debit" => :scalar}}
     }
   end
 end

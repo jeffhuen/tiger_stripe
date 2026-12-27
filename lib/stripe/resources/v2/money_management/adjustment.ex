@@ -34,8 +34,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.Adjustment do
     :object
   ]
 
-  @object_name "v2.money_management.adjustment"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.adjustment"
 
   def __nested_fields__ do
     %{
@@ -50,12 +49,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.Adjustment do
           "type" => :scalar
         }
       },
-      "amount" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      }
+      "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}}
     }
   end
 end

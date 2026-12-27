@@ -10,7 +10,4 @@ defmodule Stripe.Resources.Closed do
   @type t :: %__MODULE__{}
 
   defstruct [:reasons]
-
-  @object_name "treasury_financial_accounts_resource_closed_status_details"
-  def object_name, do: @object_name
 end

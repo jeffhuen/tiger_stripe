@@ -84,8 +84,7 @@ defmodule Stripe.Resources.Customer do
     :test_clock
   ]
 
-  @object_name "customer"
-  def object_name, do: @object_name
+  def object_name, do: "customer"
 
   def expandable_fields,
     do: [
@@ -104,33 +103,24 @@ defmodule Stripe.Resources.Customer do
 
   def __nested_fields__ do
     %{
+      "address" => {:resource, Stripe.Resources.Address},
+      "cash_balance" => {:resource, Stripe.Resources.CashBalance},
+      "discount" => {:resource, Stripe.Resources.Discount},
+      "invoice_credit_balance" => :raw,
       "invoice_settings" => %{
         fields: %{
-          "custom_fields" =>
-            {:list,
-             %{
-               fields: %{
-                 "name" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
           "default_payment_method" => {:resource, Stripe.Resources.PaymentMethod},
           "footer" => :scalar,
           "rendering_options" => %{
-            fields: %{
-              "amount_tax_display" => :scalar,
-              "template" => :scalar
-            }
+            fields: %{"amount_tax_display" => :scalar, "template" => :scalar}
           }
         }
       },
+      "metadata" => :raw,
+      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
       "sources" => %{
-        fields: %{
-          "data" => {:list, :scalar},
-          "has_more" => :scalar,
-          "object" => :scalar,
-          "url" => :scalar
-        }
+        fields: %{"data" => :scalar, "has_more" => :scalar, "object" => :scalar, "url" => :scalar}
       },
       "subscriptions" => %{
         fields: %{
@@ -145,11 +135,7 @@ defmodule Stripe.Resources.Customer do
           "automatic_tax" => :scalar,
           "ip_address" => :scalar,
           "location" => %{
-            fields: %{
-              "country" => :scalar,
-              "source" => :scalar,
-              "state" => :scalar
-            }
+            fields: %{"country" => :scalar, "source" => :scalar, "state" => :scalar}
           },
           "provider" => :scalar
         }
@@ -162,12 +148,7 @@ defmodule Stripe.Resources.Customer do
           "url" => :scalar
         }
       },
-      "address" => {:resource, Stripe.Resources.Address},
-      "cash_balance" => {:resource, Stripe.Resources.CashBalance},
-      "discount" => {:resource, Stripe.Resources.Discount},
-      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
-      "invoice_credit_balance" => :raw,
-      "metadata" => :raw
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock}
     }
   end
 end

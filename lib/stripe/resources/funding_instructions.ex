@@ -21,14 +21,11 @@ defmodule Stripe.Resources.FundingInstructions do
 
   defstruct [:bank_transfer, :currency, :funding_type, :livemode, :object]
 
-  @object_name "funding_instructions"
-  def object_name, do: @object_name
+  def object_name, do: "funding_instructions"
 
   def expandable_fields, do: ["bank_transfer"]
 
   def __nested_fields__ do
-    %{
-      "bank_transfer" => {:resource, Stripe.Resources.BankTransfer}
-    }
+    %{"bank_transfer" => {:resource, Stripe.Resources.BankTransfer}}
   end
 end

@@ -12,7 +12,4 @@ defmodule Stripe.Resources.CashappQrCode do
   @type t :: %__MODULE__{}
 
   defstruct [:expires_at, :image_url_png, :image_url_svg]
-
-  @object_name "payment_intent_next_action_cashapp_qr_code"
-  def object_name, do: @object_name
 end

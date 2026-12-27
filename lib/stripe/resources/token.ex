@@ -40,8 +40,7 @@ defmodule Stripe.Resources.Token do
 
   defstruct [:bank_account, :card, :client_ip, :created, :id, :livemode, :object, :type, :used]
 
-  @object_name "token"
-  def object_name, do: @object_name
+  def object_name, do: "token"
 
   def expandable_fields, do: ["bank_account", "card"]
 

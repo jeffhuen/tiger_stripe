@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
       client,
       :post,
       "/v2/core/event_destinations",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -29,13 +29,13 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
   Delete an event destination.
   """
   @spec delete(Client.t(), String.t(), map(), keyword()) ::
-          {:ok, term()} | {:error, Stripe.Error.t()}
+          {:ok, Stripe.V2.DeletedObject.t()} | {:error, Stripe.Error.t()}
   def delete(client, id, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :delete,
       "/v2/core/event_destinations/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -51,7 +51,7 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
       client,
       :post,
       "/v2/core/event_destinations/#{id}/disable",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -67,7 +67,7 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
       client,
       :post,
       "/v2/core/event_destinations/#{id}/enable",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -83,7 +83,7 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
       client,
       :get,
       "/v2/core/event_destinations",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -93,13 +93,13 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
   Send a `ping` event to an event destination.
   """
   @spec ping(Client.t(), String.t(), map(), keyword()) ::
-          {:ok, Stripe.Resources.V2.Core.Event.t()} | {:error, Stripe.Error.t()}
+          {:ok, struct()} | {:error, Stripe.Error.t()}
   def ping(client, id, params \\ %{}, opts \\ []) do
     Client.request(
       client,
       :post,
       "/v2/core/event_destinations/#{id}/ping",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -115,7 +115,7 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
       client,
       :get,
       "/v2/core/event_destinations/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -131,7 +131,7 @@ defmodule Stripe.Services.V2.Core.EventDestinationService do
       client,
       :post,
       "/v2/core/event_destinations/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

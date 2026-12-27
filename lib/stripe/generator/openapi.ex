@@ -38,7 +38,8 @@ defmodule Stripe.Generator.OpenAPI do
 
     path_specs = parse_paths(paths, schemas)
 
-    event_types = parse_event_types(schemas)
+    generic_event = Enum.find(resources, &(&1.schema_id == "v2.core.event"))
+    event_types = parse_event_types(schemas, generic_event)
 
     resource_docs =
       resources
@@ -77,8 +78,6 @@ defmodule Stripe.Generator.OpenAPI do
       end
 
     expandable_fields = schema["x-expandableFields"] || []
-    resource_id = schema["x-resourceId"]
-    object_name = resource_id || schema_id
 
     {properties, inner_types} =
       extract_properties(schema, schema_index)
@@ -87,62 +86,46 @@ defmodule Stripe.Generator.OpenAPI do
     override_fields = Map.get(Overrides.field_overrides(), schema_id, %{})
     properties = merge_field_overrides(properties, override_fields)
 
-    # Identify direct {:ref, name} properties pointing to resource schemas.
-    # These are preserved as top-level resource references in nested metadata.
-    resource_inner_refs =
-      for p <- properties,
-          ref_name = extract_direct_ref_name(p.type),
-          ref_name != nil,
-          ref_schema = Map.get(schema_index, ref_name, %{}),
-          Map.has_key?(ref_schema, "x-stripeResource"),
-          not union?(ref_schema),
-          into: %{} do
-        meta = ref_schema["x-stripeResource"]
-
-        pkg =
-          case meta["in_package"] do
-            nil -> ""
-            raw -> raw |> String.split(".") |> Enum.map_join(".", &Macro.camelize/1)
-          end
-
-        {p.name, %{class_name: meta["class_name"], package: pkg}}
-      end
-
-    required = schema["required"] || []
-
     operations =
       (schema["x-stripeOperations"] || [])
       |> Enum.filter(fn op -> op["method_on"] == "service" end)
       |> Enum.map(&parse_operation(&1, class_name))
       |> Enum.sort_by(& &1.method_name)
 
-    has_object_prop = Map.has_key?(schema["properties"] || %{}, "object")
-
     %{
       schema_id: schema_id,
-      resource_id: resource_id,
+      resource_id: schema["x-resourceId"],
       class_name: class_name,
       package: package,
-      object_name: object_name,
+      object_name: object_name(schema_id, schema),
       title: schema["title"],
       description: schema["description"],
       properties: Enum.sort_by(properties, & &1.name),
-      required: MapSet.new(required),
       expandable_fields: Enum.sort(expandable_fields),
-      has_collection: resource_meta["has_collection_class"] == true,
-      has_search_result: resource_meta["has_search_result_class"] == true,
       operations: operations,
       inner_types: inner_types,
-      resource_inner_refs: resource_inner_refs,
-      has_object_prop: has_object_prop,
-      is_union: union?(schema),
+      has_struct: not union?(schema) and not variant?(schema_id, schema),
       is_primary: false
     }
   end
 
+  # The value of the `object` field, by which the deserializer finds the struct. A shape
+  # that is only part of an object, such as `address`, has none.
+  defp object_name(schema_id, schema) do
+    if not variant?(schema_id, schema), do: object_field(schema)
+  end
+
+  # `deleted_invoice` describes an `invoice` too: its `object` field says so. The struct of
+  # the invoice has the fields of both.
+  defp variant?(schema_id, schema) do
+    object_field(schema) not in [nil, schema["x-resourceId"] || schema_id]
+  end
+
+  defp object_field(%{"properties" => %{"object" => %{"enum" => [name]}}}), do: name
+  defp object_field(_schema), do: nil
+
   # A schema such as `payment_source` only lists the types it can be: a card, a bank
-  # account, and more. It has no fields, so a response must not be cast to its struct.
-  # Without a declared module, the deserializer goes by the object name in the data.
+  # account, and more. The object name in the data decides which one it is.
   defp union?(schema) do
     is_list(schema["anyOf"] || schema["oneOf"]) and (schema["properties"] || %{}) == %{}
   end
@@ -169,13 +152,16 @@ defmodule Stripe.Generator.OpenAPI do
   defp put_object_properties(resource, properties_by_object, schema_index) do
     known = MapSet.new(resource.properties, & &1.name)
 
-    added =
-      for {name, [first | _] = field_schemas} <-
-            Map.get(properties_by_object, resource.object_name, %{}),
-          name not in known do
-        %{
+    for {name, [first | _] = field_schemas} <-
+          Map.get(properties_by_object, resource.object_name, %{}),
+        name not in known,
+        reduce: resource do
+      resource ->
+        {type, inner_types} = shared_type(name, field_schemas, schema_index)
+
+        property = %{
           name: name,
-          type: shared_scalar_type(name, field_schemas, schema_index),
+          type: type,
           description: first["description"],
           enum: field_schemas |> Enum.map(& &1["enum"]) |> Enum.reduce(&merge_enums(&2, &1)),
           format: nil,
@@ -183,57 +169,52 @@ defmodule Stripe.Generator.OpenAPI do
           max_length: nil,
           deprecated: false
         }
-      end
 
-    %{resource | properties: Enum.sort_by(added ++ resource.properties, & &1.name)}
+        %{
+          resource
+          | properties: Enum.sort_by([property | resource.properties], & &1.name),
+            inner_types: Map.merge(resource.inner_types, inner_types)
+        }
+    end
   end
 
-  # An object is typed as free-form, so that it stays as Stripe sent it: the `data` of an
-  # event has other fields for each event type.
-  defp shared_scalar_type(name, field_schemas, schema_index) do
-    types = Enum.map(field_schemas, &elem(resolve_type(name, &1, schema_index), 0))
-
-    case Enum.uniq(types) do
-      [type] when type in [:string, :integer, :float, :boolean] -> type
-      _ -> :map
+  # The `related_object` of an event has the same fields for each event type, but `data`
+  # does not. Such a field is free-form, so that it stays as Stripe sent it.
+  defp shared_type(name, field_schemas, schema_index) do
+    field_schemas
+    |> Enum.map(&resolve_type(name, &1, schema_index))
+    |> Enum.uniq_by(fn {type, inner_types} ->
+      {type, for({_name, inner} <- inner_types, p <- inner.properties, do: {p.name, p.type})}
+    end)
+    |> case do
+      [shared] -> shared
+      _ -> {:map, %{}}
     end
   end
 
   # Mark primary resources: for each {class_name, package} group, the primary
   # is the schema where schema_id == x-resourceId (canonical schema).
-  # When no schema matches, pick the one with operations or an "object" property.
+  # When no schema matches, pick the one with operations or an object name.
   # Non-primary schemas are support/nested shapes that don't get standalone files.
   # Responses still use them, so their fields are merged into the primary.
   #
-  # The primary gives the module its docs and object_name/0. The spec is decoded into a
-  # map, whose order depends on the OTP version, so sort before falling back to the first.
-  # Overrides.primary_schemas/0 keeps the names that were published before the sorting.
+  # The primary gives the module its docs, object_name/0, and expandable_fields/0. The
+  # spec is decoded into a map, whose order depends on the OTP version, so sort first.
   defp mark_primary_resources(resources) do
-    pinned = Overrides.primary_schemas()
-
     resources
     |> Enum.sort_by(& &1.schema_id)
     |> Enum.group_by(fn r -> {r.class_name, r.package} end)
     |> Enum.flat_map(fn {_key, group} ->
-      # Prefer: schema_id == resource_id, then has operations, then has object prop
       canonical =
-        Enum.find(group, fn r -> r.schema_id in pinned end) ||
-          Enum.find(group, fn r -> r.resource_id != nil && r.schema_id == r.resource_id end) ||
+        Enum.find(group, fn r -> r.resource_id != nil && r.schema_id == r.resource_id end) ||
           Enum.find(group, fn r -> r.operations != [] end) ||
-          Enum.find(group, fn r -> r.has_object_prop end) ||
+          Enum.find(group, fn r -> r.object_name != nil end) ||
           hd(group)
 
       others = List.delete(group, canonical)
-      [%{Enum.reduce(others, canonical, &merge_resource(&2, &1)) | is_primary: true} | others]
+      [%{Enum.reduce(others, canonical, &merge_shape(&2, &1)) | is_primary: true} | others]
     end)
     |> Enum.sort_by(& &1.schema_id)
-  end
-
-  # expandable_fields/0 stays that of the primary: callers build `expand` params from it,
-  # and a field of another type is not expandable on the primary's endpoints.
-  defp merge_resource(primary, other) do
-    refs = Map.merge(other.resource_inner_refs, primary.resource_inner_refs)
-    %{merge_shape(primary, other) | resource_inner_refs: refs}
   end
 
   # Where both shapes have a field, the type and description from `shape` stay.
@@ -303,10 +284,8 @@ defmodule Stripe.Generator.OpenAPI do
 
   defp apply_overrides(resources) do
     operation_overrides = Overrides.operation_overrides()
-    skip_schemas = Overrides.skip_schemas()
 
     resources
-    |> Enum.reject(fn resource -> resource.schema_id in skip_schemas end)
     |> Enum.map(fn resource ->
       updated_operations =
         Enum.map(resource.operations, fn op ->
@@ -716,14 +695,11 @@ defmodule Stripe.Generator.OpenAPI do
 
     %{
       method_name: op["method_name"],
-      method_type: op["method_type"],
       http_method: String.to_existing_atom(op["operation"]),
       path: path,
       path_params: path_params,
       service_class: service_class,
-      service_package: nil,
-      base_address: op["base_address"],
-      api_mode: if(String.starts_with?(path, "/v2"), do: :v2, else: :v1)
+      service_package: nil
     }
   end
 
@@ -734,6 +710,12 @@ defmodule Stripe.Generator.OpenAPI do
   end
 
   # -- Path Spec Parsing (for params generation) ------------------------------
+
+  # The servers that the spec names for single operations, as :base_address options.
+  @base_addresses %{
+    "https://files.stripe.com/" => :files,
+    "https://meter-events.stripe.com/" => :meter_events
+  }
 
   defp parse_paths(paths, schemas) do
     paths
@@ -754,6 +736,7 @@ defmodule Stripe.Generator.OpenAPI do
            summary: spec["summary"],
            description: spec["description"],
            deprecated: spec["deprecated"] == true,
+           base_address: base_address(spec["servers"] || methods["servers"]),
            response_object: extract_response_object(spec, schemas)
          }}
       end)
@@ -761,10 +744,14 @@ defmodule Stripe.Generator.OpenAPI do
     |> Map.new()
   end
 
+  # A server that is not in the map must be added to it, and to Stripe.Client.
+  defp base_address(nil), do: nil
+  defp base_address([%{"url" => url}]), do: Map.fetch!(@base_addresses, url)
+
   # Resolves the object name of an operation's 200 response, used to type the
   # generated `@spec`. Returns a Stripe object name (e.g. `"customer"`),
-  # `"list"`, `"search_result"`, the `:v2_list` sentinel, or `nil` when the
-  # response shape can't be determined.
+  # `"list"`, `"search_result"`, the `:v2_list` or `:v2_deleted` sentinel, or
+  # `nil` when the response shape can't be determined.
   defp extract_response_object(method_spec, schemas) do
     method_spec
     |> get_in(["responses", "200", "content", "application/json", "schema"])
@@ -772,6 +759,9 @@ defmodule Stripe.Generator.OpenAPI do
   end
 
   defp resolve_response_object(nil, _schemas), do: nil
+
+  defp resolve_response_object(%{"$ref" => "#/components/schemas/v2.deleted_object"}, _schemas),
+    do: :v2_deleted
 
   defp resolve_response_object(%{"$ref" => ref}, schemas) do
     case Map.get(schemas, ref_to_name(ref)) do
@@ -815,25 +805,25 @@ defmodule Stripe.Generator.OpenAPI do
 
   # -- Event Type Parsing -----------------------------------------------------
 
-  defp parse_event_types(schemas) do
+  # Each event also gets the fields of the generic event, so that one handler can ask every
+  # event for its `related_object`. The spec leaves that field out of some events.
+  defp parse_event_types(schemas, generic_event) do
     schemas
     |> Enum.sort_by(fn {id, _schema} -> id end)
     |> Enum.filter(fn {_k, v} -> is_map(v) && Map.has_key?(v, "x-stripeEvent") end)
     |> Enum.map(fn {_k, v} ->
       event_type = get_in(v, ["x-stripeEvent", "type"])
       kind = get_in(v, ["x-stripeEvent", "kind"])
-      data_schema_raw = v["properties"]["object"] || %{}
-      props = v["properties"] || %{}
+      {properties, inner_types} = extract_properties(v, schemas)
 
-      {event_type,
-       %{
-         data_ref: data_schema_raw["$ref"],
-         kind: kind,
-         description: v["description"],
-         data_schema: props["data"],
-         has_related_object: Map.has_key?(props, "related_object"),
-         schema_fields: props |> Map.keys() |> Enum.sort()
-       }}
+      event = %{
+        kind: kind,
+        description: v["description"],
+        properties: properties,
+        inner_types: inner_types
+      }
+
+      {event_type, merge_shape(event, generic_event)}
     end)
     |> Enum.filter(fn {type, _} -> type != nil end)
     |> Map.new()
@@ -850,11 +840,6 @@ defmodule Stripe.Generator.OpenAPI do
   end
 
   defp resolve_ref_or_inline(schema, _schema_index), do: schema
-
-  # Extract the ref name from a type tag (for resource_inner_refs computation)
-  defp extract_direct_ref_name({:ref, name}), do: name
-  defp extract_direct_ref_name({:nullable, inner}), do: extract_direct_ref_name(inner)
-  defp extract_direct_ref_name(_), do: nil
 
   # Merge field overrides into the properties list
   defp merge_field_overrides(properties, overrides) when map_size(overrides) == 0, do: properties

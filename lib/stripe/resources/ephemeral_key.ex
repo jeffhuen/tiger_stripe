@@ -21,6 +21,5 @@ defmodule Stripe.Resources.EphemeralKey do
 
   defstruct [:created, :expires, :id, :livemode, :object, :secret]
 
-  @object_name "ephemeral_key"
-  def object_name, do: @object_name
+  def object_name, do: "ephemeral_key"
 end

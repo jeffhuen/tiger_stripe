@@ -12,7 +12,4 @@ defmodule Stripe.Resources.Radar.Rule do
   @type t :: %__MODULE__{}
 
   defstruct [:action, :id, :predicate]
-
-  @object_name "radar.rule"
-  def object_name, do: @object_name
 end

@@ -46,29 +46,22 @@ defmodule Stripe.Resources.SubscriptionItem do
     :tax_rates
   ]
 
-  @object_name "subscription_item"
-  def object_name, do: @object_name
+  def object_name, do: "subscription_item"
 
   def expandable_fields,
     do: ["billing_thresholds", "current_trial", "discounts", "plan", "price", "tax_rates"]
 
   def __nested_fields__ do
     %{
-      "billing_thresholds" => %{
-        fields: %{
-          "usage_gte" => :scalar
-        }
-      },
+      "billing_thresholds" => %{fields: %{"usage_gte" => :scalar}},
       "current_trial" => %{
-        fields: %{
-          "end_date" => :scalar,
-          "start_date" => :scalar,
-          "trial_offer" => :scalar
-        }
+        fields: %{"end_date" => :scalar, "start_date" => :scalar, "trial_offer" => :scalar}
       },
+      "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
+      "metadata" => :raw,
       "plan" => {:resource, Stripe.Resources.Plan},
       "price" => {:resource, Stripe.Resources.Price},
-      "metadata" => :raw
+      "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}}
     }
   end
 end

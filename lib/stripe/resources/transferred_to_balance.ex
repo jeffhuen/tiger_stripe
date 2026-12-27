@@ -11,8 +11,9 @@ defmodule Stripe.Resources.TransferredToBalance do
 
   defstruct [:balance_transaction]
 
-  @object_name "customer_balance_resource_cash_balance_transaction_resource_transferred_to_balance"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["balance_transaction"]
+
+  def __nested_fields__ do
+    %{"balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction}}
+  end
 end

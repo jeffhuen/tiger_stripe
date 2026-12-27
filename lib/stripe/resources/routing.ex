@@ -10,7 +10,4 @@ defmodule Stripe.Resources.Routing do
   @type t :: %__MODULE__{}
 
   defstruct [:requested_priority]
-
-  @object_name "payment_method_options_card_present_routing"
-  def object_name, do: @object_name
 end

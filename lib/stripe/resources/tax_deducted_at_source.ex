@@ -15,6 +15,5 @@ defmodule Stripe.Resources.TaxDeductedAtSource do
 
   defstruct [:id, :object, :period_end, :period_start, :tax_deduction_account_number]
 
-  @object_name "tax_deducted_at_source"
-  def object_name, do: @object_name
+  def object_name, do: "tax_deducted_at_source"
 end

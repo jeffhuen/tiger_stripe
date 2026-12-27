@@ -15,7 +15,4 @@ defmodule Stripe.Resources.Address do
   @type t :: %__MODULE__{}
 
   defstruct [:city, :country, :line1, :line2, :postal_code, :state]
-
-  @object_name "address"
-  def object_name, do: @object_name
 end

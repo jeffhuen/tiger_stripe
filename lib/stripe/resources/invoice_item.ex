@@ -72,8 +72,7 @@ defmodule Stripe.Resources.InvoiceItem do
     :test_clock
   ]
 
-  @object_name "invoiceitem"
-  def object_name, do: @object_name
+  def object_name, do: "invoiceitem"
 
   def expandable_fields,
     do: [
@@ -91,35 +90,24 @@ defmodule Stripe.Resources.InvoiceItem do
 
   def __nested_fields__ do
     %{
-      "invoicing_rules" => %{
-        fields: %{
-          "type" => :scalar
-        }
-      },
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
+      "invoice" => {:resource, Stripe.Resources.Invoice},
+      "invoicing_rules" => {:list, %{fields: %{"type" => :scalar}}},
+      "metadata" => :raw,
       "parent" => %{
         fields: %{
           "subscription_details" => %{
-            fields: %{
-              "subscription" => :scalar,
-              "subscription_item" => :scalar
-            }
+            fields: %{"subscription" => :scalar, "subscription_item" => :scalar}
           },
           "type" => :scalar
         }
       },
-      "period" => %{
-        fields: %{
-          "end" => :scalar,
-          "start" => :scalar
-        }
-      },
+      "period" => %{fields: %{"end" => :scalar, "start" => :scalar}},
       "pricing" => %{
         fields: %{
           "price_details" => %{
-            fields: %{
-              "price" => {:resource, Stripe.Resources.Price},
-              "product" => :scalar
-            }
+            fields: %{"price" => {:resource, Stripe.Resources.Price}, "product" => :scalar}
           },
           "type" => :scalar,
           "unit_amount_decimal" => :scalar
@@ -131,10 +119,7 @@ defmodule Stripe.Resources.InvoiceItem do
             fields: %{
               "invoice_item" => :scalar,
               "invoice_line_item_details" => %{
-                fields: %{
-                  "invoice" => :scalar,
-                  "invoice_line_items" => {:list, :scalar}
-                }
+                fields: %{"invoice" => :scalar, "invoice_line_items" => :scalar}
               },
               "type" => :scalar
             }
@@ -149,7 +134,8 @@ defmodule Stripe.Resources.InvoiceItem do
              }}
         }
       },
-      "metadata" => :raw
+      "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock}
     }
   end
 end

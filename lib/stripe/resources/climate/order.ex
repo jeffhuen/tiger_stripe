@@ -58,36 +58,34 @@ defmodule Stripe.Resources.Climate.Order do
     :status
   ]
 
-  @object_name "climate.order"
-  def object_name, do: @object_name
+  def object_name, do: "climate.order"
 
   def expandable_fields, do: ["beneficiary", "delivery_details", "product"]
 
   def __nested_fields__ do
     %{
-      "beneficiary" => %{
-        fields: %{
-          "public_name" => :scalar
-        }
-      },
-      "delivery_details" => %{
-        fields: %{
-          "delivered_at" => :scalar,
-          "location" => %{
-            fields: %{
-              "city" => :scalar,
-              "country" => :scalar,
-              "latitude" => :scalar,
-              "longitude" => :scalar,
-              "region" => :scalar
-            }
-          },
-          "metric_tons" => :scalar,
-          "registry_url" => :scalar,
-          "supplier" => {:resource, Stripe.Resources.Climate.Supplier}
-        }
-      },
-      "metadata" => :raw
+      "beneficiary" => %{fields: %{"public_name" => :scalar}},
+      "delivery_details" =>
+        {:list,
+         %{
+           fields: %{
+             "delivered_at" => :scalar,
+             "location" => %{
+               fields: %{
+                 "city" => :scalar,
+                 "country" => :scalar,
+                 "latitude" => :scalar,
+                 "longitude" => :scalar,
+                 "region" => :scalar
+               }
+             },
+             "metric_tons" => :scalar,
+             "registry_url" => :scalar,
+             "supplier" => {:resource, Stripe.Resources.Climate.Supplier}
+           }
+         }},
+      "metadata" => :raw,
+      "product" => {:resource, Stripe.Resources.Climate.Product}
     }
   end
 end

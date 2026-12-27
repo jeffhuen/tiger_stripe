@@ -10,7 +10,4 @@ defmodule Stripe.Resources.Sequra do
   @type t :: %__MODULE__{}
 
   defstruct [:transaction_id]
-
-  @object_name "payment_method_details_payment_record_sequra"
-  def object_name, do: @object_name
 end

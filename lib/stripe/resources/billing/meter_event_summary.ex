@@ -22,6 +22,5 @@ defmodule Stripe.Resources.Billing.MeterEventSummary do
 
   defstruct [:aggregated_value, :end_time, :id, :livemode, :meter, :object, :start_time]
 
-  @object_name "billing.meter_event_summary"
-  def object_name, do: @object_name
+  def object_name, do: "billing.meter_event_summary"
 end

@@ -41,19 +41,14 @@ defmodule Stripe.Resources.Treasury.TransactionEntry do
     :type
   ]
 
-  @object_name "treasury.transaction_entry"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.transaction_entry"
 
   def expandable_fields, do: ["balance_impact", "flow_details", "transaction"]
 
   def __nested_fields__ do
     %{
       "balance_impact" => %{
-        fields: %{
-          "cash" => :scalar,
-          "inbound_pending" => :scalar,
-          "outbound_pending" => :scalar
-        }
+        fields: %{"cash" => :scalar, "inbound_pending" => :scalar, "outbound_pending" => :scalar}
       },
       "flow_details" => %{
         fields: %{
@@ -67,7 +62,8 @@ defmodule Stripe.Resources.Treasury.TransactionEntry do
           "received_debit" => {:resource, Stripe.Resources.Treasury.ReceivedDebit},
           "type" => :scalar
         }
-      }
+      },
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

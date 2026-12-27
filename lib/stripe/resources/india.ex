@@ -10,7 +10,4 @@ defmodule Stripe.Resources.India do
   @type t :: %__MODULE__{}
 
   defstruct [:inactive_reason]
-
-  @object_name "card_mandate_payment_method_details_india"
-  def object_name, do: @object_name
 end

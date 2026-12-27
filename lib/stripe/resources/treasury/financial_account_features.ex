@@ -30,8 +30,7 @@ defmodule Stripe.Resources.Treasury.FinancialAccountFeatures do
     :outbound_transfers
   ]
 
-  @object_name "treasury.financial_account_features"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.financial_account_features"
 
   def expandable_fields,
     do: [

@@ -18,7 +18,4 @@ defmodule Stripe.Resources.FinancialAccountFeatures do
     :send_money,
     :transfer_balance
   ]
-
-  @object_name "connect_embedded_financial_account_features"
-  def object_name, do: @object_name
 end

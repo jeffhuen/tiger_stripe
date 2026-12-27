@@ -51,8 +51,7 @@ defmodule Stripe.Resources.Terminal.Reader do
     :status
   ]
 
-  @object_name "terminal.reader"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.reader"
 
   def expandable_fields,
     do: ["action", "deployment_details", "device_deploy_group", "location", "software"]
@@ -76,48 +75,22 @@ defmodule Stripe.Resources.Terminal.Reader do
                          "title" => :scalar
                        }
                      },
-                     "email" => %{
-                       fields: %{
-                         "value" => :scalar
-                       }
-                     },
-                     "numeric" => %{
-                       fields: %{
-                         "value" => :scalar
-                       }
-                     },
-                     "phone" => %{
-                       fields: %{
-                         "value" => :scalar
-                       }
-                     },
+                     "email" => %{fields: %{"value" => :scalar}},
+                     "numeric" => %{fields: %{"value" => :scalar}},
+                     "phone" => %{fields: %{"value" => :scalar}},
                      "required" => :scalar,
                      "selection" => %{
                        fields: %{
                          "choices" =>
                            {:list,
-                            %{
-                              fields: %{
-                                "id" => :scalar,
-                                "style" => :scalar,
-                                "text" => :scalar
-                              }
-                            }},
+                            %{fields: %{"id" => :scalar, "style" => :scalar, "text" => :scalar}}},
                          "id" => :scalar,
                          "text" => :scalar
                        }
                      },
-                     "signature" => %{
-                       fields: %{
-                         "value" => :scalar
-                       }
-                     },
+                     "signature" => %{fields: %{"value" => :scalar}},
                      "skipped" => :scalar,
-                     "text" => %{
-                       fields: %{
-                         "value" => :scalar
-                       }
-                     },
+                     "text" => %{fields: %{"value" => :scalar}},
                      "toggles" =>
                        {:list,
                         %{
@@ -140,11 +113,7 @@ defmodule Stripe.Resources.Terminal.Reader do
                 fields: %{
                   "enable_customer_cancellation" => :scalar,
                   "skip_tipping" => :scalar,
-                  "tipping" => %{
-                    fields: %{
-                      "amount_eligible" => :scalar
-                    }
-                  }
+                  "tipping" => %{fields: %{"amount_eligible" => :scalar}}
                 }
               },
               "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
@@ -153,11 +122,7 @@ defmodule Stripe.Resources.Terminal.Reader do
           },
           "confirm_payment_intent" => %{
             fields: %{
-              "confirm_config" => %{
-                fields: %{
-                  "return_url" => :scalar
-                }
-              },
+              "confirm_config" => %{fields: %{"return_url" => :scalar}},
               "payment_intent" => {:resource, Stripe.Resources.PaymentIntent}
             }
           },
@@ -184,11 +149,7 @@ defmodule Stripe.Resources.Terminal.Reader do
                   "enable_customer_cancellation" => :scalar,
                   "return_url" => :scalar,
                   "skip_tipping" => :scalar,
-                  "tipping" => %{
-                    fields: %{
-                      "amount_eligible" => :scalar
-                    }
-                  }
+                  "tipping" => %{fields: %{"amount_eligible" => :scalar}}
                 }
               }
             }
@@ -196,11 +157,7 @@ defmodule Stripe.Resources.Terminal.Reader do
           "process_setup_intent" => %{
             fields: %{
               "generated_card" => :scalar,
-              "process_config" => %{
-                fields: %{
-                  "enable_customer_cancellation" => :scalar
-                }
-              },
+              "process_config" => %{fields: %{"enable_customer_cancellation" => :scalar}},
               "setup_intent" => {:resource, Stripe.Resources.SetupIntent}
             }
           },
@@ -213,11 +170,7 @@ defmodule Stripe.Resources.Terminal.Reader do
               "reason" => :scalar,
               "refund" => {:resource, Stripe.Resources.Refund},
               "refund_application_fee" => :scalar,
-              "refund_payment_config" => %{
-                fields: %{
-                  "enable_customer_cancellation" => :scalar
-                }
-              },
+              "refund_payment_config" => %{fields: %{"enable_customer_cancellation" => :scalar}},
               "reverse_transfer" => :scalar
             }
           },
@@ -247,19 +200,18 @@ defmodule Stripe.Resources.Terminal.Reader do
         }
       },
       "deployment_details" => %{
-        fields: %{
-          "completion_status" => :scalar,
-          "latest_deploy_plan" => :scalar
-        }
+        fields: %{"completion_status" => :scalar, "latest_deploy_plan" => :scalar}
       },
+      "device_deploy_group" => {:resource, Stripe.Resources.Terminal.DeviceDeployGroup},
+      "location" => {:resource, Stripe.Resources.Terminal.Location},
+      "metadata" => :raw,
       "software" => %{
         fields: %{
           "device_asset_versions" =>
             {:list, {:resource, Stripe.Resources.Terminal.DeviceAssetVersion}},
           "version" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

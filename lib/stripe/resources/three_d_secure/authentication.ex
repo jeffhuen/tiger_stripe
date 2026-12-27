@@ -57,8 +57,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
     :status
   ]
 
-  @object_name "three_d_secure.authentication"
-  def object_name, do: @object_name
+  def object_name, do: "three_d_secure.authentication"
 
   def expandable_fields,
     do: [
@@ -99,32 +98,15 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
               "user_agent" => :scalar
             }
           },
-          "three_r_i" => %{
-            fields: %{
-              "previous_authentication" => :scalar,
-              "type" => :scalar
-            }
-          },
+          "three_r_i" => %{fields: %{"previous_authentication" => :scalar, "type" => :scalar}},
           "type" => :scalar
         }
       },
       "flow_preference" => %{
         fields: %{
-          "challenge" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "data_share" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "frictionless" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "challenge" => %{fields: %{"type" => :scalar}},
+          "data_share" => %{fields: %{"type" => :scalar}},
+          "frictionless" => %{fields: %{"type" => :scalar}},
           "type" => :scalar
         }
       },
@@ -133,12 +115,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "installment" => %{
             fields: %{
               "amount" => :scalar,
-              "expiry" => %{
-                fields: %{
-                  "date" => :scalar,
-                  "type" => :scalar
-                }
-              },
+              "expiry" => %{fields: %{"date" => :scalar, "type" => :scalar}},
               "interval" => :scalar,
               "interval_count" => :scalar,
               "number" => :scalar
@@ -147,12 +124,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "recurring" => %{
             fields: %{
               "amount" => :scalar,
-              "expiry" => %{
-                fields: %{
-                  "date" => :scalar,
-                  "type" => :scalar
-                }
-              },
+              "expiry" => %{fields: %{"date" => :scalar, "type" => :scalar}},
               "interval" => :scalar,
               "interval_count" => :scalar
             }
@@ -160,6 +132,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "type" => :scalar
         }
       },
+      "metadata" => :raw,
       "outcome_details" => %{
         fields: %{
           "acs_transaction_id" => :scalar,
@@ -171,11 +144,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "network_details" => %{
             fields: %{
               "cartes_bancaires" => %{
-                fields: %{
-                  "avalgo" => :scalar,
-                  "cb_exemption" => :scalar,
-                  "cb_score" => :scalar
-                }
+                fields: %{"avalgo" => :scalar, "cb_exemption" => :scalar, "cb_score" => :scalar}
               }
             }
           },
@@ -186,6 +155,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "three_ds_server_transaction_id" => :scalar
         }
       },
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
       "shipping_address" => %{
         fields: %{
           "city" => :scalar,
@@ -195,8 +165,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "postal_code" => :scalar,
           "state" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

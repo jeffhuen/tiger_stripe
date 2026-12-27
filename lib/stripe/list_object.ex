@@ -45,11 +45,15 @@ defmodule Stripe.Pagination do
   @spec page_error(String.t()) :: Error.t()
   def page_error(message), do: %Error{type: :api_error, message: message}
 
-  # A hand-built page has no url. The order of the query params has no meaning.
+  # A hand-built page has no url.
   defp same_address?(_url, nil), do: false
-  defp same_address?(url, other), do: sort_query(url) == sort_query(other)
+  defp same_address?(url, other), do: address(url) == address(other)
 
-  defp sort_query(url), do: url |> String.split(["?", "&"]) |> Enum.sort()
+  # The order of the query params has no meaning, except among params of the same name.
+  defp address(url) do
+    [path | query] = String.split(url, "?", parts: 2)
+    {path, query |> Enum.flat_map(&URI.query_decoder/1) |> Enum.sort_by(&elem(&1, 0))}
+  end
 
   # The request carries the API key, so it must never follow a url to another host.
   defp path!(_client, "/" <> _ = path), do: path
@@ -240,8 +244,7 @@ defmodule Stripe.V2.ListObject do
 
   ## Auto-paging
 
-      {:ok, page} = Stripe.Client.request(client, :get, "/v2/core/events",
-        api_mode: :v2)
+      {:ok, page} = Stripe.Client.request(client, :get, "/v2/core/events")
 
       page
       |> Stripe.V2.ListObject.auto_paging_stream(client)
@@ -285,7 +288,6 @@ defmodule Stripe.V2.ListObject do
       page.request_opts
       |> Keyword.delete(:params)
       |> Keyword.merge(opts)
-      |> Keyword.put(:api_mode, :v2)
 
     Pagination.fetch!(client, page, url, opts)
   end

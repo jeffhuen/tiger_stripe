@@ -91,8 +91,7 @@ defmodule Stripe.Resources.PaymentLink do
     :url
   ]
 
-  @object_name "payment_link"
-  def object_name, do: @object_name
+  def object_name, do: "payment_link"
 
   def expandable_fields,
     do: [
@@ -123,96 +122,63 @@ defmodule Stripe.Resources.PaymentLink do
     %{
       "after_completion" => %{
         fields: %{
-          "hosted_confirmation" => %{
-            fields: %{
-              "custom_message" => :scalar
-            }
-          },
-          "redirect" => %{
-            fields: %{
-              "url" => :scalar
-            }
-          },
+          "hosted_confirmation" => %{fields: %{"custom_message" => :scalar}},
+          "redirect" => %{fields: %{"url" => :scalar}},
           "type" => :scalar
         }
       },
+      "application" => {:resource, Stripe.Resources.Application},
       "automatic_tax" => %{
         fields: %{
           "enabled" => :scalar,
           "liability" => %{
-            fields: %{
-              "account" => {:resource, Stripe.Resources.Account},
-              "type" => :scalar
-            }
+            fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
           }
         }
       },
       "consent_collection" => %{
         fields: %{
-          "payment_method_reuse_agreement" => %{
-            fields: %{
-              "position" => :scalar
-            }
-          },
+          "payment_method_reuse_agreement" => %{fields: %{"position" => :scalar}},
           "promotions" => :scalar,
           "terms_of_service" => :scalar
         }
       },
-      "custom_fields" => %{
-        fields: %{
-          "dropdown" => %{
-            fields: %{
-              "default_value" => :scalar,
-              "options" => {:list, {:resource, Stripe.Resources.CustomFieldDropdownOption}}
-            }
-          },
-          "key" => :scalar,
-          "label" => %{
-            fields: %{
-              "custom" => :scalar,
-              "type" => :scalar
-            }
-          },
-          "numeric" => %{
-            fields: %{
-              "default_value" => :scalar,
-              "maximum_length" => :scalar,
-              "minimum_length" => :scalar
-            }
-          },
-          "optional" => :scalar,
-          "text" => %{
-            fields: %{
-              "default_value" => :scalar,
-              "maximum_length" => :scalar,
-              "minimum_length" => :scalar
-            }
-          },
-          "type" => :scalar
-        }
-      },
+      "custom_fields" =>
+        {:list,
+         %{
+           fields: %{
+             "dropdown" => %{
+               fields: %{
+                 "default_value" => :scalar,
+                 "options" => {:list, {:resource, Stripe.Resources.CustomFieldDropdownOption}}
+               }
+             },
+             "key" => :scalar,
+             "label" => %{fields: %{"custom" => :scalar, "type" => :scalar}},
+             "numeric" => %{
+               fields: %{
+                 "default_value" => :scalar,
+                 "maximum_length" => :scalar,
+                 "minimum_length" => :scalar
+               }
+             },
+             "optional" => :scalar,
+             "text" => %{
+               fields: %{
+                 "default_value" => :scalar,
+                 "maximum_length" => :scalar,
+                 "minimum_length" => :scalar
+               }
+             },
+             "type" => :scalar
+           }
+         }},
       "custom_text" => %{
         fields: %{
-          "after_submit" => %{
-            fields: %{
-              "message" => :scalar
-            }
-          },
-          "shipping_address" => %{
-            fields: %{
-              "message" => :scalar
-            }
-          },
-          "submit" => %{
-            fields: %{
-              "message" => :scalar
-            }
-          },
-          "terms_of_service_acceptance" => %{
-            fields: %{
-              "message" => :scalar
-            }
-          }
+          "after_submit" => %{fields: %{"message" => :scalar}},
+          "shipping_address" => %{fields: %{"message" => :scalar}},
+          "submit" => %{fields: %{"message" => :scalar}},
+          "terms_of_service_acceptance" => %{fields: %{"message" => :scalar}}
         }
       },
       "invoice_creation" => %{
@@ -221,28 +187,15 @@ defmodule Stripe.Resources.PaymentLink do
           "invoice_data" => %{
             fields: %{
               "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
-              "custom_fields" =>
-                {:list,
-                 %{
-                   fields: %{
-                     "name" => :scalar,
-                     "value" => :scalar
-                   }
-                 }},
+              "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
               "description" => :scalar,
               "footer" => :scalar,
               "issuer" => %{
-                fields: %{
-                  "account" => {:resource, Stripe.Resources.Account},
-                  "type" => :scalar
-                }
+                fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
               },
               "metadata" => :raw,
               "rendering_options" => %{
-                fields: %{
-                  "amount_tax_display" => :scalar,
-                  "template" => :scalar
-                }
+                fields: %{"amount_tax_display" => :scalar, "template" => :scalar}
               }
             }
           }
@@ -256,40 +209,26 @@ defmodule Stripe.Resources.PaymentLink do
           "url" => :scalar
         }
       },
-      "managed_payments" => %{
-        fields: %{
-          "enabled" => :scalar
-        }
-      },
+      "managed_payments" => %{fields: %{"enabled" => :scalar}},
+      "metadata" => :raw,
       "name_collection" => %{
         fields: %{
-          "business" => %{
-            fields: %{
-              "enabled" => :scalar,
-              "optional" => :scalar
-            }
-          },
-          "individual" => %{
-            fields: %{
-              "enabled" => :scalar,
-              "optional" => :scalar
-            }
-          }
+          "business" => %{fields: %{"enabled" => :scalar, "optional" => :scalar}},
+          "individual" => %{fields: %{"enabled" => :scalar, "optional" => :scalar}}
         }
       },
-      "optional_items" => %{
-        fields: %{
-          "adjustable_quantity" => %{
-            fields: %{
-              "enabled" => :scalar,
-              "maximum" => :scalar,
-              "minimum" => :scalar
-            }
-          },
-          "price" => :scalar,
-          "quantity" => :scalar
-        }
-      },
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
+      "optional_items" =>
+        {:list,
+         %{
+           fields: %{
+             "adjustable_quantity" => %{
+               fields: %{"enabled" => :scalar, "maximum" => :scalar, "minimum" => :scalar}
+             },
+             "price" => :scalar,
+             "quantity" => :scalar
+           }
+         }},
       "payment_intent_data" => %{
         fields: %{
           "capture_method" => :scalar,
@@ -303,93 +242,47 @@ defmodule Stripe.Resources.PaymentLink do
       },
       "payment_method_options" => %{
         fields: %{
-          "card" => %{
-            fields: %{
-              "restrictions" => %{
-                fields: %{
-                  "brands_blocked" => {:list, :scalar}
-                }
-              }
-            }
-          }
+          "card" => %{fields: %{"restrictions" => %{fields: %{"brands_blocked" => :scalar}}}}
         }
       },
-      "phone_number_collection" => %{
-        fields: %{
-          "enabled" => :scalar
-        }
-      },
+      "phone_number_collection" => %{fields: %{"enabled" => :scalar}},
       "restrictions" => %{
-        fields: %{
-          "completed_sessions" => %{
-            fields: %{
-              "count" => :scalar,
-              "limit" => :scalar
-            }
-          }
-        }
+        fields: %{"completed_sessions" => %{fields: %{"count" => :scalar, "limit" => :scalar}}}
       },
-      "shipping_address_collection" => %{
-        fields: %{
-          "allowed_countries" => {:list, :scalar}
-        }
-      },
-      "shipping_options" => %{
-        fields: %{
-          "shipping_amount" => :scalar,
-          "shipping_rate" => {:resource, Stripe.Resources.ShippingRate}
-        }
-      },
+      "shipping_address_collection" => %{fields: %{"allowed_countries" => :scalar}},
+      "shipping_options" =>
+        {:list,
+         %{
+           fields: %{
+             "shipping_amount" => :scalar,
+             "shipping_rate" => {:resource, Stripe.Resources.ShippingRate}
+           }
+         }},
       "subscription_data" => %{
         fields: %{
           "description" => :scalar,
           "invoice_settings" => %{
             fields: %{
               "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
-              "custom_fields" =>
-                {:list,
-                 %{
-                   fields: %{
-                     "name" => :scalar,
-                     "value" => :scalar
-                   }
-                 }},
+              "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
               "description" => :scalar,
               "footer" => :scalar,
               "issuer" => %{
-                fields: %{
-                  "account" => {:resource, Stripe.Resources.Account},
-                  "type" => :scalar
-                }
+                fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
               }
             }
           },
           "metadata" => :raw,
           "trial_period_days" => :scalar,
           "trial_settings" => %{
-            fields: %{
-              "end_behavior" => %{
-                fields: %{
-                  "missing_payment_method" => :scalar
-                }
-              }
-            }
+            fields: %{"end_behavior" => %{fields: %{"missing_payment_method" => :scalar}}}
           }
         }
       },
-      "tax_id_collection" => %{
-        fields: %{
-          "enabled" => :scalar,
-          "required" => :scalar
-        }
-      },
+      "tax_id_collection" => %{fields: %{"enabled" => :scalar, "required" => :scalar}},
       "transfer_data" => %{
-        fields: %{
-          "amount" => :scalar,
-          "destination" => {:resource, Stripe.Resources.Account}
-        }
-      },
-      "metadata" => :raw
+        fields: %{"amount" => :scalar, "destination" => {:resource, Stripe.Resources.Account}}
+      }
     }
   end
 end

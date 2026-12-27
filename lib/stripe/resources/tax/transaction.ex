@@ -47,8 +47,7 @@ defmodule Stripe.Resources.Tax.Transaction do
     :type
   ]
 
-  @object_name "tax.transaction"
-  def object_name, do: @object_name
+  def object_name, do: "tax.transaction"
 
   def expandable_fields,
     do: ["customer_details", "line_items", "reversal", "ship_from_details", "shipping_cost"]
@@ -69,14 +68,7 @@ defmodule Stripe.Resources.Tax.Transaction do
           },
           "address_source" => :scalar,
           "ip_address" => :scalar,
-          "tax_ids" =>
-            {:list,
-             %{
-               fields: %{
-                 "type" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "tax_ids" => {:list, %{fields: %{"type" => :scalar, "value" => :scalar}}},
           "taxability_override" => :scalar
         }
       },
@@ -88,11 +80,8 @@ defmodule Stripe.Resources.Tax.Transaction do
           "url" => :scalar
         }
       },
-      "reversal" => %{
-        fields: %{
-          "original_transaction" => :scalar
-        }
-      },
+      "metadata" => :raw,
+      "reversal" => %{fields: %{"original_transaction" => :scalar}},
       "ship_from_details" => %{
         fields: %{
           "address" => %{
@@ -140,8 +129,7 @@ defmodule Stripe.Resources.Tax.Transaction do
              }},
           "tax_code" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

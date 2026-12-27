@@ -29,31 +29,15 @@ defmodule Stripe.Resources.V2.MoneyManagement.TransactionEntry do
     :transaction_details
   ]
 
-  @object_name "v2.money_management.transaction_entry"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.transaction_entry"
 
   def __nested_fields__ do
     %{
       "balance_impact" => %{
         fields: %{
-          "available" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "inbound_pending" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "outbound_pending" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          }
+          "available" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+          "inbound_pending" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+          "outbound_pending" => %{fields: %{"currency" => :scalar, "value" => :scalar}}
         }
       },
       "transaction_details" => %{

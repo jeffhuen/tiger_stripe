@@ -19,6 +19,5 @@ defmodule Stripe.Resources.AccountLink do
 
   defstruct [:created, :expires_at, :object, :url]
 
-  @object_name "account_link"
-  def object_name, do: @object_name
+  def object_name, do: "account_link"
 end

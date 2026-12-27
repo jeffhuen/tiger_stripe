@@ -38,8 +38,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutMethod do
     :usage_status
   ]
 
-  @object_name "v2.money_management.payout_method"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.payout_method"
 
   def __nested_fields__ do
     %{
@@ -52,7 +51,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutMethod do
           "financial_connections_account" => :scalar,
           "last4" => :scalar,
           "routing_number" => :scalar,
-          "supported_currencies" => {:list, :scalar},
+          "supported_currencies" => :scalar,
           "swift_code" => :scalar
         }
       },
@@ -62,15 +61,10 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutMethod do
           "exp_year" => :scalar,
           "fingerprint" => :scalar,
           "last4" => :scalar,
-          "supported_currencies" => {:list, :scalar}
+          "supported_currencies" => :scalar
         }
       },
-      "usage_status" => %{
-        fields: %{
-          "payments" => :scalar,
-          "transfers" => :scalar
-        }
-      }
+      "usage_status" => %{fields: %{"payments" => :scalar, "transfers" => :scalar}}
     }
   end
 end

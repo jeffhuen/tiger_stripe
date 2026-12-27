@@ -2,6 +2,9 @@ defmodule Stripe.ClientTest do
   use ExUnit.Case, async: true
 
   alias Stripe.Client
+  alias Stripe.Services.{QuoteService, SubscriptionService}
+  alias Stripe.Services.V2.Billing.MeterEventStreamService
+  alias Stripe.Services.V2.Core.EventDestinationService
 
   describe "encode_form_params/1" do
     test "encodes flat params" do
@@ -136,6 +139,36 @@ defmodule Stripe.ClientTest do
   end
 
   describe "request/4 with stubs" do
+    test "a V2 delete returns a receipt, a V1 delete the object" do
+      respond = fn body ->
+        Stripe.client("sk_test_123", transport: fn _ -> {200, [], body} end)
+      end
+
+      # Only the id is required.
+      for object <- ["v2.core.event_destination", nil] do
+        client = respond.(JSON.encode!(%{id: "ed_1", object: object}))
+
+        assert {:ok, %Stripe.V2.DeletedObject{id: "ed_1", object: ^object, deleted: true}} =
+                 EventDestinationService.delete(client, "ed_1")
+      end
+
+      client = respond.(~s({"id": "sub_1", "object": "subscription", "status": "canceled"}))
+
+      assert {:ok, %Stripe.Resources.Subscription{status: "canceled"}} =
+               SubscriptionService.cancel(client, "sub_1")
+    end
+
+    test "services send each operation to its server" do
+      # MultipartTest covers file uploads.
+      client = Stripe.client("sk_test_123", transport: fn %{url: url} -> {200, [], url} end)
+
+      assert QuoteService.pdf(client, "qt_1") ==
+               {:ok, %{"raw" => "https://files.stripe.com/v1/quotes/qt_1/pdf"}}
+
+      assert MeterEventStreamService.create_stream(client, %{"events" => []}) ==
+               {:ok, %{"raw" => "https://meter-events.stripe.com/v2/billing/meter_event_stream"}}
+    end
+
     test "successful GET request" do
       Stripe.Test.stub(fn %{method: :get, url: url} ->
         assert url =~ "/v1/charges/ch_123"
@@ -171,20 +204,19 @@ defmodule Stripe.ClientTest do
     test "V2 POST sends JSON body" do
       Stripe.Test.stub(fn %{method: :post, body: body, headers: headers} ->
         assert List.keyfind(headers, "content-type", 0) == {"content-type", "application/json"}
+        assert List.keymember?(headers, "idempotency-key", 0)
         decoded = JSON.decode!(body)
         assert decoded["amount"] == 2000
         {200, [], ~s({"id": "evt_123"})}
       end)
 
-      client = Stripe.Test.client("sk_test_123")
+      # Without retries, only a V2 POST gets an idempotency key.
+      client = Stripe.Test.client("sk_test_123", max_retries: 0)
 
-      {:ok, data} =
-        Client.request(client, :post, "/v2/billing/meter_events",
-          params: %{amount: 2000},
-          api_mode: :v2
-        )
-
-      assert data["id"] == "evt_123"
+      for request <- [&Client.request/4, &Client.raw_request/4] do
+        assert {:ok, _} =
+                 request.(client, :post, "/v2/billing/meter_events", params: %{amount: 2000})
+      end
     end
 
     test "merges params over a query that is already in the path" do

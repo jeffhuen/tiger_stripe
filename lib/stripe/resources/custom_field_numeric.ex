@@ -13,7 +13,4 @@ defmodule Stripe.Resources.CustomFieldNumeric do
   @type t :: %__MODULE__{}
 
   defstruct [:default_value, :maximum_length, :minimum_length, :value]
-
-  @object_name "payment_pages_checkout_session_custom_fields_numeric"
-  def object_name, do: @object_name
 end

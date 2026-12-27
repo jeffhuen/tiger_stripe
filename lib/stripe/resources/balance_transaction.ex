@@ -48,22 +48,23 @@ defmodule Stripe.Resources.BalanceTransaction do
     :type
   ]
 
-  @object_name "balance_transaction"
-  def object_name, do: @object_name
+  def object_name, do: "balance_transaction"
 
   def expandable_fields, do: ["fee_details", "source"]
 
   def __nested_fields__ do
     %{
-      "fee_details" => %{
-        fields: %{
-          "amount" => :scalar,
-          "application" => :scalar,
-          "currency" => :scalar,
-          "description" => :scalar,
-          "type" => :scalar
-        }
-      }
+      "fee_details" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "application" => :scalar,
+             "currency" => :scalar,
+             "description" => :scalar,
+             "type" => :scalar
+           }
+         }}
     }
   end
 end

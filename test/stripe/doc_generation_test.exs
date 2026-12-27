@@ -143,14 +143,6 @@ defmodule Stripe.DocGenerationTest do
       %{"en" => doc} = moduledoc
       assert doc =~ "AccountLink"
     end
-
-    test "unknown event module has @moduledoc" do
-      {:docs_v1, _, _, _, moduledoc, _, _} =
-        Code.fetch_docs(Stripe.Events.UnknownEventNotification)
-
-      assert moduledoc != :hidden
-      assert moduledoc != :none
-    end
   end
 
   describe "deprecated operations" do

@@ -42,12 +42,9 @@ defmodule Stripe.Resources.ExchangeRate do
 
   defstruct [:id, :object, :rates]
 
-  @object_name "exchange_rate"
-  def object_name, do: @object_name
+  def object_name, do: "exchange_rate"
 
   def __nested_fields__ do
-    %{
-      "rates" => :raw
-    }
+    %{"rates" => :raw}
   end
 end

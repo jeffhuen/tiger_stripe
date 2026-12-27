@@ -49,8 +49,7 @@ defmodule Stripe.Resources.Terminal.DeployPlan do
     :uninstall_deploy_statuses
   ]
 
-  @object_name "terminal.deploy_plan"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.deploy_plan"
 
   def expandable_fields,
     do: [
@@ -64,16 +63,18 @@ defmodule Stripe.Resources.Terminal.DeployPlan do
 
   def __nested_fields__ do
     %{
-      "activated_rollout_stages" => %{
-        fields: %{
-          "completed_at" => :scalar,
-          "connected_device_count" => :scalar,
-          "cumulative_served_device_count" => :scalar,
-          "rollout_percent" => :scalar,
-          "served_device_count" => :scalar,
-          "started_at" => :scalar
-        }
-      },
+      "activated_rollout_stages" =>
+        {:list,
+         %{
+           fields: %{
+             "completed_at" => :scalar,
+             "connected_device_count" => :scalar,
+             "cumulative_served_device_count" => :scalar,
+             "rollout_percent" => :scalar,
+             "served_device_count" => :scalar,
+             "started_at" => :scalar
+           }
+         }},
       "current_rollout_stage" => %{
         fields: %{
           "completed_at" => :scalar,
@@ -84,53 +85,47 @@ defmodule Stripe.Resources.Terminal.DeployPlan do
           "started_at" => :scalar
         }
       },
-      "install_deploy_statuses" => %{
-        fields: %{
-          "device_asset_version" => :scalar,
-          "progress" => %{
-            fields: %{
-              "applied" => :scalar,
-              "error" => :scalar,
-              "pending" => :scalar,
-              "served" => :scalar
-            }
-          }
-        }
-      },
+      "install_deploy_statuses" =>
+        {:list,
+         %{
+           fields: %{
+             "device_asset_version" => :scalar,
+             "progress" => %{
+               fields: %{
+                 "applied" => :scalar,
+                 "error" => :scalar,
+                 "pending" => :scalar,
+                 "served" => :scalar
+               }
+             }
+           }
+         }},
       "mandatory_update_configuration" => %{
         fields: %{
-          "deferred" => %{
-            fields: %{
-              "mandatory_at" => :scalar
-            }
-          },
+          "deferred" => %{fields: %{"mandatory_at" => :scalar}},
           "immediate" => :raw,
           "never" => :raw,
           "type" => :scalar
         }
       },
       "preferred_device_assets" => %{
-        fields: %{
-          "android_apk" => %{
-            fields: %{
-              "default_launch_app" => :scalar
-            }
-          }
-        }
+        fields: %{"android_apk" => %{fields: %{"default_launch_app" => :scalar}}}
       },
-      "uninstall_deploy_statuses" => %{
-        fields: %{
-          "device_asset" => :scalar,
-          "progress" => %{
-            fields: %{
-              "applied" => :scalar,
-              "error" => :scalar,
-              "pending" => :scalar,
-              "served" => :scalar
-            }
-          }
-        }
-      }
+      "uninstall_deploy_statuses" =>
+        {:list,
+         %{
+           fields: %{
+             "device_asset" => :scalar,
+             "progress" => %{
+               fields: %{
+                 "applied" => :scalar,
+                 "error" => :scalar,
+                 "pending" => :scalar,
+                 "served" => :scalar
+               }
+             }
+           }
+         }}
     }
   end
 end

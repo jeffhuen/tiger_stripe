@@ -13,8 +13,9 @@ defmodule Stripe.Resources.CustomFieldDropdown do
 
   defstruct [:default_value, :options, :value]
 
-  @object_name "payment_pages_checkout_session_custom_fields_dropdown"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["options"]
+
+  def __nested_fields__ do
+    %{"options" => {:list, {:resource, Stripe.Resources.CustomFieldDropdownOption}}}
+  end
 end

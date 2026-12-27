@@ -15,11 +15,6 @@ defmodule Stripe.Services.V2.Billing.MeterEventService do
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.V2.Billing.MeterEvent.t()} | {:error, Stripe.Error.t()}
   def create(client, params \\ %{}, opts \\ []) do
-    Client.request(
-      client,
-      :post,
-      "/v2/billing/meter_events",
-      Keyword.merge(opts, params: params, api_mode: :v2)
-    )
+    Client.request(client, :post, "/v2/billing/meter_events", Keyword.merge(opts, params: params))
   end
 end

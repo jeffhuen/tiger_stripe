@@ -38,17 +38,11 @@ defmodule Stripe.Resources.V2.Signals.AccountSignal do
     :user_multi_accounting
   ]
 
-  @object_name "v2.signals.account_signal"
-  def object_name, do: @object_name
+  def object_name, do: "v2.signals.account_signal"
 
   def __nested_fields__ do
     %{
-      "account_details" => %{
-        fields: %{
-          "account" => :scalar,
-          "customer" => :scalar
-        }
-      },
+      "account_details" => %{fields: %{"account" => :scalar, "customer" => :scalar}},
       "fraudulent_merchant" => %{
         fields: %{
           "additional_details" => %{
@@ -70,26 +64,12 @@ defmodule Stripe.Resources.V2.Signals.AccountSignal do
       },
       "fraudulent_website" => %{
         fields: %{
-          "additional_details" => %{
-            fields: %{
-              "explanation" => :scalar
-            }
-          },
+          "additional_details" => %{fields: %{"explanation" => :scalar}},
           "risk_level" => :scalar
         }
       },
-      "user_account_sharing" => %{
-        fields: %{
-          "risk_level" => :scalar,
-          "score" => :scalar
-        }
-      },
-      "user_multi_accounting" => %{
-        fields: %{
-          "risk_level" => :scalar,
-          "score" => :scalar
-        }
-      }
+      "user_account_sharing" => %{fields: %{"risk_level" => :scalar, "score" => :scalar}},
+      "user_multi_accounting" => %{fields: %{"risk_level" => :scalar, "score" => :scalar}}
     }
   end
 end

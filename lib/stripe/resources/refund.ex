@@ -69,8 +69,7 @@ defmodule Stripe.Resources.Refund do
     :transfer_reversal
   ]
 
-  @object_name "refund"
-  def object_name, do: @object_name
+  def object_name, do: "refund"
 
   def expandable_fields,
     do: [
@@ -90,25 +89,21 @@ defmodule Stripe.Resources.Refund do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "charge" => {:resource, Stripe.Resources.Charge},
+      "customer" => {:resource, Stripe.Resources.Customer},
       "destination_details" => %{
         fields: %{
           "affirm" => :raw,
           "afterpay_clearpay" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "alipay" => :raw,
           "alma" => :raw,
           "amazon_pay" => :raw,
           "au_bank_transfer" => :raw,
-          "bizum" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
-          },
+          "bizum" => %{fields: %{"reference" => :scalar, "reference_status" => :scalar}},
           "blik" => %{
             fields: %{
               "network_decline_code" => :scalar,
@@ -117,10 +112,7 @@ defmodule Stripe.Resources.Refund do
             }
           },
           "br_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "card" => %{
             fields: %{
@@ -131,64 +123,28 @@ defmodule Stripe.Resources.Refund do
             }
           },
           "cashapp" => :raw,
-          "crypto" => %{
-            fields: %{
-              "reference" => :scalar
-            }
-          },
+          "crypto" => %{fields: %{"reference" => :scalar}},
           "customer_cash_balance" => :raw,
           "eps" => :raw,
           "eu_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "gb_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "giropay" => :raw,
           "grabpay" => :raw,
           "jp_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
-          "klarna" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
-          },
-          "mb_way" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
-          },
-          "multibanco" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
-          },
+          "klarna" => %{fields: %{"reference" => :scalar, "reference_status" => :scalar}},
+          "mb_way" => %{fields: %{"reference" => :scalar, "reference_status" => :scalar}},
+          "multibanco" => %{fields: %{"reference" => :scalar, "reference_status" => :scalar}},
           "mx_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "nz_bank_transfer" => :raw,
-          "p24" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
-          },
+          "p24" => %{fields: %{"reference" => :scalar, "reference_status" => :scalar}},
           "paynow" => :raw,
           "paypal" => %{
             fields: %{
@@ -209,52 +165,38 @@ defmodule Stripe.Resources.Refund do
             }
           },
           "th_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "twint" => :raw,
           "type" => :scalar,
-          "upi" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
-          },
+          "upi" => %{fields: %{"reference" => :scalar, "reference_status" => :scalar}},
           "us_bank_transfer" => %{
-            fields: %{
-              "reference" => :scalar,
-              "reference_status" => :scalar
-            }
+            fields: %{"reference" => :scalar, "reference_status" => :scalar}
           },
           "wechat_pay" => :raw,
           "zip" => :raw
         }
       },
+      "failure_balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "metadata" => :raw,
       "next_action" => %{
         fields: %{
           "display_details" => %{
             fields: %{
-              "email_sent" => %{
-                fields: %{
-                  "email_sent_at" => :scalar,
-                  "email_sent_to" => :scalar
-                }
-              },
+              "email_sent" => %{fields: %{"email_sent_at" => :scalar, "email_sent_to" => :scalar}},
               "expires_at" => :scalar
             }
           },
           "type" => :scalar
         }
       },
+      "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
       "presentment_details" => %{
-        fields: %{
-          "presentment_amount" => :scalar,
-          "presentment_currency" => :scalar
-        }
+        fields: %{"presentment_amount" => :scalar, "presentment_currency" => :scalar}
       },
-      "metadata" => :raw
+      "source_transfer_reversal" => {:resource, Stripe.Resources.TransferReversal},
+      "transfer_reversal" => {:resource, Stripe.Resources.TransferReversal}
     }
   end
 end

@@ -37,8 +37,7 @@ defmodule Stripe.Resources.PaymentIntentAmountDetailsLineItem do
     :unit_of_measure
   ]
 
-  @object_name "payment_intent_amount_details_line_item"
-  def object_name, do: @object_name
+  def object_name, do: "payment_intent_amount_details_line_item"
 
   def expandable_fields, do: ["payment_method_options", "tax"]
 
@@ -46,16 +45,8 @@ defmodule Stripe.Resources.PaymentIntentAmountDetailsLineItem do
     %{
       "payment_method_options" => %{
         fields: %{
-          "card" => %{
-            fields: %{
-              "commodity_code" => :scalar
-            }
-          },
-          "card_present" => %{
-            fields: %{
-              "commodity_code" => :scalar
-            }
-          },
+          "card" => %{fields: %{"commodity_code" => :scalar}},
+          "card_present" => %{fields: %{"commodity_code" => :scalar}},
           "klarna" => %{
             fields: %{
               "image_url" => :scalar,
@@ -65,19 +56,11 @@ defmodule Stripe.Resources.PaymentIntentAmountDetailsLineItem do
             }
           },
           "paypal" => %{
-            fields: %{
-              "category" => :scalar,
-              "description" => :scalar,
-              "sold_by" => :scalar
-            }
+            fields: %{"category" => :scalar, "description" => :scalar, "sold_by" => :scalar}
           }
         }
       },
-      "tax" => %{
-        fields: %{
-          "total_tax_amount" => :scalar
-        }
-      }
+      "tax" => %{fields: %{"total_tax_amount" => :scalar}}
     }
   end
 end

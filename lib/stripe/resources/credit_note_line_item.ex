@@ -45,43 +45,42 @@ defmodule Stripe.Resources.CreditNoteLineItem do
     :unit_amount_decimal
   ]
 
-  @object_name "credit_note_line_item"
-  def object_name, do: @object_name
+  def object_name, do: "credit_note_line_item"
 
   def expandable_fields, do: ["discount_amounts", "pretax_credit_amounts", "tax_rates", "taxes"]
 
   def __nested_fields__ do
     %{
-      "discount_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "discount" => {:resource, Stripe.Resources.Discount}
-        }
-      },
-      "pretax_credit_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "credit_balance_transaction" =>
-            {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
-          "discount" => {:resource, Stripe.Resources.Discount},
-          "type" => :scalar
-        }
-      },
-      "taxes" => %{
-        fields: %{
-          "amount" => :scalar,
-          "tax_behavior" => :scalar,
-          "tax_rate_details" => %{
-            fields: %{
-              "tax_rate" => {:resource, Stripe.Resources.TaxRate}
-            }
-          },
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "discount_amounts" =>
+        {:list,
+         %{fields: %{"amount" => :scalar, "discount" => {:resource, Stripe.Resources.Discount}}}},
+      "metadata" => :raw,
+      "pretax_credit_amounts" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "credit_balance_transaction" =>
+               {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
+             "discount" => {:resource, Stripe.Resources.Discount},
+             "type" => :scalar
+           }
+         }},
+      "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
+      "taxes" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "tax_behavior" => :scalar,
+             "tax_rate_details" => %{
+               fields: %{"tax_rate" => {:resource, Stripe.Resources.TaxRate}}
+             },
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar,
+             "type" => :scalar
+           }
+         }}
     }
   end
 end

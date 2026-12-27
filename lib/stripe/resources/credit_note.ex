@@ -83,8 +83,7 @@ defmodule Stripe.Resources.CreditNote do
     :voided_at
   ]
 
-  @object_name "credit_note"
-  def object_name, do: @object_name
+  def object_name, do: "credit_note"
 
   def expandable_fields,
     do: [
@@ -101,12 +100,12 @@ defmodule Stripe.Resources.CreditNote do
 
   def __nested_fields__ do
     %{
-      "discount_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "discount" => {:resource, Stripe.Resources.Discount}
-        }
-      },
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "customer_balance_transaction" => {:resource, Stripe.Resources.CustomerBalanceTransaction},
+      "discount_amounts" =>
+        {:list,
+         %{fields: %{"amount" => :scalar, "discount" => {:resource, Stripe.Resources.Discount}}}},
+      "invoice" => {:resource, Stripe.Resources.Invoice},
       "lines" => %{
         fields: %{
           "data" => {:list, {:resource, Stripe.Resources.CreditNoteLineItem}},
@@ -115,28 +114,30 @@ defmodule Stripe.Resources.CreditNote do
           "url" => :scalar
         }
       },
-      "pretax_credit_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "credit_balance_transaction" =>
-            {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
-          "discount" => {:resource, Stripe.Resources.Discount},
-          "type" => :scalar
-        }
-      },
-      "refunds" => %{
-        fields: %{
-          "amount_refunded" => :scalar,
-          "payment_record_refund" => %{
-            fields: %{
-              "payment_record" => :scalar,
-              "refund_group" => :scalar
-            }
-          },
-          "refund" => {:resource, Stripe.Resources.Refund},
-          "type" => :scalar
-        }
-      },
+      "metadata" => :raw,
+      "pretax_credit_amounts" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "credit_balance_transaction" =>
+               {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
+             "discount" => {:resource, Stripe.Resources.Discount},
+             "type" => :scalar
+           }
+         }},
+      "refunds" =>
+        {:list,
+         %{
+           fields: %{
+             "amount_refunded" => :scalar,
+             "payment_record_refund" => %{
+               fields: %{"payment_record" => :scalar, "refund_group" => :scalar}
+             },
+             "refund" => {:resource, Stripe.Resources.Refund},
+             "type" => :scalar
+           }
+         }},
       "shipping_cost" => %{
         fields: %{
           "amount_subtotal" => :scalar,
@@ -155,21 +156,20 @@ defmodule Stripe.Resources.CreditNote do
              }}
         }
       },
-      "total_taxes" => %{
-        fields: %{
-          "amount" => :scalar,
-          "tax_behavior" => :scalar,
-          "tax_rate_details" => %{
-            fields: %{
-              "tax_rate" => {:resource, Stripe.Resources.TaxRate}
-            }
-          },
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "total_taxes" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "tax_behavior" => :scalar,
+             "tax_rate_details" => %{
+               fields: %{"tax_rate" => {:resource, Stripe.Resources.TaxRate}}
+             },
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar,
+             "type" => :scalar
+           }
+         }}
     }
   end
 end

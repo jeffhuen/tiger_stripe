@@ -13,7 +13,4 @@ defmodule Stripe.Resources.KrCard do
   @type t :: %__MODULE__{}
 
   defstruct [:brand, :buyer_id, :last4, :transaction_id]
-
-  @object_name "mandate_kr_card"
-  def object_name, do: @object_name
 end

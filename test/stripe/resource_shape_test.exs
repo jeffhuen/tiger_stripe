@@ -124,7 +124,7 @@ defmodule Stripe.ResourceShapeTest do
       nested = Price.__nested_fields__()
       assert match?(%{fields: _}, nested["recurring"])
       assert match?(%{fields: _}, nested["custom_unit_amount"])
-      assert match?(%{fields: _}, nested["tiers"])
+      assert match?({:list, %{fields: _}}, nested["tiers"])
       assert match?(%{fields: _}, nested["transform_quantity"])
     end
   end

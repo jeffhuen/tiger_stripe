@@ -33,8 +33,7 @@ defmodule Stripe.Resources.Terminal.DeviceAssetVersion do
     :type
   ]
 
-  @object_name "terminal.device_asset_version"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.device_asset_version"
 
   def expandable_fields, do: ["android_apk"]
 
@@ -43,10 +42,7 @@ defmodule Stripe.Resources.Terminal.DeviceAssetVersion do
       "android_apk" => %{
         fields: %{
           "app_review" => %{
-            fields: %{
-              "instructions" => :scalar,
-              "p2pe_compliance_status" => :scalar
-            }
+            fields: %{"instructions" => :scalar, "p2pe_compliance_status" => :scalar}
           },
           "version_code" => :scalar,
           "version_name" => :scalar

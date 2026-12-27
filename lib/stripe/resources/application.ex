@@ -16,6 +16,5 @@ defmodule Stripe.Resources.Application do
 
   defstruct [:deleted, :id, :name, :object]
 
-  @object_name "application"
-  def object_name, do: @object_name
+  def object_name, do: "application"
 end

@@ -22,7 +22,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutMethodsBankAccountSpecService
       client,
       :get,
       "/v2/money_management/payout_methods_bank_account_spec",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

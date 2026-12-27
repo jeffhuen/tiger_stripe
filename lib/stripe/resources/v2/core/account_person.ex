@@ -61,40 +61,37 @@ defmodule Stripe.Resources.V2.Core.AccountPerson do
     :updated
   ]
 
-  @object_name "v2.core.account_person"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.account_person"
 
   def __nested_fields__ do
     %{
-      "additional_addresses" => %{
-        fields: %{
-          "city" => :scalar,
-          "country" => :scalar,
-          "line1" => :scalar,
-          "line2" => :scalar,
-          "postal_code" => :scalar,
-          "purpose" => :scalar,
-          "state" => :scalar,
-          "town" => :scalar
-        }
-      },
-      "additional_names" => %{
-        fields: %{
-          "full_name" => :scalar,
-          "given_name" => :scalar,
-          "purpose" => :scalar,
-          "surname" => :scalar
-        }
-      },
+      "additional_addresses" =>
+        {:list,
+         %{
+           fields: %{
+             "city" => :scalar,
+             "country" => :scalar,
+             "line1" => :scalar,
+             "line2" => :scalar,
+             "postal_code" => :scalar,
+             "purpose" => :scalar,
+             "state" => :scalar,
+             "town" => :scalar
+           }
+         }},
+      "additional_names" =>
+        {:list,
+         %{
+           fields: %{
+             "full_name" => :scalar,
+             "given_name" => :scalar,
+             "purpose" => :scalar,
+             "surname" => :scalar
+           }
+         }},
       "additional_terms_of_service" => %{
         fields: %{
-          "account" => %{
-            fields: %{
-              "date" => :scalar,
-              "ip" => :scalar,
-              "user_agent" => :scalar
-            }
-          }
+          "account" => %{fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}}
         }
       },
       "address" => %{
@@ -108,62 +105,28 @@ defmodule Stripe.Resources.V2.Core.AccountPerson do
           "town" => :scalar
         }
       },
-      "date_of_birth" => %{
-        fields: %{
-          "day" => :scalar,
-          "month" => :scalar,
-          "year" => :scalar
-        }
-      },
+      "date_of_birth" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
       "documents" => %{
         fields: %{
-          "company_authorization" => %{
-            fields: %{
-              "files" => {:list, :scalar},
-              "type" => :scalar
-            }
-          },
-          "passport" => %{
-            fields: %{
-              "files" => {:list, :scalar},
-              "type" => :scalar
-            }
-          },
+          "company_authorization" => %{fields: %{"files" => :scalar, "type" => :scalar}},
+          "passport" => %{fields: %{"files" => :scalar, "type" => :scalar}},
           "primary_verification" => %{
             fields: %{
-              "front_back" => %{
-                fields: %{
-                  "back" => :scalar,
-                  "front" => :scalar
-                }
-              },
+              "front_back" => %{fields: %{"back" => :scalar, "front" => :scalar}},
               "type" => :scalar
             }
           },
           "secondary_verification" => %{
             fields: %{
-              "front_back" => %{
-                fields: %{
-                  "back" => :scalar,
-                  "front" => :scalar
-                }
-              },
+              "front_back" => %{fields: %{"back" => :scalar, "front" => :scalar}},
               "type" => :scalar
             }
           },
-          "visa" => %{
-            fields: %{
-              "files" => {:list, :scalar},
-              "type" => :scalar
-            }
-          }
+          "visa" => %{fields: %{"files" => :scalar, "type" => :scalar}}
         }
       },
-      "id_numbers" => %{
-        fields: %{
-          "type" => :scalar
-        }
-      },
+      "id_numbers" => {:list, %{fields: %{"type" => :scalar}}},
+      "metadata" => :raw,
       "relationship" => %{
         fields: %{
           "authorizer" => :scalar,
@@ -204,21 +167,10 @@ defmodule Stripe.Resources.V2.Core.AccountPerson do
       },
       "script_names" => %{
         fields: %{
-          "kana" => %{
-            fields: %{
-              "given_name" => :scalar,
-              "surname" => :scalar
-            }
-          },
-          "kanji" => %{
-            fields: %{
-              "given_name" => :scalar,
-              "surname" => :scalar
-            }
-          }
+          "kana" => %{fields: %{"given_name" => :scalar, "surname" => :scalar}},
+          "kanji" => %{fields: %{"given_name" => :scalar, "surname" => :scalar}}
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

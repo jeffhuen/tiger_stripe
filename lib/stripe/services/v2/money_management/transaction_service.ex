@@ -20,7 +20,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TransactionService do
       client,
       :get,
       "/v2/money_management/transactions",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -36,7 +36,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TransactionService do
       client,
       :post,
       "/v2/money_management/transactions/#{id}/refresh_regulatory_receipt",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -52,7 +52,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TransactionService do
       client,
       :get,
       "/v2/money_management/transactions/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -68,7 +68,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TransactionService do
       client,
       :post,
       "/v2/money_management/transactions/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

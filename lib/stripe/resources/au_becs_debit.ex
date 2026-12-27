@@ -12,7 +12,4 @@ defmodule Stripe.Resources.AuBecsDebit do
   @type t :: %__MODULE__{}
 
   defstruct [:bsb_number, :fingerprint, :last4]
-
-  @object_name "setup_attempt_payment_method_details_au_becs_debit"
-  def object_name, do: @object_name
 end

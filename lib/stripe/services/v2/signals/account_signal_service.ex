@@ -24,7 +24,7 @@ defmodule Stripe.Services.V2.Signals.AccountSignalService do
       client,
       :get,
       "/v2/signals/account_signals",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -40,7 +40,7 @@ defmodule Stripe.Services.V2.Signals.AccountSignalService do
       client,
       :get,
       "/v2/signals/account_signals/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

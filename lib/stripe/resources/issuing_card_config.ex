@@ -12,14 +12,9 @@ defmodule Stripe.Resources.IssuingCardConfig do
 
   defstruct [:enabled, :features]
 
-  @object_name "connect_embedded_issuing_card_config_claim"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["features"]
 
   def __nested_fields__ do
-    %{
-      "features" => {:resource, Stripe.Resources.IssuingCardFeatures}
-    }
+    %{"features" => {:resource, Stripe.Resources.IssuingCardFeatures}}
   end
 end

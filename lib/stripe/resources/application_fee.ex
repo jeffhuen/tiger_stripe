@@ -47,8 +47,7 @@ defmodule Stripe.Resources.ApplicationFee do
     :refunds
   ]
 
-  @object_name "application_fee"
-  def object_name, do: @object_name
+  def object_name, do: "application_fee"
 
   def expandable_fields,
     do: [
@@ -63,13 +62,12 @@ defmodule Stripe.Resources.ApplicationFee do
 
   def __nested_fields__ do
     %{
-      "fee_source" => %{
-        fields: %{
-          "charge" => :scalar,
-          "payout" => :scalar,
-          "type" => :scalar
-        }
-      },
+      "account" => {:resource, Stripe.Resources.Account},
+      "application" => {:resource, Stripe.Resources.Application},
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "charge" => {:resource, Stripe.Resources.Charge},
+      "fee_source" => %{fields: %{"charge" => :scalar, "payout" => :scalar, "type" => :scalar}},
+      "originating_transaction" => {:resource, Stripe.Resources.Charge},
       "refunds" => %{
         fields: %{
           "data" => {:list, {:resource, Stripe.Resources.FeeRefund}},

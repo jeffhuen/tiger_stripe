@@ -62,7 +62,4 @@ defmodule Stripe.Resources.Klarna do
     :shipping_first_name,
     :shipping_last_name
   ]
-
-  @object_name "source_type_klarna"
-  def object_name, do: @object_name
 end

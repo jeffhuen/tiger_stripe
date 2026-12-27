@@ -13,14 +13,9 @@ defmodule Stripe.Resources.BillingDetails do
 
   defstruct [:address, :email, :name]
 
-  @object_name "treasury_shared_resource_billing_details"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["address"]
 
   def __nested_fields__ do
-    %{
-      "address" => {:resource, Stripe.Resources.Address}
-    }
+    %{"address" => {:resource, Stripe.Resources.Address}}
   end
 end

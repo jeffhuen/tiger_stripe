@@ -54,44 +54,19 @@ defmodule Stripe.Resources.V2.MoneyManagement.Transaction do
     :status_transitions
   ]
 
-  @object_name "v2.money_management.transaction"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.transaction"
 
   def __nested_fields__ do
     %{
-      "amount" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      },
+      "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
       "balance_impact" => %{
         fields: %{
-          "available" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "inbound_pending" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "outbound_pending" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          }
+          "available" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+          "inbound_pending" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+          "outbound_pending" => %{fields: %{"currency" => :scalar, "value" => :scalar}}
         }
       },
-      "counterparty" => %{
-        fields: %{
-          "name" => :scalar
-        }
-      },
+      "counterparty" => %{fields: %{"name" => :scalar}},
       "flow" => %{
         fields: %{
           "adjustment" => :scalar,
@@ -105,20 +80,11 @@ defmodule Stripe.Resources.V2.MoneyManagement.Transaction do
           "type" => :scalar
         }
       },
+      "metadata" => :raw,
       "regulatory_receipt" => %{
-        fields: %{
-          "status" => :scalar,
-          "url" => :scalar,
-          "url_expires_at" => :scalar
-        }
+        fields: %{"status" => :scalar, "url" => :scalar, "url_expires_at" => :scalar}
       },
-      "status_transitions" => %{
-        fields: %{
-          "posted_at" => :scalar,
-          "void_at" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "status_transitions" => %{fields: %{"posted_at" => :scalar, "void_at" => :scalar}}
     }
   end
 end

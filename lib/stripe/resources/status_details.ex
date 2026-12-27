@@ -14,14 +14,9 @@ defmodule Stripe.Resources.StatusDetails do
 
   defstruct [:closed, :code, :resolution, :restriction]
 
-  @object_name "treasury_financial_accounts_resource_status_details"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["closed"]
 
   def __nested_fields__ do
-    %{
-      "closed" => {:resource, Stripe.Resources.Closed}
-    }
+    %{"closed" => {:resource, Stripe.Resources.Closed}}
   end
 end

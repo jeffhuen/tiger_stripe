@@ -21,7 +21,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :post,
       "/v2/core/vault/us_bank_accounts/#{id}/archive",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -37,7 +37,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :post,
       "/v2/core/vault/us_bank_accounts/#{id}/confirm_microdeposits",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -53,7 +53,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :post,
       "/v2/core/vault/us_bank_accounts",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -69,7 +69,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :get,
       "/v2/core/vault/us_bank_accounts",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -85,7 +85,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :get,
       "/v2/core/vault/us_bank_accounts/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -101,7 +101,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :post,
       "/v2/core/vault/us_bank_accounts/#{id}/send_microdeposits",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -117,7 +117,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :post,
       "/v2/core/vault/us_bank_accounts/#{id}/unarchive",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -133,7 +133,7 @@ defmodule Stripe.Services.V2.Core.Vault.UsBankAccountService do
       client,
       :post,
       "/v2/core/vault/us_bank_accounts/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

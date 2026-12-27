@@ -12,32 +12,19 @@ defmodule Stripe.Resources.Billing.CreditBalance do
 
   defstruct [:available_balance, :ledger_balance]
 
-  @object_name "credit_balance"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["available_balance", "ledger_balance"]
 
   def __nested_fields__ do
     %{
       "available_balance" => %{
         fields: %{
-          "monetary" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "monetary" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "type" => :scalar
         }
       },
       "ledger_balance" => %{
         fields: %{
-          "monetary" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "monetary" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "type" => :scalar
         }
       }

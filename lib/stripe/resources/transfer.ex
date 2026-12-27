@@ -56,8 +56,7 @@ defmodule Stripe.Resources.Transfer do
     :transfer_group
   ]
 
-  @object_name "transfer"
-  def object_name, do: @object_name
+  def object_name, do: "transfer"
 
   def expandable_fields,
     do: [
@@ -70,6 +69,10 @@ defmodule Stripe.Resources.Transfer do
 
   def __nested_fields__ do
     %{
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "destination" => {:resource, Stripe.Resources.Account},
+      "destination_payment" => {:resource, Stripe.Resources.Charge},
+      "metadata" => :raw,
       "reversals" => %{
         fields: %{
           "data" => {:list, {:resource, Stripe.Resources.TransferReversal}},
@@ -78,7 +81,7 @@ defmodule Stripe.Resources.Transfer do
           "url" => :scalar
         }
       },
-      "metadata" => :raw
+      "source_transaction" => {:resource, Stripe.Resources.Charge}
     }
   end
 end

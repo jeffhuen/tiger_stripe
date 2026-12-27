@@ -69,7 +69,7 @@ defmodule Stripe.MixProject do
       name: "tiger_stripe",
       description:
         "Complete Stripe SDK for Elixir with parity to the official " <>
-          "Ruby SDK. V1+V2 coverage (230 services, 359 resource structs, 610 documented params). " <>
+          "Ruby SDK. V1+V2 coverage (230 services, 329 resource structs, 610 documented params). " <>
           "Per-event modules, Finch HTTP/2, automatic retries, OAuth, webhooks, " <>
           "telemetry, per-client config, streaming pagination.",
       maintainers: ["Jeff Huen"],
@@ -94,6 +94,7 @@ defmodule Stripe.MixProject do
         "guides/igniter-installer.md",
         "guides/webhooks.md",
         "guides/connect-and-oauth.md",
+        "guides/migrating-0.5-to-0.6.md",
         "guides/migrating-0.3-to-0.4.md",
         "guides/migrating-0.2-to-0.3.md",
         "guides/migrating-0.1-to-0.2.md",
@@ -107,6 +108,7 @@ defmodule Stripe.MixProject do
           "guides/igniter-installer.md",
           "guides/webhooks.md",
           "guides/connect-and-oauth.md",
+          "guides/migrating-0.5-to-0.6.md",
           "guides/migrating-0.3-to-0.4.md",
           "guides/migrating-0.2-to-0.3.md",
           "guides/migrating-0.1-to-0.2.md",

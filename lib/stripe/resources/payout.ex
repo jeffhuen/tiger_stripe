@@ -74,8 +74,7 @@ defmodule Stripe.Resources.Payout do
     :type
   ]
 
-  @object_name "payout"
-  def object_name, do: @object_name
+  def object_name, do: "payout"
 
   def expandable_fields,
     do: [
@@ -90,13 +89,13 @@ defmodule Stripe.Resources.Payout do
 
   def __nested_fields__ do
     %{
-      "trace_id" => %{
-        fields: %{
-          "status" => :scalar,
-          "value" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "application_fee" => {:resource, Stripe.Resources.ApplicationFee},
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "failure_balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "metadata" => :raw,
+      "original_payout" => {:resource, Stripe.Resources.Payout},
+      "reversed_by" => {:resource, Stripe.Resources.Payout},
+      "trace_id" => %{fields: %{"status" => :scalar, "value" => :scalar}}
     }
   end
 end

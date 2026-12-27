@@ -38,6 +38,5 @@ defmodule Stripe.Resources.Reporting.ReportType do
     :version
   ]
 
-  @object_name "reporting.report_type"
-  def object_name, do: @object_name
+  def object_name, do: "reporting.report_type"
 end

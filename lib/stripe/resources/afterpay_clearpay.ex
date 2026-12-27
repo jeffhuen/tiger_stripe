@@ -17,7 +17,4 @@ defmodule Stripe.Resources.AfterpayClearpay do
   @type t :: %__MODULE__{}
 
   defstruct [:capture_method, :setup_future_usage]
-
-  @object_name "checkout_afterpay_clearpay_payment_method_options"
-  def object_name, do: @object_name
 end

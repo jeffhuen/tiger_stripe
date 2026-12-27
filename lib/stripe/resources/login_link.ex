@@ -16,6 +16,5 @@ defmodule Stripe.Resources.LoginLink do
 
   defstruct [:created, :object, :url]
 
-  @object_name "login_link"
-  def object_name, do: @object_name
+  def object_name, do: "login_link"
 end

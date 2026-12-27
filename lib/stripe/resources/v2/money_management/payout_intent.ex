@@ -55,57 +55,30 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
     :to
   ]
 
-  @object_name "v2.money_management.payout_intent"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.payout_intent"
 
   def __nested_fields__ do
     %{
-      "amount" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      },
-      "estimated_fees" => %{
-        fields: %{
-          "amount" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
-          "network_fee_details" => %{
-            fields: %{
-              "network" => :scalar,
-              "network_options" => %{
-                fields: %{
-                  "ach" => %{
-                    fields: %{
-                      "submission" => :scalar
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "tax_amount" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value_decimal" => :scalar
-            }
-          },
-          "type" => :scalar
-        }
-      },
+      "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+      "estimated_fees" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+             "network_fee_details" => %{
+               fields: %{
+                 "network" => :scalar,
+                 "network_options" => %{fields: %{"ach" => %{fields: %{"submission" => :scalar}}}}
+               }
+             },
+             "tax_amount" => %{fields: %{"currency" => :scalar, "value_decimal" => :scalar}},
+             "type" => :scalar
+           }
+         }},
       "from" => %{
         fields: %{
           "currency" => :scalar,
-          "debited" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "debited" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "financial_account" => :scalar
         }
       },
@@ -114,13 +87,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
           "lock_duration" => :scalar,
           "lock_expires_at" => :scalar,
           "lock_status" => :scalar,
-          "rates" =>
-            {:map,
-             %{
-               fields: %{
-                 "exchange_rate" => :scalar
-               }
-             }},
+          "rates" => {:map, %{fields: %{"exchange_rate" => :scalar}}},
           "to_currency" => :scalar
         }
       },
@@ -131,28 +98,17 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
           "type" => :scalar
         }
       },
+      "metadata" => :raw,
       "next_action" => %{
         fields: %{
-          "confirm" => %{
-            fields: %{
-              "fields_to_review" => {:list, :scalar},
-              "reason" => :scalar
-            }
-          },
+          "confirm" => %{fields: %{"fields_to_review" => :scalar, "reason" => :scalar}},
           "handle_failure" => %{
-            fields: %{
-              "failure_message" => :scalar,
-              "failure_reason" => :scalar
-            }
+            fields: %{"failure_message" => :scalar, "failure_reason" => :scalar}
           },
           "type" => :scalar
         }
       },
-      "recipient_notification" => %{
-        fields: %{
-          "setting" => :scalar
-        }
-      },
+      "recipient_notification" => %{fields: %{"setting" => :scalar}},
       "recipient_verification" => %{
         fields: %{
           "match_result" => :scalar,
@@ -167,11 +123,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
           }
         }
       },
-      "schedule_options" => %{
-        fields: %{
-          "execute_on" => :scalar
-        }
-      },
+      "schedule_options" => %{fields: %{"execute_on" => :scalar}},
       "status_transitions" => %{
         fields: %{
           "canceled_at" => :scalar,
@@ -182,12 +134,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
       },
       "to" => %{
         fields: %{
-          "credited" => %{
-            fields: %{
-              "currency" => :scalar,
-              "value" => :scalar
-            }
-          },
+          "credited" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
           "currency" => :scalar,
           "payout_method" => :scalar,
           "payout_method_options" => %{
@@ -197,22 +144,18 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
                   "preferred_network_options" => %{
                     fields: %{
                       "ach" => %{
-                        fields: %{
-                          "submission" => :scalar,
-                          "transaction_purpose" => :scalar
-                        }
+                        fields: %{"submission" => :scalar, "transaction_purpose" => :scalar}
                       }
                     }
                   },
-                  "preferred_networks" => {:list, :scalar}
+                  "preferred_networks" => :scalar
                 }
               }
             }
           },
           "recipient" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.SepaDebit do
   @moduledoc """
-  SepaDebit resource.
+  mandate_sepa_debit
   """
 
   @typedoc """
@@ -28,7 +28,4 @@ defmodule Stripe.Resources.SepaDebit do
     :reference,
     :url
   ]
-
-  @object_name "source_type_sepa_debit"
-  def object_name, do: @object_name
 end

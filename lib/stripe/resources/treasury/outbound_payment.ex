@@ -63,8 +63,7 @@ defmodule Stripe.Resources.Treasury.OutboundPayment do
     :transaction
   ]
 
-  @object_name "treasury.outbound_payment"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.outbound_payment"
 
   def expandable_fields,
     do: [
@@ -86,47 +85,28 @@ defmodule Stripe.Resources.Treasury.OutboundPayment do
           "us_bank_account" => {:resource, Stripe.Resources.UsBankAccount}
         }
       },
-      "end_user_details" => %{
-        fields: %{
-          "ip_address" => :scalar,
-          "present" => :scalar
-        }
-      },
+      "end_user_details" => %{fields: %{"ip_address" => :scalar, "present" => :scalar}},
+      "metadata" => :raw,
       "returned_details" => %{
         fields: %{
           "code" => :scalar,
           "network_details" => %{
-            fields: %{
-              "ach" => %{
-                fields: %{
-                  "return_code" => :scalar,
-                  "return_reason" => :scalar
-                }
-              }
-            }
+            fields: %{"ach" => %{fields: %{"return_code" => :scalar, "return_reason" => :scalar}}}
           },
           "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
         }
       },
+      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
       "tracking_details" => %{
         fields: %{
-          "ach" => %{
-            fields: %{
-              "trace_id" => :scalar
-            }
-          },
+          "ach" => %{fields: %{"trace_id" => :scalar}},
           "type" => :scalar,
           "us_domestic_wire" => %{
-            fields: %{
-              "chips" => :scalar,
-              "imad" => :scalar,
-              "omad" => :scalar
-            }
+            fields: %{"chips" => :scalar, "imad" => :scalar, "omad" => :scalar}
           }
         }
       },
-      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
-      "metadata" => :raw
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

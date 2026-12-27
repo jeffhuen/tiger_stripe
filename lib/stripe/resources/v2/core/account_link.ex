@@ -19,25 +19,17 @@ defmodule Stripe.Resources.V2.Core.AccountLink do
 
   defstruct [:account, :created, :expires_at, :livemode, :object, :url, :use_case]
 
-  @object_name "v2.core.account_link"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.account_link"
 
   def __nested_fields__ do
     %{
       "use_case" => %{
         fields: %{
-          "account_dashboard" => %{
-            fields: %{
-              "refresh_url" => :scalar
-            }
-          },
+          "account_dashboard" => %{fields: %{"refresh_url" => :scalar}},
           "account_onboarding" => %{
             fields: %{
               "collection_options" => %{
-                fields: %{
-                  "fields" => :scalar,
-                  "future_requirements" => :scalar
-                }
+                fields: %{"fields" => :scalar, "future_requirements" => :scalar}
               },
               "refresh_url" => :scalar,
               "return_url" => :scalar
@@ -46,10 +38,7 @@ defmodule Stripe.Resources.V2.Core.AccountLink do
           "account_update" => %{
             fields: %{
               "collection_options" => %{
-                fields: %{
-                  "fields" => :scalar,
-                  "future_requirements" => :scalar
-                }
+                fields: %{"fields" => :scalar, "future_requirements" => :scalar}
               },
               "refresh_url" => :scalar,
               "return_url" => :scalar

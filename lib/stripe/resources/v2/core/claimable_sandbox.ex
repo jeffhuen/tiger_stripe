@@ -48,8 +48,7 @@ defmodule Stripe.Resources.V2.Core.ClaimableSandbox do
     :status
   ]
 
-  @object_name "v2.core.claimable_sandbox"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.claimable_sandbox"
 
   def __nested_fields__ do
     %{
@@ -61,19 +60,8 @@ defmodule Stripe.Resources.V2.Core.ClaimableSandbox do
           "url" => :scalar
         }
       },
-      "owner_details" => %{
-        fields: %{
-          "account" => :scalar,
-          "app_install_status" => :scalar
-        }
-      },
-      "prefill" => %{
-        fields: %{
-          "country" => :scalar,
-          "email" => :scalar,
-          "name" => :scalar
-        }
-      },
+      "owner_details" => %{fields: %{"account" => :scalar, "app_install_status" => :scalar}},
+      "prefill" => %{fields: %{"country" => :scalar, "email" => :scalar, "name" => :scalar}},
       "sandbox_details" => %{
         fields: %{
           "account" => :scalar,
@@ -84,11 +72,7 @@ defmodule Stripe.Resources.V2.Core.ClaimableSandbox do
                   "created" => :scalar,
                   "expires_at" => :scalar,
                   "id" => :scalar,
-                  "secret_key" => %{
-                    fields: %{
-                      "token" => :scalar
-                    }
-                  },
+                  "secret_key" => %{fields: %{"token" => :scalar}},
                   "status" => :scalar,
                   "type" => :scalar
                 }
@@ -98,11 +82,7 @@ defmodule Stripe.Resources.V2.Core.ClaimableSandbox do
                   "created" => :scalar,
                   "expires_at" => :scalar,
                   "id" => :scalar,
-                  "publishable_key" => %{
-                    fields: %{
-                      "token" => :scalar
-                    }
-                  },
+                  "publishable_key" => %{fields: %{"token" => :scalar}},
                   "status" => :scalar,
                   "type" => :scalar
                 }
@@ -112,11 +92,7 @@ defmodule Stripe.Resources.V2.Core.ClaimableSandbox do
                   "created" => :scalar,
                   "expires_at" => :scalar,
                   "id" => :scalar,
-                  "secret_key" => %{
-                    fields: %{
-                      "token" => :scalar
-                    }
-                  },
+                  "secret_key" => %{fields: %{"token" => :scalar}},
                   "status" => :scalar,
                   "type" => :scalar
                 }

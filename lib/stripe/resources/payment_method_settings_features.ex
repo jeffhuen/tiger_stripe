@@ -10,7 +10,4 @@ defmodule Stripe.Resources.PaymentMethodSettingsFeatures do
   @type t :: %__MODULE__{}
 
   defstruct [:disable_stripe_user_authentication]
-
-  @object_name "connect_embedded_payment_method_settings_features"
-  def object_name, do: @object_name
 end

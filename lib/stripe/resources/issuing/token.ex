@@ -37,13 +37,13 @@ defmodule Stripe.Resources.Issuing.Token do
     :wallet_provider
   ]
 
-  @object_name "issuing.token"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.token"
 
   def expandable_fields, do: ["card", "network_data"]
 
   def __nested_fields__ do
     %{
+      "card" => {:resource, Stripe.Resources.Issuing.Card},
       "network_data" => %{
         fields: %{
           "device" => %{
@@ -78,16 +78,11 @@ defmodule Stripe.Resources.Issuing.Token do
               "account_id" => :scalar,
               "account_trust_score" => :scalar,
               "card_number_source" => :scalar,
-              "cardholder_address" => %{
-                fields: %{
-                  "line1" => :scalar,
-                  "postal_code" => :scalar
-                }
-              },
+              "cardholder_address" => %{fields: %{"line1" => :scalar, "postal_code" => :scalar}},
               "cardholder_name" => :scalar,
               "device_trust_score" => :scalar,
               "hashed_account_email_address" => :scalar,
-              "reason_codes" => {:list, :scalar},
+              "reason_codes" => :scalar,
               "suggested_decision" => :scalar,
               "suggested_decision_version" => :scalar
             }

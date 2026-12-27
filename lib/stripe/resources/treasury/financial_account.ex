@@ -52,26 +52,27 @@ defmodule Stripe.Resources.Treasury.FinancialAccount do
     :supported_currencies
   ]
 
-  @object_name "treasury.financial_account"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.financial_account"
 
   def expandable_fields,
     do: ["balance", "features", "financial_addresses", "platform_restrictions", "status_details"]
 
   def __nested_fields__ do
     %{
-      "financial_addresses" => %{
-        fields: %{
-          "aba" => {:resource, Stripe.Resources.Aba},
-          "supported_networks" => {:list, :scalar},
-          "type" => :scalar
-        }
-      },
       "balance" => {:resource, Stripe.Resources.Balance},
       "features" => {:resource, Stripe.Resources.Treasury.FinancialAccountFeatures},
+      "financial_addresses" =>
+        {:list,
+         %{
+           fields: %{
+             "aba" => {:resource, Stripe.Resources.Aba},
+             "supported_networks" => :scalar,
+             "type" => :scalar
+           }
+         }},
+      "metadata" => :raw,
       "platform_restrictions" => {:resource, Stripe.Resources.PlatformRestriction},
-      "status_details" => {:resource, Stripe.Resources.StatusDetails},
-      "metadata" => :raw
+      "status_details" => {:resource, Stripe.Resources.StatusDetails}
     }
   end
 end

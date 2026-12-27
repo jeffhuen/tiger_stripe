@@ -20,7 +20,7 @@ defmodule Stripe.Services.V2.MoneyManagement.OutboundPaymentService do
       client,
       :post,
       "/v2/money_management/outbound_payments/#{id}/cancel",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -37,7 +37,7 @@ defmodule Stripe.Services.V2.MoneyManagement.OutboundPaymentService do
       client,
       :post,
       "/v2/money_management/outbound_payments",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -53,7 +53,7 @@ defmodule Stripe.Services.V2.MoneyManagement.OutboundPaymentService do
       client,
       :get,
       "/v2/money_management/outbound_payments",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -70,7 +70,7 @@ defmodule Stripe.Services.V2.MoneyManagement.OutboundPaymentService do
       client,
       :get,
       "/v2/money_management/outbound_payments/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

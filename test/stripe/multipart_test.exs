@@ -2,6 +2,7 @@ defmodule Stripe.MultipartTest do
   use ExUnit.Case, async: true
 
   alias Stripe.Multipart
+  alias Stripe.Services.FileService
 
   describe "has_file?/1" do
     test "returns true for params with path-based file" do
@@ -112,7 +113,7 @@ defmodule Stripe.MultipartTest do
   describe "multipart in client" do
     test "file upload uses multipart encoding" do
       Stripe.Test.stub(fn %{method: :post, url: url, headers: headers, body: body} ->
-        assert url =~ "/v1/files"
+        assert url == "https://files.stripe.com/v1/files"
 
         content_type =
           Enum.find_value(headers, fn
@@ -130,13 +131,10 @@ defmodule Stripe.MultipartTest do
       client = Stripe.Test.client("sk_test_123")
 
       {:ok, data} =
-        Stripe.Client.request(client, :post, "/v1/files",
-          params: %{
-            "file" => %{content: "fake file bytes", filename: "doc.pdf"},
-            "purpose" => "identity_document"
-          },
-          base_address: :files
-        )
+        FileService.create(client, %{
+          "file" => %{content: "fake file bytes", filename: "doc.pdf"},
+          "purpose" => "identity_document"
+        })
 
       assert data.id == "file_123"
     end

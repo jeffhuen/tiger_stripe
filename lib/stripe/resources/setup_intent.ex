@@ -103,8 +103,7 @@ defmodule Stripe.Resources.SetupIntent do
     :usage
   ]
 
-  @object_name "setup_intent"
-  def object_name, do: @object_name
+  def object_name, do: "setup_intent"
 
   def expandable_fields,
     do: [
@@ -125,17 +124,16 @@ defmodule Stripe.Resources.SetupIntent do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
       "automatic_payment_methods" => %{
-        fields: %{
-          "allow_redirects" => :scalar,
-          "enabled" => :scalar
-        }
+        fields: %{"allow_redirects" => :scalar, "enabled" => :scalar}
       },
-      "managed_payments" => %{
-        fields: %{
-          "enabled" => :scalar
-        }
-      },
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "last_setup_error" => {:resource, Stripe.Resources.StripeError},
+      "latest_attempt" => {:resource, Stripe.Resources.SetupAttempt},
+      "managed_payments" => %{fields: %{"enabled" => :scalar}},
+      "mandate" => {:resource, Stripe.Resources.Mandate},
+      "metadata" => :raw,
       "next_action" => %{
         fields: %{
           "blik_authorize" => {:resource, Stripe.Resources.BlikAuthorize},
@@ -156,12 +154,9 @@ defmodule Stripe.Resources.SetupIntent do
           }
         }
       },
-      "payment_method_configuration_details" => %{
-        fields: %{
-          "id" => :scalar,
-          "parent" => :scalar
-        }
-      },
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
+      "payment_method_configuration_details" => %{fields: %{"id" => :scalar, "parent" => :scalar}},
       "payment_method_options" => %{
         fields: %{
           "acss_debit" => %{
@@ -170,7 +165,7 @@ defmodule Stripe.Resources.SetupIntent do
               "mandate_options" => %{
                 fields: %{
                   "custom_mandate_url" => :scalar,
-                  "default_for" => {:list, :scalar},
+                  "default_for" => :scalar,
                   "interval_description" => :scalar,
                   "payment_schedule" => :scalar,
                   "transaction_type" => :scalar
@@ -181,19 +176,12 @@ defmodule Stripe.Resources.SetupIntent do
           },
           "amazon_pay" => :raw,
           "bacs_debit" => %{
-            fields: %{
-              "mandate_options" => {:resource, Stripe.Resources.BacsDebitMandateOptions}
-            }
+            fields: %{"mandate_options" => {:resource, Stripe.Resources.BacsDebitMandateOptions}}
           },
           "bizum" => :raw,
           "blik" => %{
             fields: %{
-              "mandate_options" => %{
-                fields: %{
-                  "expires_at" => :scalar,
-                  "type" => :scalar
-                }
-              }
+              "mandate_options" => %{fields: %{"expires_at" => :scalar, "type" => :scalar}}
             }
           },
           "card" => %{
@@ -205,22 +193,9 @@ defmodule Stripe.Resources.SetupIntent do
             }
           },
           "card_present" => :raw,
-          "klarna" => %{
-            fields: %{
-              "currency" => :scalar,
-              "preferred_locale" => :scalar
-            }
-          },
-          "link" => %{
-            fields: %{
-              "persistent_token" => :scalar
-            }
-          },
-          "paypal" => %{
-            fields: %{
-              "billing_agreement_id" => :scalar
-            }
-          },
+          "klarna" => %{fields: %{"currency" => :scalar, "preferred_locale" => :scalar}},
+          "link" => %{fields: %{"persistent_token" => :scalar}},
+          "paypal" => %{fields: %{"billing_agreement_id" => :scalar}},
           "payto" => %{
             fields: %{
               "mandate_options" => %{
@@ -253,9 +228,7 @@ defmodule Stripe.Resources.SetupIntent do
             }
           },
           "sepa_debit" => %{
-            fields: %{
-              "mandate_options" => {:resource, Stripe.Resources.SepaDebitMandateOptions}
-            }
+            fields: %{"mandate_options" => {:resource, Stripe.Resources.SepaDebitMandateOptions}}
           },
           "upi" => %{
             fields: %{
@@ -273,28 +246,19 @@ defmodule Stripe.Resources.SetupIntent do
             fields: %{
               "financial_connections" => %{
                 fields: %{
-                  "filters" => %{
-                    fields: %{
-                      "account_subcategories" => {:list, :scalar}
-                    }
-                  },
-                  "permissions" => {:list, :scalar},
-                  "prefetch" => {:list, :scalar},
+                  "filters" => %{fields: %{"account_subcategories" => :scalar}},
+                  "permissions" => :scalar,
+                  "prefetch" => :scalar,
                   "return_url" => :scalar
                 }
               },
-              "mandate_options" => %{
-                fields: %{
-                  "collection_method" => :scalar
-                }
-              },
+              "mandate_options" => %{fields: %{"collection_method" => :scalar}},
               "verification_method" => :scalar
             }
           }
         }
       },
-      "last_setup_error" => {:resource, Stripe.Resources.StripeError},
-      "metadata" => :raw
+      "single_use_mandate" => {:resource, Stripe.Resources.Mandate}
     }
   end
 end

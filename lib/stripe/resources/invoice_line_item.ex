@@ -55,8 +55,7 @@ defmodule Stripe.Resources.InvoiceLineItem do
     :taxes
   ]
 
-  @object_name "line_item"
-  def object_name, do: @object_name
+  def object_name, do: "line_item"
 
   def expandable_fields,
     do: [
@@ -72,12 +71,11 @@ defmodule Stripe.Resources.InvoiceLineItem do
 
   def __nested_fields__ do
     %{
-      "discount_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "discount" => {:resource, Stripe.Resources.Discount}
-        }
-      },
+      "discount_amounts" =>
+        {:list,
+         %{fields: %{"amount" => :scalar, "discount" => {:resource, Stripe.Resources.Discount}}}},
+      "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
+      "metadata" => :raw,
       "parent" => %{
         fields: %{
           "invoice_item_details" => %{
@@ -87,10 +85,7 @@ defmodule Stripe.Resources.InvoiceLineItem do
               "proration_details" => %{
                 fields: %{
                   "credited_items" => %{
-                    fields: %{
-                      "invoice" => :scalar,
-                      "invoice_line_items" => {:list, :scalar}
-                    }
+                    fields: %{"invoice" => :scalar, "invoice_line_items" => :scalar}
                   }
                 }
               },
@@ -104,10 +99,7 @@ defmodule Stripe.Resources.InvoiceLineItem do
               "proration_details" => %{
                 fields: %{
                   "credited_items" => %{
-                    fields: %{
-                      "invoice" => :scalar,
-                      "invoice_line_items" => {:list, :scalar}
-                    }
+                    fields: %{"invoice" => :scalar, "invoice_line_items" => :scalar}
                   }
                 }
               },
@@ -118,48 +110,42 @@ defmodule Stripe.Resources.InvoiceLineItem do
           "type" => :scalar
         }
       },
-      "period" => %{
-        fields: %{
-          "end" => :scalar,
-          "start" => :scalar
-        }
-      },
-      "pretax_credit_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "credit_balance_transaction" =>
-            {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
-          "discount" => {:resource, Stripe.Resources.Discount},
-          "type" => :scalar
-        }
-      },
+      "period" => %{fields: %{"end" => :scalar, "start" => :scalar}},
+      "pretax_credit_amounts" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "credit_balance_transaction" =>
+               {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
+             "discount" => {:resource, Stripe.Resources.Discount},
+             "type" => :scalar
+           }
+         }},
       "pricing" => %{
         fields: %{
           "price_details" => %{
-            fields: %{
-              "price" => {:resource, Stripe.Resources.Price},
-              "product" => :scalar
-            }
+            fields: %{"price" => {:resource, Stripe.Resources.Price}, "product" => :scalar}
           },
           "type" => :scalar,
           "unit_amount_decimal" => :scalar
         }
       },
-      "taxes" => %{
-        fields: %{
-          "amount" => :scalar,
-          "tax_behavior" => :scalar,
-          "tax_rate_details" => %{
-            fields: %{
-              "tax_rate" => {:resource, Stripe.Resources.TaxRate}
-            }
-          },
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "subscription" => {:resource, Stripe.Resources.Subscription},
+      "taxes" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "tax_behavior" => :scalar,
+             "tax_rate_details" => %{
+               fields: %{"tax_rate" => {:resource, Stripe.Resources.TaxRate}}
+             },
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar,
+             "type" => :scalar
+           }
+         }}
     }
   end
 end

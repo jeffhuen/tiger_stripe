@@ -47,8 +47,7 @@ defmodule Stripe.Resources.Treasury.ReceivedCredit do
     :transaction
   ]
 
-  @object_name "treasury.received_credit"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.received_credit"
 
   def expandable_fields,
     do: ["initiating_payment_method_details", "linked_flows", "reversal_details", "transaction"]
@@ -83,12 +82,8 @@ defmodule Stripe.Resources.Treasury.ReceivedCredit do
           "source_flow_type" => :scalar
         }
       },
-      "reversal_details" => %{
-        fields: %{
-          "deadline" => :scalar,
-          "restricted_reason" => :scalar
-        }
-      }
+      "reversal_details" => %{fields: %{"deadline" => :scalar, "restricted_reason" => :scalar}},
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

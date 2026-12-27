@@ -39,37 +39,38 @@ defmodule Stripe.Resources.Tax.CalculationLineItem do
     :tax_code
   ]
 
-  @object_name "tax.calculation_line_item"
-  def object_name, do: @object_name
+  def object_name, do: "tax.calculation_line_item"
 
   def expandable_fields, do: ["tax_breakdown"]
 
   def __nested_fields__ do
     %{
-      "tax_breakdown" => %{
-        fields: %{
-          "amount" => :scalar,
-          "jurisdiction" => %{
-            fields: %{
-              "country" => :scalar,
-              "display_name" => :scalar,
-              "level" => :scalar,
-              "state" => :scalar
-            }
-          },
-          "sourcing" => :scalar,
-          "tax_rate_details" => %{
-            fields: %{
-              "display_name" => :scalar,
-              "percentage_decimal" => :scalar,
-              "tax_type" => :scalar
-            }
-          },
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "tax_breakdown" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "jurisdiction" => %{
+               fields: %{
+                 "country" => :scalar,
+                 "display_name" => :scalar,
+                 "level" => :scalar,
+                 "state" => :scalar
+               }
+             },
+             "sourcing" => :scalar,
+             "tax_rate_details" => %{
+               fields: %{
+                 "display_name" => :scalar,
+                 "percentage_decimal" => :scalar,
+                 "tax_type" => :scalar
+               }
+             },
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar
+           }
+         }}
     }
   end
 end

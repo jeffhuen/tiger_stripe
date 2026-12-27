@@ -6,29 +6,27 @@ defmodule Stripe.Deserializer do
   `from_json/1` for manual deserialization of JSON payloads.
   """
 
-  alias Stripe.ObjectTypes
+  alias Stripe.{EventTypes, ObjectTypes}
+  alias Stripe.Resources.V2.Core.Event
 
   @doc """
   Decode a JSON string and cast into typed structs.
   """
-  @spec from_json(String.t(), keyword()) :: {:ok, term()} | {:error, term()}
-  def from_json(json_string, opts \\ []) when is_binary(json_string) do
+  @spec from_json(String.t()) :: {:ok, term()} | {:error, term()}
+  def from_json(json_string) when is_binary(json_string) do
     case JSON.decode(json_string) do
-      {:ok, data} -> {:ok, cast(data, opts)}
+      {:ok, data} -> {:ok, cast(data)}
       {:error, _} = error -> error
     end
   end
 
-  @spec cast(map() | list() | term(), keyword()) :: struct() | map() | list() | term()
-  def cast(data, opts \\ [])
+  @spec cast(map() | list() | term()) :: struct() | map() | list() | term()
 
   # V1 list
-  def cast(%{"object" => "list"} = data, opts) do
-    items = data["data"] |> List.wrap() |> Enum.map(&cast(&1, opts))
-
+  def cast(%{"object" => "list"} = data) do
     %Stripe.ListObject{
       object: data["object"],
-      data: items,
+      data: data["data"] |> List.wrap() |> cast(),
       has_more: data["has_more"],
       url: data["url"],
       next_page_token: data["next_page_token"]
@@ -36,12 +34,10 @@ defmodule Stripe.Deserializer do
   end
 
   # V1 search result
-  def cast(%{"object" => "search_result"} = data, opts) do
-    items = data["data"] |> List.wrap() |> Enum.map(&cast(&1, opts))
-
+  def cast(%{"object" => "search_result"} = data) do
     %Stripe.SearchResult{
       object: data["object"],
-      data: items,
+      data: data["data"] |> List.wrap() |> cast(),
       has_more: data["has_more"],
       url: data["url"],
       next_page: data["next_page"],
@@ -50,123 +46,92 @@ defmodule Stripe.Deserializer do
   end
 
   # V2 list (detected by next_page_url key + data being a list)
-  def cast(%{"next_page_url" => _, "data" => items} = data, opts) when is_list(items) do
-    cast_items = Enum.map(items, &cast(&1, opts))
-
+  def cast(%{"next_page_url" => _, "data" => items} = data) when is_list(items) do
     %Stripe.V2.ListObject{
       object: data["object"],
-      data: cast_items,
+      data: cast(items),
       next_page_url: data["next_page_url"],
       previous_page_url: data["previous_page_url"]
     }
   end
 
-  # Object with known type
-  def cast(%{"object" => object_name} = data, opts) do
-    api_mode = Keyword.get(opts, :api_mode, :v1)
+  # V2 event, from the API or a webhook. The event type decides what `data` holds.
+  def cast(%{"object" => "v2.core.event"} = data) do
+    EventTypes.event_type_to_module()
+    |> Map.get(data["type"], Event)
+    |> populate_struct(data)
+  end
 
-    case resolve_module(object_name, api_mode) do
-      nil -> data
-      module -> populate_struct(module, data, opts)
+  # The response of a V2 delete call, for example read back from storage. No live V2 object
+  # has a `deleted` field.
+  def cast(%{"id" => id, "object" => "v2." <> _ = object_name, "deleted" => true}) do
+    %Stripe.V2.DeletedObject{id: id, object: object_name}
+  end
+
+  # Stripe can leave the name out of a V2 receipt, but not out of a deleted V1 object.
+  def cast(%{"id" => id, "object" => nil, "deleted" => true}) do
+    %Stripe.V2.DeletedObject{id: id}
+  end
+
+  # Object with known type
+  def cast(%{"object" => object_name} = data) do
+    case ObjectTypes.object_name_to_module() do
+      %{^object_name => module} -> populate_struct(module, data)
+      _ -> data
     end
   end
 
   # Map without "object" key — return raw
-  def cast(%{} = data, _opts), do: data
+  def cast(%{} = data), do: data
 
   # Top-level list — cast each element
-  def cast(data, opts) when is_list(data), do: Enum.map(data, &cast(&1, opts))
+  def cast(data) when is_list(data), do: Enum.map(data, &cast/1)
 
   # Scalars (string, integer, nil, etc.) — passthrough
-  def cast(data, _opts), do: data
+  def cast(data), do: data
 
   # -- Private ----------------------------------------------------------------
 
-  defp resolve_module(name, :v2) do
-    Map.get(ObjectTypes.v2_object_name_to_module(), name) ||
-      Map.get(ObjectTypes.object_name_to_module(), name)
-  end
-
-  defp resolve_module(name, _v1) do
-    Map.get(ObjectTypes.object_name_to_module(), name)
-  end
-
-  defp populate_struct(module, data, opts) do
+  defp populate_struct(module, data) do
     Code.ensure_loaded!(module)
-
-    struct_keys =
-      module.__struct__()
-      |> Map.keys()
-      |> List.delete(:__struct__)
 
     nested_fields =
       if function_exported?(module, :__nested_fields__, 0),
         do: module.__nested_fields__(),
         else: %{}
 
-    to_struct(module, data, struct_keys, nested_fields, opts)
+    fields =
+      for {key, _default} <- Map.from_struct(module.__struct__()) do
+        name = Atom.to_string(key)
+        {key, cast_with_metadata(Map.get(nested_fields, name, :scalar), data[name])}
+      end
+
+    struct(module, fields)
   end
 
-  defp to_struct(module, data, struct_keys, nested_fields, opts) do
-    struct_keys
-    |> Enum.map(fn atom_key ->
-      string_key = Atom.to_string(atom_key)
-      raw = Map.get(data, string_key)
-      {atom_key, cast_field(string_key, raw, nested_fields, opts)}
-    end)
-    |> then(&struct(module, &1))
-  end
-
-  defp cast_field(_key, nil, _nested_fields, _opts), do: nil
-
-  # Field has generated nested-shape metadata and the value is present.
-  defp cast_field(key, raw, nested_fields, opts) when is_map_key(nested_fields, key) do
-    nested_fields
-    |> Map.fetch!(key)
-    |> cast_with_metadata(raw, opts)
-  end
-
-  # Expanded object (map with "object" key, no nested metadata match) → recursive cast
-  defp cast_field(_key, %{"object" => _} = raw, _nested_fields, opts) do
-    cast(raw, opts)
-  end
-
-  # List without nested metadata → cast each element that has an "object" key
-  defp cast_field(_key, raw, _nested_fields, opts) when is_list(raw) do
-    Enum.map(raw, fn
-      %{"object" => _} = item -> cast(item, opts)
-      other -> other
-    end)
-  end
-
-  # Scalar passthrough
-  defp cast_field(_key, raw, _nested_fields, _opts), do: raw
-
-  defp cast_with_metadata(_metadata, nil, _opts), do: nil
-
+  # Stripe.Generator.NestedFields describes the metadata.
+  #
   # Free-form data, such as `metadata`. Its keys are not field names, and an "object" key
   # in it does not name a Stripe type.
-  defp cast_with_metadata(:raw, raw, _opts), do: raw
+  defp cast_with_metadata(:raw, raw), do: raw
 
-  defp cast_with_metadata({:list, metadata}, raw, opts) when is_list(raw) do
-    Enum.map(raw, &cast_with_metadata(metadata, &1, opts))
+  defp cast_with_metadata({:list, metadata}, raw) when is_list(raw) do
+    Enum.map(raw, &cast_with_metadata(metadata, &1))
   end
 
-  defp cast_with_metadata({:map, metadata}, raw, opts) when is_map(raw) do
-    Map.new(raw, fn {key, value} -> {key, cast_with_metadata(metadata, value, opts)} end)
+  defp cast_with_metadata({:map, metadata}, raw) when is_map(raw) do
+    Map.new(raw, fn {key, value} -> {key, cast_with_metadata(metadata, value)} end)
   end
 
-  defp cast_with_metadata({:resource, module}, %{} = raw, opts) do
-    populate_struct(module, raw, opts)
-  end
+  defp cast_with_metadata({:resource, module}, %{} = raw), do: populate_struct(module, raw)
 
-  defp cast_with_metadata(%{fields: fields}, %{} = raw, opts) do
+  defp cast_with_metadata(%{fields: fields}, %{} = raw) do
     known =
       fields
       |> Enum.map(fn {string_key, metadata} ->
         atom_key = String.to_atom(string_key)
         raw_value = Map.get(raw, string_key)
-        {atom_key, cast_with_metadata(metadata, raw_value, opts)}
+        {atom_key, cast_with_metadata(metadata, raw_value)}
       end)
       |> Map.new()
 
@@ -178,7 +143,6 @@ defmodule Stripe.Deserializer do
     Map.merge(unknown, known)
   end
 
-  defp cast_with_metadata(:scalar, %{"object" => _} = raw, opts), do: cast(raw, opts)
-
-  defp cast_with_metadata(_metadata, raw, _opts), do: raw
+  # A scalar, the id of an object that is not expanded, or an object with an object name.
+  defp cast_with_metadata(_metadata, raw), do: cast(raw)
 end

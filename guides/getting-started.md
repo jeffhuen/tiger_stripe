@@ -95,6 +95,7 @@ Stripe.client("sk_test_...",
 | API key | `Stripe.client/1,2` | required | Stripe secret key |
 | `:api_version` | `Stripe.client/1,2` | `Stripe.ApiVersion.current/0` | `Stripe-Version` to send; `nil` uses your account's default version |
 | `:client_id` | `Stripe.client/1,2` | — | OAuth client ID (Connect) |
+| `:api_base`, `:uploads_base`, `:connect_base`, `:meter_events_base` | `Stripe.client/1,2` | the servers of Stripe | Base URLs, for a proxy or a mock |
 | `:max_retries` | `Stripe.client/1,2` | `2` | Max retry attempts |
 | `:open_timeout` | `{Stripe, open_timeout: ms}` in your supervision tree | `5_000` | Connection timeout in ms |
 | `:read_timeout` | `Stripe.client/1,2` | `80_000` | Read timeout in ms |
@@ -263,7 +264,7 @@ File params are automatically detected and encoded as multipart:
 ```elixir
 {:ok, file} = Stripe.Services.FileService.create(client, %{
   "purpose" => "dispute_evidence",
-  "file" => %Stripe.Multipart.FilePath{path: "/path/to/receipt.pdf"}
+  "file" => %{path: "/path/to/receipt.pdf"}
 })
 ```
 
@@ -278,7 +279,8 @@ For large responses or server-sent events:
       {:data, chunk}, acc -> [chunk | acc]
       _other, acc -> acc
     end,
-    []
+    [],
+    base_address: :files
   )
 
 body = chunks |> Enum.reverse() |> IO.iodata_to_binary()

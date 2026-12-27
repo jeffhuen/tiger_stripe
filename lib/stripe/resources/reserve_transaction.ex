@@ -15,6 +15,5 @@ defmodule Stripe.Resources.ReserveTransaction do
 
   defstruct [:amount, :currency, :description, :id, :object]
 
-  @object_name "reserve_transaction"
-  def object_name, do: @object_name
+  def object_name, do: "reserve_transaction"
 end

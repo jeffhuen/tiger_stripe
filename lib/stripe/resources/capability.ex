@@ -31,65 +31,43 @@ defmodule Stripe.Resources.Capability do
     :status
   ]
 
-  @object_name "capability"
-  def object_name, do: @object_name
+  def object_name, do: "capability"
 
   def expandable_fields, do: ["account", "future_requirements", "requirements"]
 
   def __nested_fields__ do
     %{
+      "account" => {:resource, Stripe.Resources.Account},
       "future_requirements" => %{
         fields: %{
           "alternatives" =>
             {:list,
-             %{
-               fields: %{
-                 "alternative_fields_due" => {:list, :scalar},
-                 "original_fields_due" => {:list, :scalar}
-               }
-             }},
+             %{fields: %{"alternative_fields_due" => :scalar, "original_fields_due" => :scalar}}},
           "current_deadline" => :scalar,
-          "currently_due" => {:list, :scalar},
+          "currently_due" => :scalar,
           "disabled_reason" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "eventually_due" => {:list, :scalar},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "eventually_due" => :scalar,
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       },
       "requirements" => %{
         fields: %{
           "alternatives" =>
             {:list,
-             %{
-               fields: %{
-                 "alternative_fields_due" => {:list, :scalar},
-                 "original_fields_due" => {:list, :scalar}
-               }
-             }},
+             %{fields: %{"alternative_fields_due" => :scalar, "original_fields_due" => :scalar}}},
           "current_deadline" => :scalar,
-          "currently_due" => {:list, :scalar},
+          "currently_due" => :scalar,
           "disabled_reason" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "eventually_due" => {:list, :scalar},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "eventually_due" => :scalar,
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       }
     }

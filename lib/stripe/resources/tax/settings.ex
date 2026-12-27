@@ -20,34 +20,18 @@ defmodule Stripe.Resources.Tax.Settings do
 
   defstruct [:defaults, :head_office, :livemode, :object, :status, :status_details]
 
-  @object_name "tax.settings"
-  def object_name, do: @object_name
+  def object_name, do: "tax.settings"
 
   def expandable_fields, do: ["defaults", "head_office", "status_details"]
 
   def __nested_fields__ do
     %{
       "defaults" => %{
-        fields: %{
-          "provider" => :scalar,
-          "tax_behavior" => :scalar,
-          "tax_code" => :scalar
-        }
+        fields: %{"provider" => :scalar, "tax_behavior" => :scalar, "tax_code" => :scalar}
       },
-      "head_office" => %{
-        fields: %{
-          "address" => {:resource, Stripe.Resources.Address}
-        }
-      },
+      "head_office" => %{fields: %{"address" => {:resource, Stripe.Resources.Address}}},
       "status_details" => %{
-        fields: %{
-          "active" => :raw,
-          "pending" => %{
-            fields: %{
-              "missing_fields" => {:list, :scalar}
-            }
-          }
-        }
+        fields: %{"active" => :raw, "pending" => %{fields: %{"missing_fields" => :scalar}}}
       }
     }
   end

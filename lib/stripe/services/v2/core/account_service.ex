@@ -20,7 +20,7 @@ defmodule Stripe.Services.V2.Core.AccountService do
       client,
       :post,
       "/v2/core/accounts/#{id}/close",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -32,12 +32,7 @@ defmodule Stripe.Services.V2.Core.AccountService do
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.V2.Core.Account.t()} | {:error, Stripe.Error.t()}
   def create(client, params \\ %{}, opts \\ []) do
-    Client.request(
-      client,
-      :post,
-      "/v2/core/accounts",
-      Keyword.merge(opts, params: params, api_mode: :v2)
-    )
+    Client.request(client, :post, "/v2/core/accounts", Keyword.merge(opts, params: params))
   end
 
   @doc """
@@ -48,12 +43,7 @@ defmodule Stripe.Services.V2.Core.AccountService do
   @spec list(Client.t(), map(), keyword()) ::
           {:ok, Stripe.V2.ListObject.t()} | {:error, Stripe.Error.t()}
   def list(client, params \\ %{}, opts \\ []) do
-    Client.request(
-      client,
-      :get,
-      "/v2/core/accounts",
-      Keyword.merge(opts, params: params, api_mode: :v2)
-    )
+    Client.request(client, :get, "/v2/core/accounts", Keyword.merge(opts, params: params))
   end
 
   @doc """
@@ -68,7 +58,7 @@ defmodule Stripe.Services.V2.Core.AccountService do
       client,
       :post,
       "/v2/core/accounts/#{id}/reject",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -80,12 +70,7 @@ defmodule Stripe.Services.V2.Core.AccountService do
   @spec retrieve(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.V2.Core.Account.t()} | {:error, Stripe.Error.t()}
   def retrieve(client, id, params \\ %{}, opts \\ []) do
-    Client.request(
-      client,
-      :get,
-      "/v2/core/accounts/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
-    )
+    Client.request(client, :get, "/v2/core/accounts/#{id}", Keyword.merge(opts, params: params))
   end
 
   @doc """
@@ -100,7 +85,7 @@ defmodule Stripe.Services.V2.Core.AccountService do
       client,
       :post,
       "/v2/core/accounts/#{id}/unreject",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -112,11 +97,6 @@ defmodule Stripe.Services.V2.Core.AccountService do
   @spec update(Client.t(), String.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.V2.Core.Account.t()} | {:error, Stripe.Error.t()}
   def update(client, id, params \\ %{}, opts \\ []) do
-    Client.request(
-      client,
-      :post,
-      "/v2/core/accounts/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
-    )
+    Client.request(client, :post, "/v2/core/accounts/#{id}", Keyword.merge(opts, params: params))
   end
 end

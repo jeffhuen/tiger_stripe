@@ -52,20 +52,14 @@ defmodule Stripe.Resources.Event do
     :type
   ]
 
-  @object_name "event"
-  def object_name, do: @object_name
+  def object_name, do: "event"
 
   def expandable_fields, do: ["data", "request"]
 
   def __nested_fields__ do
     %{
-      "request" => %{
-        fields: %{
-          "id" => :scalar,
-          "idempotency_key" => :scalar
-        }
-      },
-      "data" => {:resource, Stripe.Resources.EventData}
+      "data" => {:resource, Stripe.Resources.EventData},
+      "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}}
     }
   end
 end

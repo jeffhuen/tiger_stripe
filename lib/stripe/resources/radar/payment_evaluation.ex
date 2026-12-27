@@ -39,8 +39,7 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
     :signals
   ]
 
-  @object_name "radar.payment_evaluation"
-  def object_name, do: @object_name
+  def object_name, do: "radar.payment_evaluation"
 
   def expandable_fields,
     do: [
@@ -56,19 +55,9 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
   def __nested_fields__ do
     %{
       "additional_details" => %{
-        fields: %{
-          "name_verification" => %{
-            fields: %{
-              "outcome" => :scalar
-            }
-          }
-        }
+        fields: %{"name_verification" => %{fields: %{"outcome" => :scalar}}}
       },
-      "client_device_metadata_details" => %{
-        fields: %{
-          "radar_session" => :scalar
-        }
-      },
+      "client_device_metadata_details" => %{fields: %{"radar_session" => :scalar}},
       "customer_details" => %{
         fields: %{
           "customer" => :scalar,
@@ -78,55 +67,33 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
           "phone" => :scalar
         }
       },
-      "events" => %{
-        fields: %{
-          "dispute_opened" => %{
-            fields: %{
-              "amount" => :scalar,
-              "currency" => :scalar,
-              "reason" => :scalar
-            }
-          },
-          "early_fraud_warning_received" => %{
-            fields: %{
-              "fraud_type" => :scalar
-            }
-          },
-          "occurred_at" => :scalar,
-          "refunded" => %{
-            fields: %{
-              "amount" => :scalar,
-              "currency" => :scalar,
-              "reason" => :scalar
-            }
-          },
-          "type" => :scalar,
-          "user_intervention_raised" => %{
-            fields: %{
-              "custom" => %{
-                fields: %{
-                  "type" => :scalar
-                }
-              },
-              "key" => :scalar,
-              "type" => :scalar
-            }
-          },
-          "user_intervention_resolved" => %{
-            fields: %{
-              "key" => :scalar,
-              "outcome" => :scalar
-            }
-          }
-        }
-      },
+      "events" =>
+        {:list,
+         %{
+           fields: %{
+             "dispute_opened" => %{
+               fields: %{"amount" => :scalar, "currency" => :scalar, "reason" => :scalar}
+             },
+             "early_fraud_warning_received" => %{fields: %{"fraud_type" => :scalar}},
+             "occurred_at" => :scalar,
+             "refunded" => %{
+               fields: %{"amount" => :scalar, "currency" => :scalar, "reason" => :scalar}
+             },
+             "type" => :scalar,
+             "user_intervention_raised" => %{
+               fields: %{
+                 "custom" => %{fields: %{"type" => :scalar}},
+                 "key" => :scalar,
+                 "type" => :scalar
+               }
+             },
+             "user_intervention_resolved" => %{fields: %{"key" => :scalar, "outcome" => :scalar}}
+           }
+         }},
+      "metadata" => :raw,
       "outcome" => %{
         fields: %{
-          "merchant_blocked" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          },
+          "merchant_blocked" => %{fields: %{"reason" => :scalar}},
           "payment_intent_id" => :scalar,
           "rejected" => %{
             fields: %{
@@ -161,12 +128,7 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
           "description" => :scalar,
           "money_movement_details" => %{
             fields: %{
-              "card" => %{
-                fields: %{
-                  "customer_presence" => :scalar,
-                  "payment_type" => :scalar
-                }
-              },
+              "card" => %{fields: %{"customer_presence" => :scalar, "payment_type" => :scalar}},
               "money_movement_type" => :scalar
             }
           },
@@ -214,43 +176,22 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
       "signals" => %{
         fields: %{
           "bot" => %{
-            fields: %{
-              "evaluated_at" => :scalar,
-              "risk_level" => :scalar,
-              "score" => :scalar
-            }
+            fields: %{"evaluated_at" => :scalar, "risk_level" => :scalar, "score" => :scalar}
           },
           "card_testing" => %{
-            fields: %{
-              "evaluated_at" => :scalar,
-              "risk_level" => :scalar,
-              "score" => :scalar
-            }
+            fields: %{"evaluated_at" => :scalar, "risk_level" => :scalar, "score" => :scalar}
           },
           "early_fraud_warning" => %{
-            fields: %{
-              "evaluated_at" => :scalar,
-              "risk_level" => :scalar,
-              "score" => :scalar
-            }
+            fields: %{"evaluated_at" => :scalar, "risk_level" => :scalar, "score" => :scalar}
           },
           "fraudulent_dispute" => %{
-            fields: %{
-              "evaluated_at" => :scalar,
-              "risk_level" => :scalar,
-              "score" => :scalar
-            }
+            fields: %{"evaluated_at" => :scalar, "risk_level" => :scalar, "score" => :scalar}
           },
           "fraudulent_payment" => %{
-            fields: %{
-              "evaluated_at" => :scalar,
-              "risk_level" => :scalar,
-              "score" => :scalar
-            }
+            fields: %{"evaluated_at" => :scalar, "risk_level" => :scalar, "score" => :scalar}
           }
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

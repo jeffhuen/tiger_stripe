@@ -26,7 +26,7 @@ Clients are plain structs — no global state, safe for concurrent use.
 - `Stripe.Services.*Service` — one module per API resource, methods map 1:1 to endpoints
 - `Stripe.Resources.*` — typed response structs with shallow `@type t`
 - `Stripe.Params.*Params` — documented request parameter structs with shallow `@type t`
-- `Stripe.Events.*Event` — per-event typed modules (V2 and thin V1)
+- `Stripe.Events.*Event` — one struct per V2 event type, which webhooks and the API return
 
 Service modules live under `Stripe.Services`. Nested resources use packages:
 `Stripe.Services.Billing.MeterService`, `Stripe.Services.Issuing.CardService`.
@@ -35,7 +35,10 @@ V2 endpoints are under `Stripe.Services.V2.*`.
 
 ## API calls
 
-All service methods return `{:ok, struct}` or `{:error, %Stripe.Error{}}`.
+Service methods return `{:ok, struct}` or `{:error, %Stripe.Error{}}`. A few have no struct
+to return: `QuoteService.pdf/4` returns `{:ok, %{"raw" => pdf}}`,
+`MeterEventStreamService.create_stream/3` returns `{:ok, %{}}`, and the methods of
+`OAuthService` return a URL or a map with string keys.
 
 ```elixir
 case Stripe.Services.ChargeService.create(client, params) do
@@ -140,24 +143,20 @@ case invoice_line.period do
 end
 ```
 
-Top-level Stripe resources still deserialize into structs. Fields that remain
-as **string-key maps**:
+Every field that Stripe documents has an atom key, at every level. If Stripe leaves the
+field out, its value is `nil`. A key stays a **string** when it is data:
 
-- `metadata` — arbitrary user key-value pairs
-- `previous_attributes` on v1 events
-- `data`, `related_object`, and `changes` on `Stripe.Resources.V2.Core.Event`
-- `price.currency_options` and `coupon.currency_options`, at every level
-- the items of a list directly on a resource, when they have no `"object"` key, such as
-  `balance.available` and `invoice.total_taxes`, with everything inside them
-- unknown keys preserved on nested response maps
-- an object of a type that this SDK version does not know, in a field that can hold several
-  types, such as `charge.source`
+- keys that Stripe does not document, such as in `metadata`, `previous_attributes`,
+  `next_action.use_stripe_sdk`, and `data` of most V2 events
+- a currency or country, as in `price.currency_options["eur"].unit_amount`
 
-Dictionaries deeper inside a resource, such as `shipping_rate.fixed_amount.currency_options`,
-have string keys for the currencies and atom keys below them.
+A field that is newer than the SDK keeps its string key in a nested map. A struct leaves it
+out. The key becomes an atom in the first SDK version that knows the field, which can be a
+patch release. Read such a field in a way that works with both versions:
 
-When in doubt, check the struct definition in `Stripe.Resources.*` — every
-top-level `defstruct` field is an atom key.
+```elixir
+Map.get(item, :new_field, Map.get(item, "new_field"))
+```
 
 ## Deleted objects
 
@@ -174,7 +173,7 @@ end
 
 The same goes for Terminal configurations, locations, and readers. Most V1 delete calls also
 answer with `deleted: true`. Some return the object itself, such as an ephemeral key. V2
-delete calls only return the `id` and `object`.
+delete calls return a `Stripe.V2.DeletedObject` with the `id`, `object`, and `deleted: true`.
 
 ## Common mistakes
 
@@ -186,12 +185,13 @@ delete calls only return the `id` and `object`.
 
 ## File uploads
 
-Use `%Stripe.Multipart.FilePath{}` for file params:
+Pass a map with the `path` of the file, or with its `content` and `filename`. Unlike other
+params, this map needs atom keys:
 
 ```elixir
 Stripe.Services.FileService.create(client, %{
   "purpose" => "dispute_evidence",
-  "file" => %Stripe.Multipart.FilePath{path: "/path/to/file.pdf"}
+  "file" => %{path: "/path/to/file.pdf"}
 })
 ```
 

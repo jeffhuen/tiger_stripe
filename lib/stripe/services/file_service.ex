@@ -23,7 +23,12 @@ defmodule Stripe.Services.FileService do
   @spec create(Client.t(), map(), keyword()) ::
           {:ok, Stripe.Resources.File.t()} | {:error, Stripe.Error.t()}
   def create(client, params \\ %{}, opts \\ []) do
-    Client.request(client, :post, "/v1/files", Keyword.merge(opts, params: params))
+    Client.request(
+      client,
+      :post,
+      "/v1/files",
+      Keyword.merge(opts, params: params, base_address: :files)
+    )
   end
 
   @doc """

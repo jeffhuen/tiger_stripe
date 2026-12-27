@@ -16,8 +16,7 @@ defmodule Stripe.Resources.Entitlements.ActiveEntitlementSummary do
 
   defstruct [:customer, :entitlements, :livemode, :object]
 
-  @object_name "entitlements.active_entitlement_summary"
-  def object_name, do: @object_name
+  def object_name, do: "entitlements.active_entitlement_summary"
 
   def expandable_fields, do: ["entitlements"]
 

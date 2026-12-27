@@ -22,18 +22,11 @@ defmodule Stripe.Resources.Billing.FeedbackOption do
 
   defstruct [:description, :id, :livemode, :object, :status, :status_transitions]
 
-  @object_name "billing.feedback_option"
-  def object_name, do: @object_name
+  def object_name, do: "billing.feedback_option"
 
   def expandable_fields, do: ["status_transitions"]
 
   def __nested_fields__ do
-    %{
-      "status_transitions" => %{
-        fields: %{
-          "deactivated_at" => :scalar
-        }
-      }
-    }
+    %{"status_transitions" => %{fields: %{"deactivated_at" => :scalar}}}
   end
 end

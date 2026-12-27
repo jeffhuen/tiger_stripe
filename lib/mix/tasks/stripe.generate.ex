@@ -144,7 +144,7 @@ defmodule Mix.Tasks.Stripe.Generate do
 
     if endpoint_count < @endpoint_coverage_floor do
       Mix.raise(
-        "Endpoint coverage dropped to #{endpoint_count}, expected >= #{@endpoint_coverage_floor}. Check skip_schemas."
+        "Endpoint coverage dropped to #{endpoint_count}, expected >= #{@endpoint_coverage_floor}."
       )
     end
   end
@@ -156,14 +156,9 @@ defmodule Mix.Tasks.Stripe.Generate do
       |> Enum.map(fn op -> {to_string(op.http_method), op.path} end)
       |> MapSet.new()
 
-    validate_override_map(Overrides.operation_overrides(), endpoints, "Operation")
-    validate_override_map(Overrides.params_overrides(), endpoints, "Params")
-  end
-
-  defp validate_override_map(override_map, endpoints, label) do
-    Enum.each(override_map, fn {key, _value} ->
+    Enum.each(Overrides.operation_overrides(), fn {key, _value} ->
       unless MapSet.member?(endpoints, key) do
-        Mix.raise("#{label} override references unknown endpoint: #{inspect(key)}")
+        Mix.raise("Operation override references unknown endpoint: #{inspect(key)}")
       end
     end)
   end

@@ -53,8 +53,7 @@ defmodule Stripe.Resources.V2.Core.EventDestination do
     :webhook_endpoint
   ]
 
-  @object_name "v2.core.event_destination"
-  def object_name, do: @object_name
+  def object_name, do: "v2.core.event_destination"
 
   def __nested_fields__ do
     %{
@@ -74,22 +73,9 @@ defmodule Stripe.Resources.V2.Core.EventDestination do
           "azure_subscription_id" => :scalar
         }
       },
-      "status_details" => %{
-        fields: %{
-          "disabled" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          }
-        }
-      },
-      "webhook_endpoint" => %{
-        fields: %{
-          "signing_secret" => :scalar,
-          "url" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "status_details" => %{fields: %{"disabled" => %{fields: %{"reason" => :scalar}}}},
+      "webhook_endpoint" => %{fields: %{"signing_secret" => :scalar, "url" => :scalar}}
     }
   end
 end

@@ -24,7 +24,4 @@ defmodule Stripe.Resources.Sofort do
     :preferred_language,
     :statement_descriptor
   ]
-
-  @object_name "source_type_sofort"
-  def object_name, do: @object_name
 end

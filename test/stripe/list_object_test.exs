@@ -1,6 +1,7 @@
 defmodule Stripe.ListObjectTest do
   use ExUnit.Case, async: true
 
+  alias Stripe.Events.V2CoreAccountCreatedEvent
   alias Stripe.{ListObject, SearchResult}
   alias Stripe.Services.{ProductService, SubscriptionService}
   alias Stripe.V2
@@ -643,27 +644,47 @@ defmodule Stripe.ListObjectTest do
       # The params are part of the page's address: with limit=1 the first page repeats.
       for {params, items} <- [{%{limit: 1}, ["id_1"]}, {%{}, ["id_1", "id_1"]}] do
         {:ok, first} =
-          Stripe.Client.request(client, :get, "/v2/x", api_mode: :v2, params: params)
+          Stripe.Client.request(client, :get, "/v2/x", params: params)
 
         assert {^items, _error} =
                  first |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
       end
     end
 
-    test "follows next_page_url when params overrode the query of the first path" do
+    test "tells pages apart by the names and values of their params" do
       page = fn id, next ->
         json(%{data: [%{object: "v2.core.event", id: id}], next_page_url: next})
       end
+
+      stream = fn sent, next ->
+        client = stub_responses([page.("id_1", "/v2/x?" <> next), page.("id_2", nil)])
+        {:ok, first} = Stripe.Client.request(client, :get, "/v2/x?" <> sent)
+        V2.ListObject.auto_paging_stream(first, client)
+      end
+
+      # The same page: another order, and another encoding.
+      for {sent, next} <- [{"page=a&limit=1", "limit=1&page=a"}, {"t%5Bgt%5D=a%2fb", "t[gt]=a/b"}] do
+        assert {["id_1"], _error} = collect_until_raise(stream.(sent, next))
+      end
+
+      # Another page: "?" is part of the value, and repeated params have an order.
+      for {sent, next} <- [{"page=x?a?b", "page=x?b?a"}, {"page=a&page=b", "page=b&page=a"}] do
+        assert ["id_1", "id_2"] = sent |> stream.(next) |> Enum.map(& &1.id)
+      end
+    end
+
+    test "follows next_page_url when params overrode the query of the first path" do
+      event = %{object: "v2.core.event", type: "v2.core.account.created"}
+      page = fn id, next -> json(%{data: [Map.put(event, :id, id)], next_page_url: next}) end
 
       path = "/v2/x?page=two"
       client = stub_responses([page.("id_1", path), page.("id_2", nil)])
 
       {:ok, first} =
-        Stripe.Client.request(client, :get, path, api_mode: :v2, params: %{page: "one"})
+        Stripe.Client.request(client, :get, path, params: %{page: "one"})
 
-      items = first |> V2.ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
-
-      assert items == ["id_1", "id_2"]
+      assert [%V2CoreAccountCreatedEvent{id: "id_1"}, %V2CoreAccountCreatedEvent{id: "id_2"}] =
+               first |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
     end
 
     test "never sends the API key to another host" do
@@ -698,7 +719,6 @@ defmodule Stripe.ListObjectTest do
 
       {:ok, page} =
         Stripe.Client.request(client, :get, "/v2/core/accounts",
-          api_mode: :v2,
           params: %{limit: 1, applied_configurations: ["customer", "merchant"]},
           stripe_context: "ctx_1"
         )
@@ -754,7 +774,11 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert [_, _, _] = items
+      alias Stripe.Resources.V2.Billing.MeterEvent
+
+      assert [%MeterEvent{}, %MeterEvent{identifier: "id_2"}, %MeterEvent{identifier: "id_3"}] =
+               items
+
       assert Process.get(:page_call) == 2
     end
   end

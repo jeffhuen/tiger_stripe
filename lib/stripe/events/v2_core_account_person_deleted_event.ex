@@ -30,21 +30,15 @@ defmodule Stripe.Events.V2CoreAccountPersonDeletedEvent do
 
   def __nested_fields__ do
     %{
-      "data" => %{
+      "changes" => %{fields: %{"after" => :raw, "before" => :raw}},
+      "data" => %{fields: %{"account_id" => :scalar}},
+      "reason" => %{
         fields: %{
-          "account_id" => :scalar
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
         }
-      }
+      },
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
     }
-  end
-
-  def fetch_related_object(%__MODULE__{related_object: %{"url" => url}} = event, client) do
-    opts =
-      case Map.get(event, :context) do
-        nil -> []
-        ctx -> [stripe_context: ctx]
-      end
-
-    Stripe.Client.request(client, :get, url, opts)
   end
 end

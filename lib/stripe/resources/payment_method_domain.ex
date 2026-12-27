@@ -40,8 +40,7 @@ defmodule Stripe.Resources.PaymentMethodDomain do
     :paypal
   ]
 
-  @object_name "payment_method_domain"
-  def object_name, do: @object_name
+  def object_name, do: "payment_method_domain"
 
   def expandable_fields, do: ["amazon_pay", "apple_pay", "google_pay", "klarna", "link", "paypal"]
 
@@ -50,61 +49,37 @@ defmodule Stripe.Resources.PaymentMethodDomain do
       "amazon_pay" => %{
         fields: %{
           "status" => :scalar,
-          "status_details" => %{
-            fields: %{
-              "error_message" => :scalar
-            }
-          }
+          "status_details" => %{fields: %{"error_message" => :scalar}}
         }
       },
       "apple_pay" => %{
         fields: %{
           "status" => :scalar,
-          "status_details" => %{
-            fields: %{
-              "error_message" => :scalar
-            }
-          }
+          "status_details" => %{fields: %{"error_message" => :scalar}}
         }
       },
       "google_pay" => %{
         fields: %{
           "status" => :scalar,
-          "status_details" => %{
-            fields: %{
-              "error_message" => :scalar
-            }
-          }
+          "status_details" => %{fields: %{"error_message" => :scalar}}
         }
       },
       "klarna" => %{
         fields: %{
           "status" => :scalar,
-          "status_details" => %{
-            fields: %{
-              "error_message" => :scalar
-            }
-          }
+          "status_details" => %{fields: %{"error_message" => :scalar}}
         }
       },
       "link" => %{
         fields: %{
           "status" => :scalar,
-          "status_details" => %{
-            fields: %{
-              "error_message" => :scalar
-            }
-          }
+          "status_details" => %{fields: %{"error_message" => :scalar}}
         }
       },
       "paypal" => %{
         fields: %{
           "status" => :scalar,
-          "status_details" => %{
-            fields: %{
-              "error_message" => :scalar
-            }
-          }
+          "status_details" => %{fields: %{"error_message" => :scalar}}
         }
       }
     }

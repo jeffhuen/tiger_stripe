@@ -15,6 +15,5 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAddressCreditSimulation d
 
   defstruct [:livemode, :object, :status]
 
-  @object_name "v2.money_management.financial_address_credit_simulation"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.financial_address_credit_simulation"
 end

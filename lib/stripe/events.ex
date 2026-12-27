@@ -1,6 +1,6 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Events do
-  @moduledoc "Known Stripe event type constants."
+  @moduledoc "Known Stripe event types, and the object that a V2 event is about."
 
   @event_types [
     "account.application.authorized",
@@ -768,4 +768,26 @@ defmodule Stripe.Events do
 
   @doc "Check if a string is a known event type."
   def valid_event_type?(type), do: type in @event_types
+
+  @doc """
+  Fetches the object that a V2 event is about, in its current state.
+
+  The event decides in which account the object is, so the request uses
+  `event.context` and leaves out the account and context of the client.
+
+  Raises `FunctionClauseError` if the event is not about an object. Its
+  `related_object` is then `nil`.
+  """
+  @spec fetch_related_object(struct(), Stripe.Client.t()) ::
+          {:ok, struct() | map()} | {:error, Stripe.Error.t()}
+  def fetch_related_object(%{related_object: %{url: url}} = event, client)
+      when is_binary(url) do
+    # The url of some events has no leading slash.
+    path = "/" <> String.trim_leading(url, "/")
+
+    Stripe.Client.request(client, :get, path,
+      stripe_account: nil,
+      stripe_context: event.context
+    )
+  end
 end
