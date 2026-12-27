@@ -63,6 +63,12 @@ page |> Stripe.ListObject.auto_paging_stream(client) |> Enum.take(50)
 Search results use `Stripe.SearchResult.auto_paging_stream/2`.
 V2 lists use `Stripe.V2.ListObject.auto_paging_stream/2`.
 
+Later pages repeat the first request's params and options (`stripe_account:` and so on).
+The streams raise `Stripe.Error` when a later page cannot be fetched.
+
+Nested lists work too: `Stripe.ListObject.auto_paging_stream(subscription.items, client)`.
+They do not know their request, so pass options like `stripe_account:` as the third argument.
+
 ## Webhooks
 
 `Stripe.WebhookPlug` is a Plug that verifies signatures and assigns the event.

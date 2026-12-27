@@ -4,6 +4,32 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Sync OpenAPI spec to v2608 and stripe-ruby parity fixture to v22.0.0. The API version moves from `2026-10-28.endive` to `2026-12-16.endive`.
+- Refresh generated V1 + V2 coverage to 230 service modules, 359 resource structs, 610 params modules, and 480 event files. No service, function, or struct field was removed.
+- Add Terminal deploy services (`Stripe.Services.Terminal.DeployPlanService`, `DeviceAssetService`, `DeviceAssetVersionService`, `DeviceDeployGroupService`), `Stripe.Services.V2.Core.ClaimableSandboxService`, the V2 signals services (`Stripe.Services.V2.SignalsService`, `V2.Signals.AccountActivityService`, `AccountEvaluationService`, `AccountSignalService`), and `reject` and `unreject` on `Stripe.Services.V2.Core.AccountService`.
+- `Stripe.Error` is now an exception and can be raised.
+- Retry every 5xx response, including 502 and 504. `Stripe.Error.retryable?/1` now follows the same rule as the client and returns true for every 429.
+- Fetch each page only when an auto-paging stream reaches it, instead of one page ahead.
+- Accept lists nested in another object in `Stripe.ListObject.auto_paging_stream/3`, such as `subscription.items`.
+- Accept `:open_timeout` on the default pool: `{Stripe, open_timeout: 30_000}` in your supervision tree. The client option of the same name never had an effect and is now documented that way. The connection timeout stays at Finch's default of 5 seconds unless you set it.
+
+### Fixed
+
+- Raise `Stripe.Error` from the `auto_paging_stream` functions of `Stripe.ListObject`, `Stripe.SearchResult`, and `Stripe.V2.ListObject` when a later page cannot be fetched, or when Stripe reports more items but gives no way to continue. Previously the stream ended as if the list were complete. Code that must survive a failed page now has to rescue the error.
+- Keep the original params (filters, `limit`, `expand`, search `query`) on later pages when auto-paging, and merge `opts[:params]` over them. Previously later pages sent only the cursor, so filters were lost.
+- Keep the request options (`:stripe_account`, `:stripe_context`, `:api_version`) on later pages when auto-paging. Previously later pages of a connected account's list were requested from the platform account. The list structs have a new `:request_opts` field that holds the params and options.
+- Merge params into a path that already has a query, such as the `url` of `subscription.items`, instead of sending an invalid URL with two `?`.
+- Generate an idempotency key for V1 POST and DELETE requests when `:max_retries` is above 0, and reuse it on each retry, matching stripe-ruby. Previously a V1 POST that timed out was sent again without a key and could create a second object.
+- Walk a list requested with `ending_before` backwards when auto-paging, matching stripe-ruby.
+- Name the helper module `MyApp.Stripe` in `mix tiger_stripe.install`, as the guide says. The installer created `MyApp.Application.Stripe`.
+- Hide the API key when a `Stripe.Client` is inspected.
+- Respond with 408, 413, or 400 in `Stripe.WebhookPlug` when the request body cannot be read, instead of raising `WithClauseError`.
+- Return false from `Stripe.Error.retryable?/1` for errors without an HTTP status, such as a webhook signature mismatch.
+
 ## [0.5.0] - 2026-11-17
 
 ### Changed

@@ -85,7 +85,6 @@ Stripe.client("sk_test_...",
   api_version: "2026-08-26.dahlia",  # override the default (Stripe.ApiVersion.current/0)
   client_id: "ca_...",               # OAuth client ID (Connect platforms)
   max_retries: 3,                    # default: 2
-  open_timeout: 30_000,              # connection timeout ms (default: 30,000)
   read_timeout: 80_000,              # read timeout ms (default: 80,000)
   finch: MyApp.Finch                 # custom Finch pool (default: Stripe.Finch)
 )
@@ -97,7 +96,7 @@ Stripe.client("sk_test_...",
 | `:api_version` | `Stripe.client/1,2` | `Stripe.ApiVersion.current/0` | `Stripe-Version` to send; `nil` uses your account's default version |
 | `:client_id` | `Stripe.client/1,2` | — | OAuth client ID (Connect) |
 | `:max_retries` | `Stripe.client/1,2` | `2` | Max retry attempts |
-| `:open_timeout` | `Stripe.client/1,2` | `30_000` | Connection timeout in ms |
+| `:open_timeout` | `{Stripe, open_timeout: ms}` in your supervision tree | `5_000` | Connection timeout in ms |
 | `:read_timeout` | `Stripe.client/1,2` | `80_000` | Read timeout in ms |
 | `:finch` | `Stripe.client/1,2` | `Stripe.Finch` | Custom Finch pool name |
 
@@ -218,6 +217,19 @@ page
 |> Enum.take(50)
 ```
 
+Later pages repeat the params and options of the first request, such as `stripe_account`.
+If a later page cannot be fetched, the stream raises `Stripe.Error` after yielding the
+items before it. This applies to all three list types.
+
+The V1 function also accepts a list nested in another object. Such a list does not know
+its request, so pass options like `stripe_account` again:
+
+```elixir
+subscription.items
+|> Stripe.ListObject.auto_paging_stream(client, stripe_account: "acct_connected")
+|> Enum.to_list()
+```
+
 ### Search Results
 
 Search endpoints use token-based pagination via `%Stripe.SearchResult{}`:
@@ -285,7 +297,7 @@ resp.body     #=> "{\"id\":\"ch_123\",...}"
 
 ## Retries
 
-Failed requests (network errors, 409, 429, 500, 503) are automatically retried
+Failed requests (network errors, 409, 429, and all 5xx) are automatically retried
 with exponential backoff and jitter. The library respects Stripe's
 `stripe-should-retry` response header.
 
@@ -293,8 +305,10 @@ with exponential backoff and jitter. The library respects Stripe's
 client = Stripe.client("sk_test_...", max_retries: 5)
 ```
 
-Idempotency keys are auto-generated for V2 POST/DELETE requests. For V1, pass
-them explicitly:
+POST and DELETE requests get a generated idempotency key, reused on each retry, so a
+retry cannot repeat the operation. (With `max_retries: 0`, only V2 requests get one.)
+The key covers one call. If your own code may repeat the call, for example in a job
+that restarts, pass a key you can reproduce:
 
 ```elixir
 Stripe.Services.ChargeService.create(client, params,

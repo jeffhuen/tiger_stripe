@@ -6,7 +6,9 @@ if Code.ensure_loaded?(Plug.Conn) do
     Reads the raw request body, verifies the `Stripe-Signature` header,
     deserializes the event, and assigns it to `conn.assigns.stripe_event`.
 
-    Returns 400 on verification failure.
+    On failure it responds and halts: 400 when verification fails or the body
+    cannot be read, 408 when reading it times out, 413 when it is over
+    `Plug.Conn.read_body/2`'s default limit (8 MB).
 
     ## Setup
 
@@ -64,12 +66,25 @@ if Code.ensure_loaded?(Plug.Conn) do
              Stripe.Webhook.construct_event(body, sig_header, secret, tolerance: tolerance) do
         assign(conn, :stripe_event, event)
       else
+        {:more, _partial_body, conn} ->
+          reject(conn, 413, "Webhook body too large")
+
         {:error, %Stripe.Error{message: message}} ->
-          conn
-          |> put_resp_content_type("text/plain")
-          |> send_resp(400, message || "Webhook verification failed")
-          |> halt()
+          reject(conn, 400, message || "Webhook verification failed")
+
+        {:error, :timeout} ->
+          reject(conn, 408, "Timed out reading webhook body")
+
+        {:error, _reason} ->
+          reject(conn, 400, "Could not read webhook body")
       end
+    end
+
+    defp reject(conn, status, message) do
+      conn
+      |> put_resp_content_type("text/plain")
+      |> send_resp(status, message)
+      |> halt()
     end
 
     defp get_sig_header(conn) do

@@ -142,10 +142,12 @@ Stripe.client("sk_test_...",
   api_version: "2026-08-26.dahlia",  # override the default (Stripe.ApiVersion.current/0)
   client_id: "ca_...",               # OAuth client ID (Connect platforms)
   max_retries: 3,                    # default: 2
-  open_timeout: 30_000,              # connection timeout in ms
   read_timeout: 80_000               # read timeout in ms
 )
 ```
+
+The connection timeout is a pool setting: `{Stripe, open_timeout: 30_000}` in your
+supervision tree (default: 5_000 ms).
 
 By default the client sends the API version the SDK was generated against
 (`Stripe.ApiVersion.current/0`) as the `Stripe-Version` header, so responses match the
@@ -208,7 +210,7 @@ client = Stripe.client("sk_test_other_key", max_retries: 5)
 - **Finch HTTP client** — modern HTTP/2-capable client with connection pooling
   via NimblePool (replaces legacy Hackney)
 - **Automatic retries** — exponential backoff with jitter, respects
-  `stripe-should-retry` header, auto-generated idempotency keys for V2
+  `stripe-should-retry` header, auto-generated idempotency keys for POST and DELETE
 - **Request encoding** — V1 form-encoded, V2 JSON, automatic multipart for
   file uploads
 - **Response deserialization** — JSON to typed structs via object type registry

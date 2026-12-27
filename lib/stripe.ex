@@ -29,7 +29,8 @@ defmodule Stripe do
     * `:stripe_account` - Default connected account ID (Stripe Connect)
     * `:client_id` - OAuth client ID
     * `:max_retries` - Maximum retry attempts (default: 2)
-    * `:open_timeout` - Connection timeout in ms (default: 30_000)
+    * `:open_timeout` - Has no effect. The connection timeout belongs to the Finch pool;
+      set it with `child_spec/1`
     * `:read_timeout` - Read timeout in ms (default: 80_000)
     * `:finch` - Custom Finch instance name (default: `Stripe.Finch`)
     * `:transport` - Custom HTTP transport for tests or advanced integrations
@@ -51,14 +52,37 @@ defmodule Stripe do
         Stripe
       ]
 
+  ## Options
+
+    * `:open_timeout` - Connection timeout in ms (default: 5_000, from Finch), for example
+      `{Stripe, open_timeout: 30_000}`
+
+  Other options go to `Finch.start_link/1`. If you pass `:pools`, set the
+  timeout there instead: `conn_opts: [transport_opts: [timeout: 30_000]]`.
+
   Pass `finch: MyApp.Finch` to `Stripe.client/2` when using your own Finch
   pool instead.
   """
   @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts \\ []) when is_list(opts) do
+    {open_timeout, opts} = Keyword.pop(opts, :open_timeout)
+
     opts
     |> Keyword.put_new(:name, Stripe.Finch)
+    |> put_open_timeout(open_timeout)
     |> Finch.child_spec()
+  end
+
+  defp put_open_timeout(opts, nil), do: opts
+
+  defp put_open_timeout(opts, timeout) do
+    if opts[:pools] do
+      raise ArgumentError,
+            "pass either :open_timeout or :pools; with :pools, set the timeout in " <>
+              "conn_opts: [transport_opts: [timeout: ms]]"
+    end
+
+    Keyword.put(opts, :pools, %{default: [conn_opts: [transport_opts: [timeout: timeout]]]})
   end
 
   @doc """

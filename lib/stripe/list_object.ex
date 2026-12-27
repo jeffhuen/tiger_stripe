@@ -1,6 +1,51 @@
+defmodule Stripe.Pagination do
+  @moduledoc false
+
+  alias Stripe.{Client, Error}
+
+  # `next_page` runs only once the items before it are consumed, so when it
+  # raises, the caller has already received every earlier item.
+  @spec stream(page, (page -> Enumerable.t()), (page -> page | nil)) :: Enumerable.t()
+        when page: struct()
+  def stream(page, items, next_page) do
+    page
+    |> Stream.iterate(next_page)
+    |> Stream.take_while(& &1)
+    |> Stream.flat_map(items)
+  end
+
+  # The options of the request that returned `page`, with the caller's on top.
+  @spec request_opts(struct(), keyword()) :: keyword()
+  def request_opts(page, opts) do
+    params =
+      Client.merge_params(
+        Keyword.get(page.request_opts, :params, %{}),
+        Keyword.get(opts, :params, %{})
+      )
+
+    page.request_opts |> Keyword.merge(opts) |> Keyword.put(:params, params)
+  end
+
+  @spec fetch!(Client.t(), module(), String.t(), keyword()) :: struct()
+  def fetch!(client, module, path, opts) do
+    case Client.request(client, :get, path, opts) do
+      {:ok, %{__struct__: ^module} = page} -> page
+      {:ok, _other} -> raise page_error("GET #{path} did not return a #{inspect(module)}")
+      {:error, error} -> raise error
+    end
+  end
+
+  @spec page_error(String.t()) :: Error.t()
+  def page_error(message), do: %Error{type: :api_error, message: message}
+end
+
 defmodule Stripe.ListObject do
   @moduledoc """
   Represents a V1 paginated list response (`object: "list"`).
+
+  `:request_opts` holds the options of the request that returned the page, so
+  that auto-paging can repeat them. `inspect/2` leaves it out because it can
+  hold an API key.
 
   ## Auto-paging
 
@@ -12,48 +57,72 @@ defmodule Stripe.ListObject do
       |> Enum.take(50)
   """
 
-  alias Stripe.Client
+  alias Stripe.{Client, Pagination}
 
   @type t :: %__MODULE__{
           object: String.t() | nil,
           data: [struct() | map()] | nil,
           has_more: boolean() | nil,
-          url: String.t() | nil
+          url: String.t() | nil,
+          request_opts: keyword()
         }
 
-  defstruct [:object, :data, :has_more, :url]
+  @derive {Inspect, except: [:request_opts]}
+  defstruct [:object, :data, :has_more, :url, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all pages.
 
-  Uses `starting_after` cursor pagination. The stream fetches the next page
-  only when consumed (via `Enum` or `Stream` functions).
-  """
-  @spec auto_paging_stream(t(), Client.t(), keyword()) :: Enumerable.t()
-  def auto_paging_stream(%__MODULE__{} = page, client, opts \\ []) do
-    Stream.unfold(page, fn
-      nil ->
-        nil
+  Later pages repeat the first request: its params (filters, `limit`,
+  `expand`) and its options, such as `:stripe_account`. Only the cursor moves.
+  `opts` are merged over them, and `opts[:params]` over the params.
 
-      %__MODULE__{data: data, has_more: has_more, url: url} ->
-        next = if has_more, do: fetch_next_page(client, url, data, opts)
-        {data, next}
-    end)
-    |> Stream.flat_map(& &1)
+  Also accepts a list nested in another object, such as `subscription.items`.
+  Such a list does not know its request, so pass options like `:stripe_account`
+  in `opts`.
+
+  A list requested with `ending_before` (and no `starting_after`) is walked
+  backwards, from older to newer items, as stripe-ruby does.
+
+  Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
+  if a page cannot be fetched, after yielding the items before it.
+  """
+  @spec auto_paging_stream(t() | map(), Client.t(), keyword()) :: Enumerable.t()
+  def auto_paging_stream(page, client, opts \\ [])
+
+  def auto_paging_stream(%__MODULE__{} = page, client, opts) do
+    Pagination.stream(page, &items(&1, opts), &next_page(&1, client, opts))
   end
 
-  defp fetch_next_page(client, url, data, opts) do
-    last_id = data |> List.last() |> extract_id()
+  def auto_paging_stream(%{object: "list"} = nested_list, client, opts) do
+    __MODULE__ |> struct(nested_list) |> auto_paging_stream(client, opts)
+  end
 
-    case Client.request(
-           client,
-           :get,
-           url,
-           Keyword.merge(opts, params: %{"starting_after" => last_id})
-         ) do
-      {:ok, %__MODULE__{} = next_page} -> next_page
-      _ -> nil
+  defp items(page, opts) do
+    if backward?(Pagination.request_opts(page, opts)),
+      do: Enum.reverse(page.data),
+      else: page.data
+  end
+
+  defp next_page(%__MODULE__{has_more: true} = page, client, opts) do
+    last_id = page |> items(opts) |> List.last() |> extract_id()
+
+    if is_nil(last_id) or is_nil(page.url) do
+      raise Pagination.page_error(
+              "List page has has_more: true but no item id or url to continue from " <>
+                "(url: #{inspect(page.url)})"
+            )
     end
+
+    opts = Pagination.request_opts(page, opts)
+    cursor = if backward?(opts), do: "ending_before", else: "starting_after"
+    Pagination.fetch!(client, __MODULE__, page.url, put_in(opts, [:params, cursor], last_id))
+  end
+
+  defp next_page(_last_page, _client, _opts), do: nil
+
+  defp backward?(opts) do
+    opts[:params]["ending_before"] != nil and opts[:params]["starting_after"] == nil
   end
 
   defp extract_id(%{id: id}) when is_binary(id), do: id
@@ -65,6 +134,10 @@ defmodule Stripe.SearchResult do
   @moduledoc """
   Represents a V1 search result response (`object: "search_result"`).
 
+  `:request_opts` holds the options of the request that returned the page, so
+  that auto-paging can repeat them. `inspect/2` leaves it out because it can
+  hold an API key.
+
   ## Auto-paging
 
       {:ok, page} = Stripe.Client.request(client, :get, "/v1/charges/search",
@@ -75,7 +148,7 @@ defmodule Stripe.SearchResult do
       |> Enum.to_list()
   """
 
-  alias Stripe.Client
+  alias Stripe.{Client, Pagination}
 
   @type t :: %__MODULE__{
           object: String.t() | nil,
@@ -83,47 +156,50 @@ defmodule Stripe.SearchResult do
           has_more: boolean() | nil,
           url: String.t() | nil,
           next_page: String.t() | nil,
-          total_count: integer() | nil
+          total_count: integer() | nil,
+          request_opts: keyword()
         }
 
-  defstruct [:object, :data, :has_more, :url, :next_page, :total_count]
+  @derive {Inspect, except: [:request_opts]}
+  defstruct [:object, :data, :has_more, :url, :next_page, :total_count, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all search result pages.
 
-  Uses `page` token pagination (the `next_page` field from each response).
+  Later pages repeat the first request: its params, including `query`, and its
+  options, such as `:stripe_account`. Only the `page` token changes. `opts` are
+  merged over them, and `opts[:params]` over the params.
+
+  Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
+  if a page cannot be fetched, after yielding the items before it.
   """
   @spec auto_paging_stream(t(), Client.t(), keyword()) :: Enumerable.t()
   def auto_paging_stream(%__MODULE__{} = page, client, opts \\ []) do
-    Stream.unfold(page, fn
-      nil ->
-        nil
-
-      %__MODULE__{data: data, has_more: has_more, url: url, next_page: next_page_token} ->
-        next =
-          if has_more && next_page_token, do: fetch_next_page(client, url, next_page_token, opts)
-
-        {data, next}
-    end)
-    |> Stream.flat_map(& &1)
+    Pagination.stream(page, & &1.data, &next_page(&1, client, opts))
   end
 
-  defp fetch_next_page(client, url, next_page_token, opts) do
-    case Client.request(
-           client,
-           :get,
-           url,
-           Keyword.merge(opts, params: %{"page" => next_page_token})
-         ) do
-      {:ok, %__MODULE__{} = next_page} -> next_page
-      _ -> nil
+  defp next_page(%__MODULE__{has_more: true} = page, client, opts) do
+    if is_nil(page.next_page) or is_nil(page.url) do
+      raise Pagination.page_error(
+              "Search page has has_more: true but no next_page or url to continue from " <>
+                "(url: #{inspect(page.url)})"
+            )
     end
+
+    opts = page |> Pagination.request_opts(opts) |> put_in([:params, "page"], page.next_page)
+    Pagination.fetch!(client, __MODULE__, page.url, opts)
   end
+
+  defp next_page(_last_page, _client, _opts), do: nil
 end
 
 defmodule Stripe.V2.ListObject do
   @moduledoc """
   Represents a V2 paginated list response (detected by `next_page_url` key).
+
+  `:request_opts` holds the options of the request that returned the page, so
+  that auto-paging can repeat them. `inspect/2` leaves it out because it can
+  hold an API key.
 
   ## Auto-paging
 
@@ -135,44 +211,43 @@ defmodule Stripe.V2.ListObject do
       |> Enum.take(100)
   """
 
-  alias Stripe.Client
+  alias Stripe.{Client, Pagination}
 
   @type t :: %__MODULE__{
           data: [struct() | map()] | nil,
-          next_page_url: String.t() | nil
+          next_page_url: String.t() | nil,
+          request_opts: keyword()
         }
 
-  defstruct [:data, :next_page_url]
+  @derive {Inspect, except: [:request_opts]}
+  defstruct [:data, :next_page_url, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all V2 pages.
 
-  Uses URL-based pagination — fetches `next_page_url` directly.
+  Follows `next_page_url`, which already holds the params of the first request.
+  Later pages also repeat the options of that request, such as
+  `:stripe_context`. `opts` are merged over them.
+
+  Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
+  if a page cannot be fetched, after yielding the items before it.
   """
   @spec auto_paging_stream(t(), Client.t(), keyword()) :: Enumerable.t()
   def auto_paging_stream(%__MODULE__{} = page, client, opts \\ []) do
-    Stream.unfold(page, fn
-      nil ->
-        nil
-
-      %__MODULE__{data: data, next_page_url: next_url} ->
-        next = if next_url, do: fetch_next_page(client, next_url, opts)
-        {data, next}
-    end)
-    |> Stream.flat_map(& &1)
+    Pagination.stream(page, & &1.data, &next_page(&1, client, opts))
   end
 
-  defp fetch_next_page(client, next_url, opts) do
-    path = extract_path(next_url, client)
+  defp next_page(%__MODULE__{next_page_url: nil}, _client, _opts), do: nil
 
-    case Client.request(client, :get, path, Keyword.merge(opts, api_mode: :v2)) do
-      {:ok, %__MODULE__{} = next_page} -> next_page
-      _ -> nil
-    end
-  end
+  defp next_page(%__MODULE__{next_page_url: url} = page, client, opts) do
+    path = String.replace_prefix(url, client.api_base, "")
 
-  defp extract_path(url, client) do
-    base = client.api_base
-    String.replace_prefix(url, base, "")
+    opts =
+      page.request_opts
+      |> Keyword.delete(:params)
+      |> Keyword.merge(opts)
+      |> Keyword.put(:api_mode, :v2)
+
+    Pagination.fetch!(client, __MODULE__, path, opts)
   end
 end

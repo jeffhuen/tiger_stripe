@@ -114,6 +114,13 @@ defmodule Stripe.ClientTest do
     end
   end
 
+  test "inspect does not show the API key" do
+    client = Stripe.client("sk_test_secret", stripe_account: "acct_123")
+
+    refute inspect(client) =~ "sk_test_secret"
+    assert inspect(client) =~ "acct_123"
+  end
+
   describe "struct defaults" do
     test "has correct default values" do
       client = %Client{api_key: "sk_test"}
@@ -178,6 +185,32 @@ defmodule Stripe.ClientTest do
         )
 
       assert data["id"] == "evt_123"
+    end
+
+    test "merges params over a query that is already in the path" do
+      test = self()
+
+      Stripe.Test.stub(fn %{url: url} ->
+        send(test, {:query, URI.decode_query(URI.parse(url).query)})
+        {200, [], ~s({"ok": true})}
+      end)
+
+      client = Stripe.Test.client("sk_test_123")
+      path = "/v1/charges?limit=1&customer=cus_1&expand[]=data.customer&expand[]=data.invoice"
+
+      assert {:ok, _} = Client.request(client, :get, path)
+      assert {:ok, _} = Client.request(client, :get, path, params: %{limit: 5})
+
+      expected = %{
+        "limit" => "1",
+        "customer" => "cus_1",
+        "expand[0]" => "data.customer",
+        "expand[1]" => "data.invoice"
+      }
+
+      assert_received {:query, ^expected}
+      assert_received {:query, second}
+      assert second == %{expected | "limit" => "5"}
     end
 
     test "sends authorization header" do
@@ -281,6 +314,72 @@ defmodule Stripe.ClientTest do
 
       assert {:ok, _} =
                Client.request(client, :post, "/v1/charges", idempotency_key: "my-key-123")
+    end
+
+    test "V1 POST and DELETE reuse one generated idempotency key across retries" do
+      test = self()
+
+      transport = fn %{headers: headers} ->
+        send(test, {:key, List.keyfind(headers, "idempotency-key", 0)})
+        {:error, :timeout}
+      end
+
+      client = Stripe.client("sk_test_123", transport: transport, max_retries: 1)
+
+      keys =
+        for {method, path} <- [post: "/v1/refunds", delete: "/v1/products/prod_1"] do
+          assert {:error, %Stripe.Error{}} = Client.request(client, method, path)
+          assert_received {:key, {_, first}}
+          assert_received {:key, {_, second}}
+          assert first == second
+          first
+        end
+
+      assert keys == Enum.uniq(keys)
+    end
+
+    test "sends the caller's idempotency key on every retry" do
+      test = self()
+
+      transport = fn %{headers: headers} ->
+        send(test, {:keys, for({"idempotency-key", key} <- headers, do: key)})
+        {:error, :timeout}
+      end
+
+      client = Stripe.client("sk_test_123", transport: transport, max_retries: 1)
+
+      assert {:error, _} =
+               Client.request(client, :post, "/v1/refunds", idempotency_key: "refund_1")
+
+      assert_received {:keys, ["refund_1"]}
+      assert_received {:keys, ["refund_1"]}
+    end
+
+    test "does not generate an idempotency key for GET, or for V1 without retries" do
+      Stripe.Test.stub(fn %{headers: headers} ->
+        refute List.keymember?(headers, "idempotency-key", 0)
+        {200, [], ~s({"ok": true})}
+      end)
+
+      assert {:ok, _} = Client.request(Stripe.Test.client("sk_test_123"), :get, "/v1/balance")
+
+      client = Stripe.Test.client("sk_test_123", max_retries: 0)
+      assert {:ok, _} = Client.request(client, :post, "/v1/refunds")
+    end
+
+    test "retries 429, 502 and 504" do
+      for status <- [429, 502, 504] do
+        Process.put(:attempt, 0)
+
+        Stripe.Test.stub(fn _req ->
+          if Process.put(:attempt, Process.get(:attempt) + 1) == 0,
+            do: {status, [], ""},
+            else: {200, [], ~s({"id": "ch_123"})}
+        end)
+
+        client = Stripe.Test.client("sk_test_123", max_retries: 1)
+        assert {:ok, _} = Client.request(client, :get, "/v1/charges/ch_123")
+      end
     end
 
     test "returns error for 4xx responses" do
