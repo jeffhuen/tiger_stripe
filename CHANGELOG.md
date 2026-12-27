@@ -28,6 +28,7 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 - Correct the examples for file uploads in the docs. They used a struct that does not exist. Pass `%{path: path}`.
 - Fetch the related object of an event in the account of the event. Previously the request used the `:stripe_account` and `:stripe_context` of the client, so it could return the object of another account.
 - Return a struct for a related object of the V2 API. Previously it was a map with string keys.
+- Compare the decoded params of two list pages to find a page that leads back to itself. Previously a `?` in a value or a repeated param could make two different pages look the same.
 
 ## [0.5.2] - 2026-12-27
 

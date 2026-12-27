@@ -62,10 +62,15 @@ defmodule Stripe.Deserializer do
     |> populate_struct(data)
   end
 
-  # The response of a V2 delete call, for example read back from storage. It has the name
-  # of the deleted object, and no live V2 object has a `deleted` field.
-  def cast(%{"object" => "v2." <> _ = object_name, "deleted" => true} = data) do
-    %Stripe.V2.DeletedObject{id: data["id"], object: object_name}
+  # The response of a V2 delete call, for example read back from storage. No live V2 object
+  # has a `deleted` field.
+  def cast(%{"id" => id, "object" => "v2." <> _ = object_name, "deleted" => true}) do
+    %Stripe.V2.DeletedObject{id: id, object: object_name}
+  end
+
+  # Stripe can leave the name out of a V2 receipt, but not out of a deleted V1 object.
+  def cast(%{"id" => id, "object" => nil, "deleted" => true}) do
+    %Stripe.V2.DeletedObject{id: id}
   end
 
   # Object with known type

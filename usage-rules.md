@@ -35,7 +35,8 @@ V2 endpoints are under `Stripe.Services.V2.*`.
 
 ## API calls
 
-All service methods return `{:ok, struct}` or `{:error, %Stripe.Error{}}`.
+All service methods return `{:ok, struct}` or `{:error, %Stripe.Error{}}`. The exception is
+`QuoteService.pdf/4`, which returns `{:ok, %{"raw" => pdf}}`.
 
 ```elixir
 case Stripe.Services.ChargeService.create(client, params) do
@@ -148,7 +149,12 @@ field out, its value is `nil`. A key stays a **string** when it is data:
 - a currency or country, as in `price.currency_options["eur"].unit_amount`
 
 A field that is newer than the SDK keeps its string key in a nested map. A struct leaves it
-out.
+out. The key becomes an atom in the first SDK version that knows the field, which can be a
+patch release. Read such a field in a way that works with both versions:
+
+```elixir
+Map.get(item, :new_field, item["new_field"])
+```
 
 ## Deleted objects
 
@@ -177,7 +183,8 @@ delete calls return a `Stripe.V2.DeletedObject` with the `id`, `object`, and `de
 
 ## File uploads
 
-Pass a map with the `path` of the file, or with its `content` and `filename`:
+Pass a map with the `path` of the file, or with its `content` and `filename`. Unlike other
+params, this map needs atom keys:
 
 ```elixir
 Stripe.Services.FileService.create(client, %{

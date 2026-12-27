@@ -168,8 +168,9 @@ These changes give a compiler error or warning if your code is affected:
 - `object_name/0` is removed from structs that are only a part of an object, such as
   `Stripe.Resources.Address`. It returned a name that Stripe never sends.
 - `Stripe.Deserializer.cast/1` and `from_json/1` no longer take options. They return the
-  struct of a V2 object without `api_mode: :v2`. As in 0.5, a struct leaves out fields that
-  it does not know.
+  struct of a V2 object without `api_mode: :v2`. Without that option, 0.5 returned a map
+  with everything Stripe sent. A struct leaves out fields that it does not know, so do not
+  replace stored JSON with the fields of the struct.
 
 The `:api_mode` option of `Stripe.Client` is gone too. A path that starts with `/v2/` is a
 V2 request. The client ignores the option, so you can remove it at any time.

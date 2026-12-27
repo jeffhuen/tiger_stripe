@@ -1,7 +1,8 @@
 # Telemetry
 
 The library emits `:telemetry` events for every Stripe API request, giving
-you observability into latency, error rates, retry behavior, and more.
+you observability into latency, error rates, retry behavior, and more. The exceptions are
+`Stripe.Client.raw_request/4` and `Stripe.Client.stream_request/6`, which emit no events.
 
 ## Events
 
