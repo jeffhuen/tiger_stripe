@@ -196,6 +196,7 @@ defmodule Stripe.ClientTest do
       end)
 
       client = Stripe.Test.client("sk_test_123")
+
       path =
         "/v1/charges?limit=1&customer=cus_1&expand[]=data.customer&expand[]=data.invoice&a=1&a=2"
 
