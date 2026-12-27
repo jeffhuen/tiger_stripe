@@ -153,9 +153,9 @@ V2 delete calls return a `Stripe.V2.DeletedObject` with the fields `id`, `object
 ## Set all base URLs if you use a proxy or a mock
 
 `FileService.create/3`, `QuoteService.pdf/4`, and `MeterEventStreamService.create_stream/3`
-now send their requests to `files.stripe.com` and `meter-events.stripe.com`. Before, they
-used `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base` and
-`:meter_events_base`.
+now send their requests to `files.stripe.com` and `meter-events.stripe.com`. Before 0.5.3,
+they used `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base`
+and `:meter_events_base`.
 
 ## Remove what the compiler no longer finds
 
