@@ -23,6 +23,7 @@ defmodule Stripe.Events.V1InvoiceUpcomingEvent do
     :livemode,
     :object,
     :reason,
+    :related_object,
     :snapshot_event,
     :type
   ]

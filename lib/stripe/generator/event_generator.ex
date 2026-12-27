@@ -39,7 +39,7 @@ defmodule Stripe.Generator.EventGenerator do
     content = """
     #{@file_header}
     defmodule Stripe.Events do
-      @moduledoc "Known Stripe event type constants."
+      @moduledoc "Known Stripe event types, and the object that a V2 event is about."
 
       @event_types [
     #{entries}
@@ -50,6 +50,23 @@ defmodule Stripe.Generator.EventGenerator do
 
       @doc "Check if a string is a known event type."
       def valid_event_type?(type), do: type in @event_types
+
+      @doc \"\"\"
+      Fetches the object that a V2 event is about, in its current state.
+
+      The event decides in which account the object is, so the request uses
+      `event.context` and leaves out the account and context of the client.
+
+      Raises `FunctionClauseError` if `event.related_object` is `nil`.
+      \"\"\"
+      @spec fetch_related_object(struct(), Stripe.Client.t()) ::
+              {:ok, struct() | map()} | {:error, Stripe.Error.t()}
+      def fetch_related_object(%{related_object: %{url: "/" <> _ = url}} = event, client) do
+        Stripe.Client.request(client, :get, url,
+          stripe_account: nil,
+          stripe_context: event.context
+        )
+      end
     end
     """
 
@@ -63,31 +80,15 @@ defmodule Stripe.Generator.EventGenerator do
     file_path = Naming.module_to_path(module)
     module_name = inspect(module)
 
-    # Use schema-declared fields for the struct, plus :context for authentication
-    # context needed by fetch_related_object/2 (matches Ruby SDK attr_reader :context)
-    field_names = Enum.map(event.properties, & &1.name)
-
+    # Not every event is about an object, but a handler for all events can ask each one.
     fields =
-      ["context" | field_names] |> Enum.uniq() |> Enum.sort() |> Enum.map_join(", ", &":#{&1}")
+      ["related_object" | Enum.map(event.properties, & &1.name)]
+      |> Enum.uniq()
+      |> Enum.sort()
+      |> Enum.map_join(", ", &":#{&1}")
 
     data_shape = event.inner_types["data"]
     data_type_code = if data_shape, do: render_data_types(data_shape, ["data"]), else: ""
-
-    # fetch_related_object/2 for events with related_object
-    fetch_fn =
-      if "related_object" in field_names do
-        """
-        def fetch_related_object(%__MODULE__{related_object: %{url: url}} = event, client) do
-          opts = case Map.get(event, :context) do
-            nil -> []
-            ctx -> [stripe_context: ctx]
-          end
-          Stripe.Client.request(client, :get, url, opts)
-        end
-        """
-      else
-        ""
-      end
 
     moduledoc =
       case event.description do
@@ -118,8 +119,6 @@ defmodule Stripe.Generator.EventGenerator do
       def lookup_type, do: "#{event_type}"
 
       #{NestedFields.render(event, ref_to_module)}
-
-      #{fetch_fn}
     end
     """
 

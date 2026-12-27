@@ -102,25 +102,20 @@ defmodule Stripe.StreamingTest do
       assert result == byte_size(large_body)
     end
 
-    test "uses api_mode for V2 requests" do
-      Stripe.Test.stub(fn %{headers: headers} ->
-        # V2 requests should have an idempotency-key header for POST
-        assert Enum.any?(headers, fn {k, _} -> k == "idempotency-key" end)
+    test "sends a V2 request as JSON" do
+      Stripe.Test.stub(fn %{headers: headers, body: body} ->
+        assert {"content-type", "application/json"} in headers
+        assert JSON.decode!(body) == %{"events" => []}
         {200, [], ~s({"ok": true})}
       end)
 
       client = Stripe.Test.client("sk_test_123")
+      ignore = fn _chunk, acc -> acc end
 
-      {:ok, _} =
-        Client.stream_request(
-          client,
-          :post,
-          "/v2/billing/meter_event_stream",
-          fn _chunk, acc -> acc end,
-          nil,
-          api_mode: :v2,
-          params: %{}
-        )
+      assert {:ok, nil} =
+               Client.stream_request(client, :post, "/v2/billing/meter_event_stream", ignore, nil,
+                 params: %{events: []}
+               )
     end
   end
 end

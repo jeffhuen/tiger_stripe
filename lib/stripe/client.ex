@@ -74,7 +74,6 @@ defmodule Stripe.Client do
 
     * `:params` - Request parameters (map)
     * `:base_address` - `:api` | `:connect` | `:files` | `:meter_events` (default `:api`)
-    * `:api_mode` - `:v1` | `:v2` (default `:v2` for a path under `/v2/`, else `:v1`)
     * `:api_version` - Override API version for this request. Defaults to the client's
       `:api_version` (`Stripe.ApiVersion.current/0` unless set); pass `nil` to omit the
       `Stripe-Version` header and use the account's default version
@@ -89,7 +88,6 @@ defmodule Stripe.Client do
           {:ok, struct() | map()} | {:error, Error.t()}
   def request(%__MODULE__{} = client, method, path, opts \\ []) do
     base_address = Keyword.get(opts, :base_address, :api)
-    api_mode = api_mode(path, opts)
     {request, params} = build_request(client, method, path, opts)
 
     metadata = %{method: method, path: path, base_address: base_address}
@@ -101,7 +99,7 @@ defmodule Stripe.Client do
       metadata
     )
 
-    {result, resp_meta} = execute_with_retries(client, request, 0, api_mode)
+    {result, resp_meta} = execute_with_retries(client, request, 0, api_mode(path))
 
     duration = System.monotonic_time() - start_time
     stop_metadata = Map.merge(metadata, resp_meta)
@@ -156,14 +154,14 @@ defmodule Stripe.Client do
 
   ## Example
 
-      Stripe.Client.stream_request(client, :post, "/v2/billing/meter_event_stream",
-        params: %{events: [...]}
-      ) do
-        fn
-          {:data, chunk}, acc -> [chunk | acc]
-          _other, acc -> acc
-        end, []
+      collect = fn
+        {:data, chunk}, acc -> [chunk | acc]
+        _other, acc -> acc
       end
+
+      Stripe.Client.stream_request(client, :get, "/v1/files/file_123/contents", collect, [],
+        base_address: :files
+      )
   """
   @spec stream_request(t(), atom(), String.t(), (term(), acc -> acc), acc, keyword()) ::
           {:ok, acc} | {:error, Error.t()}
@@ -199,7 +197,6 @@ defmodule Stripe.Client do
 
   @paged_opts [
     :api_key,
-    :api_mode,
     :api_version,
     :base_address,
     :stripe_account,
@@ -229,7 +226,7 @@ defmodule Stripe.Client do
   defp build_request(client, method, path, opts) do
     params = Keyword.get(opts, :params, %{})
     base_address = Keyword.get(opts, :base_address, :api)
-    api_mode = api_mode(path, opts)
+    api_mode = api_mode(path)
 
     params =
       case Keyword.get(opts, :expand) do
@@ -245,8 +242,8 @@ defmodule Stripe.Client do
     {%{method: method, url: url, headers: headers, body: body}, params}
   end
 
-  defp api_mode("/v2/" <> _, opts), do: Keyword.get(opts, :api_mode, :v2)
-  defp api_mode(_path, opts), do: Keyword.get(opts, :api_mode, :v1)
+  defp api_mode("/v2/" <> _), do: :v2
+  defp api_mode(_path), do: :v1
 
   # A path can already hold a query: the url of `subscription.items` does, and so does
   # a V2 `next_page_url`. Params win over it (matches Ruby SDK).
@@ -385,7 +382,7 @@ defmodule Stripe.Client do
         {:ok, %DeletedObject{id: id, object: data["object"]}}
 
       {:ok, data} ->
-        {:ok, Deserializer.cast(data, api_mode: api_mode)}
+        {:ok, Deserializer.cast(data)}
 
       {:error, _} ->
         {:ok, %{"raw" => resp_body}}

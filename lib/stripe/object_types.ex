@@ -164,12 +164,6 @@ defmodule Stripe.ObjectTypes do
       "treasury.received_debit" => Stripe.Resources.Treasury.ReceivedDebit,
       "treasury.transaction" => Stripe.Resources.Treasury.Transaction,
       "treasury.transaction_entry" => Stripe.Resources.Treasury.TransactionEntry,
-      "webhook_endpoint" => Stripe.Resources.WebhookEndpoint
-    }
-  end
-
-  def v2_object_name_to_module do
-    %{
       "v2.billing.meter_event" => Stripe.Resources.V2.Billing.MeterEvent,
       "v2.billing.meter_event_adjustment" => Stripe.Resources.V2.Billing.MeterEventAdjustment,
       "v2.billing.meter_event_session" => Stripe.Resources.V2.Billing.MeterEventSession,
@@ -209,7 +203,8 @@ defmodule Stripe.ObjectTypes do
         Stripe.Resources.V2.MoneyManagement.TransactionEntry,
       "v2.signals.account_activity" => Stripe.Resources.V2.Signals.AccountActivity,
       "v2.signals.account_evaluation" => Stripe.Resources.V2.Signals.AccountEvaluation,
-      "v2.signals.account_signal" => Stripe.Resources.V2.Signals.AccountSignal
+      "v2.signals.account_signal" => Stripe.Resources.V2.Signals.AccountSignal,
+      "webhook_endpoint" => Stripe.Resources.WebhookEndpoint
     }
   end
 end

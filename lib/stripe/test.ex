@@ -27,7 +27,7 @@ defmodule Stripe.Test do
             params: %{amount: 2000, currency: "usd"}
           )
 
-        assert data["id"] == "ch_123"
+        assert data.id == "ch_123"
       end
 
   ## Async Tests

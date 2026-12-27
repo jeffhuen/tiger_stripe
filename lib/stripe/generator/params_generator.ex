@@ -41,10 +41,8 @@ defmodule Stripe.Generator.ParamsGenerator do
       end
 
     if params_schema do
-      # Use resolved service class unless explicitly overridden.
-      params_class = resolve_params_class(op)
       package = op.service_package || resource.package
-      module = Naming.params_module(params_class, package, op.method_name)
+      module = Naming.params_module(op.service_class, package, op.method_name)
       path = Naming.module_to_path(module)
       content = generate_params_module(module, params_schema)
       [{path, content}]
@@ -122,7 +120,4 @@ defmodule Stripe.Generator.ParamsGenerator do
       }
     end)
   end
-
-  # When params_overrides() gains entries, match here like resolve_service/2.
-  defp resolve_params_class(op), do: op.service_class
 end

@@ -131,15 +131,27 @@ if reading times out, `413` if it is over 8 MB, otherwise `400`.
 
 ## V2 Events
 
-An event destination can send thin events, also called V2 events. They name the object
-that changed but do not contain it. `construct_event/4` and `WebhookPlug` return each one
-as the struct of its type:
+An event destination can send thin events, also called V2 events. `construct_event/4` and
+`WebhookPlug` return each one as the struct of its type.
+
+A thin event says what happened and to which object, but its `data` and `changes` are
+`nil`. Fetch what you need:
 
 ```elixir
-alias Stripe.Events.V1BillingMeterErrorReportTriggeredEvent, as: MeterError
+alias Stripe.Events.V1BillingMeterErrorReportTriggeredEvent
+alias Stripe.Services.V2.Core.EventService
 
-def handle_event(%MeterError{} = event, client) do
-  {:ok, meter} = MeterError.fetch_related_object(event, client)
+def handle_event(%V1BillingMeterErrorReportTriggeredEvent{} = event, client) do
+  # The object that the event is about, as it is now
+  {:ok, meter} = Stripe.Events.fetch_related_object(event, client)
+
+  # The event with its data
+  {:ok, event} =
+    EventService.retrieve(client, event.id, %{},
+      stripe_account: nil,
+      stripe_context: event.context
+    )
+
   Logger.warning("#{event.data.reason.error_count} errors on #{meter.display_name}")
 end
 ```

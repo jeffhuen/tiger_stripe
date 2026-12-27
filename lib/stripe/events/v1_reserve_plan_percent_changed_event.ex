@@ -13,6 +13,7 @@ defmodule Stripe.Events.V1ReservePlanPercentChangedEvent do
     :livemode,
     :object,
     :reason,
+    :related_object,
     :snapshot_event,
     :type
   ]

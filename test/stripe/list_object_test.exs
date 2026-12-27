@@ -643,7 +643,7 @@ defmodule Stripe.ListObjectTest do
       # The params are part of the page's address: with limit=1 the first page repeats.
       for {params, items} <- [{%{limit: 1}, ["id_1"]}, {%{}, ["id_1", "id_1"]}] do
         {:ok, first} =
-          Stripe.Client.request(client, :get, "/v2/x", api_mode: :v2, params: params)
+          Stripe.Client.request(client, :get, "/v2/x", params: params)
 
         assert {^items, _error} =
                  first |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
@@ -659,7 +659,7 @@ defmodule Stripe.ListObjectTest do
       client = stub_responses([page.("id_1", path), page.("id_2", nil)])
 
       {:ok, first} =
-        Stripe.Client.request(client, :get, path, api_mode: :v2, params: %{page: "one"})
+        Stripe.Client.request(client, :get, path, params: %{page: "one"})
 
       items = first |> V2.ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
 
@@ -698,7 +698,6 @@ defmodule Stripe.ListObjectTest do
 
       {:ok, page} =
         Stripe.Client.request(client, :get, "/v2/core/accounts",
-          api_mode: :v2,
           params: %{limit: 1, applied_configurations: ["customer", "merchant"]},
           stripe_context: "ctx_1"
         )
@@ -754,7 +753,11 @@ defmodule Stripe.ListObjectTest do
       client = Stripe.Test.client("sk_test_123")
       items = page |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
 
-      assert [_, _, _] = items
+      alias Stripe.Resources.V2.Billing.MeterEvent
+
+      assert [%MeterEvent{}, %MeterEvent{identifier: "id_2"}, %MeterEvent{identifier: "id_3"}] =
+               items
+
       assert Process.get(:page_call) == 2
     end
   end

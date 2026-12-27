@@ -1,7 +1,8 @@
 defmodule Stripe.DeserializerSpecTest do
   @moduledoc """
   Checks the deserializer against the whole OpenAPI spec: every field that the spec
-  describes must be on the deserialized result, under an atom key.
+  describes must be on the deserialized result, under an atom key, and every object with a
+  name must have the struct of that name.
 
   The test starts at the response of every operation and at every schema that names an
   object. It follows all fields, lists, dictionaries, and union variants from there. At
@@ -13,7 +14,7 @@ defmodule Stripe.DeserializerSpecTest do
   """
   use ExUnit.Case, async: true
 
-  alias Stripe.{Deserializer, ObjectTypes}
+  alias Stripe.{Deserializer, EventTypes, ObjectTypes}
 
   @spec_path "priv/openapi/spec3.sdk.json"
 
@@ -29,8 +30,7 @@ defmodule Stripe.DeserializerSpecTest do
   end
 
   test "every object name in the spec has a struct", %{schemas: schemas} do
-    registered =
-      Map.merge(ObjectTypes.object_name_to_module(), ObjectTypes.v2_object_name_to_module())
+    registered = ObjectTypes.object_name_to_module()
 
     unregistered =
       for {id, schema} <- schemas,
@@ -57,24 +57,17 @@ defmodule Stripe.DeserializerSpecTest do
         {method, %{"responses" => %{"200" => %{"content" => content}}}} <- methods,
         response = content["application/json"]["schema"],
         {schema, []} <- object_variants(response, schemas) do
-      root("#{String.upcase(method)} #{path}", schema, api_mode(path))
+      root("#{String.upcase(method)} #{path}", schema)
     end
   end
 
   defp object_roots(schemas) do
-    v2 = ObjectTypes.v2_object_name_to_module()
-
-    for {id, schema} <- Enum.sort(schemas), name = object_name(schema, schemas) do
-      root(id, schema, if(is_map_key(v2, name), do: :v2, else: :v1))
-    end
+    for {id, schema} <- Enum.sort(schemas), object_name(schema, schemas), do: root(id, schema)
   end
 
-  defp root(label, schema, api_mode) do
-    %{schema: schema, wrap: & &1, path: [], label: label, api_mode: api_mode, scope: []}
+  defp root(label, schema) do
+    %{schema: schema, wrap: & &1, path: [], label: label, scope: []}
   end
-
-  defp api_mode("/v2/" <> _), do: :v2
-  defp api_mode(_path), do: :v1
 
   # Level by level, so that every combination is reached on its shortest path.
   defp walk([], _schemas, lost, visited), do: {lost, visited}
@@ -89,16 +82,16 @@ defmodule Stripe.DeserializerSpecTest do
   defp visit(node, schemas, {lost, visited}) do
     properties = properties(node.schema, schemas)
     probe = probe(node.schema, properties, schemas)
-    response = Deserializer.cast(node.wrap.(probe), api_mode: node.api_mode)
+    response = Deserializer.cast(node.wrap.(probe))
 
     case fetch_path(response, node.path) do
       :error ->
         {[], {["#{node.label}: not readable in the result" | lost], visited}}
 
       {:ok, result} ->
-        lost_here = lost_fields(node, probe, result)
+        lost_here = wrong_struct(node, probe, result) ++ lost_fields(node, probe, result)
         scope = scope(node, result)
-        key = {node.api_mode, scope, node.schema}
+        key = {scope, node.schema}
 
         # A cycle (the same schema was cast the same way before), or already reported.
         if key in visited or lost_here != [],
@@ -110,6 +103,24 @@ defmodule Stripe.DeserializerSpecTest do
   # What decides how the fields below are cast: the struct they are in and the path since.
   defp scope(_node, %module{}), do: [module]
   defp scope(node, _result), do: node.scope
+
+  defp wrong_struct(node, probe, result) do
+    expected =
+      case probe do
+        %{"object" => "v2.core.event", "type" => type} ->
+          Map.get(EventTypes.event_type_to_module(), type, Stripe.Resources.V2.Core.Event)
+
+        %{"object" => name} ->
+          ObjectTypes.object_name_to_module()[name]
+
+        _ ->
+          nil
+      end
+
+    if expected in [nil, is_struct(result) && result.__struct__],
+      do: [],
+      else: ["#{node.label} (cast to #{type_name(result)}, not to #{inspect(expected)})"]
+  end
 
   # A response without an object name has no struct, so it stays as Stripe sent it.
   defp lost_fields(%{path: []}, probe, probe), do: []
@@ -147,16 +158,13 @@ defmodule Stripe.DeserializerSpecTest do
 
     marks =
       Map.new(properties, fn {name, property} ->
-        case deref(property, schemas) do
-          %{"type" => "array"} ->
-            {name, ["probe:#{name}"]}
+        property = deref(property, schemas)
 
-          %{"type" => "object"} = map
-          when not is_map_key(map, "properties") and not (event_data? and name == "object") ->
-            {name, if(object_variants(map, schemas) == [], do: @lookalike, else: "probe:#{name}")}
-
-          _ ->
-            {name, "probe:#{name}"}
+        cond do
+          property["type"] == "array" -> {name, ["probe:#{name}"]}
+          event_data? and name == "object" -> {name, "probe:#{name}"}
+          free_form?(property, schemas) -> {name, @lookalike}
+          true -> {name, "probe:#{name}"}
         end
       end)
 
@@ -164,6 +172,13 @@ defmodule Stripe.DeserializerSpecTest do
     marks = Map.merge(marks, Map.take(schema["x-stripeEvent"] || %{}, ["type"]))
     if name = object_name(schema, schemas), do: Map.put(marks, "object", name), else: marks
   end
+
+  defp free_form?(%{"type" => "object"} = schema, schemas) do
+    (schema["properties"] || %{}) == %{} and not is_map_key(schema, "x-stripeResource") and
+      object_variants(Map.delete(schema, "properties"), schemas) == []
+  end
+
+  defp free_form?(_schema, _schemas), do: false
 
   defp object_name(schema, schemas) do
     case properties(schema, schemas) do

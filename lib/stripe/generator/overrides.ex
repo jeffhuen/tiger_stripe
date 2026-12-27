@@ -191,13 +191,6 @@ defmodule Stripe.Generator.Overrides do
 
   def operation_overrides, do: @operation_overrides
 
-  # Override params module prefix for specific operations.
-  # Key: {http_method_string, path}
-  # Value: %{params_class: "NewParamsPrefix", reason: "...", ruby: "..."}
-  @params_overrides %{}
-
-  def params_overrides, do: @params_overrides
-
   # ---------------------------------------------------------------------------
   # Field overrides: add or replace properties on a resource.
   #
@@ -226,9 +219,4 @@ defmodule Stripe.Generator.Overrides do
   }
 
   def field_overrides, do: @field_overrides
-
-  # Schemas to skip entirely.
-  @skip_schemas MapSet.new([])
-
-  def skip_schemas, do: @skip_schemas
 end

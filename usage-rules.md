@@ -140,13 +140,15 @@ case invoice_line.period do
 end
 ```
 
-Every field that Stripe documents has an atom key, at every level. A key stays a
-**string** when it is data or when this SDK version does not know it:
+Every field that Stripe documents has an atom key, at every level. If Stripe leaves the
+field out, its value is `nil`. A key stays a **string** when it is data:
 
-- keys that a user or Stripe chose, such as in `metadata`, `previous_attributes`, and
-  `next_action.use_stripe_sdk`
+- keys that Stripe does not document, such as in `metadata`, `previous_attributes`,
+  `next_action.use_stripe_sdk`, and `data` of most V2 events
 - a currency or country, as in `price.currency_options["eur"].unit_amount`
-- a field, object type, or event type that is newer than the SDK
+
+A field that is newer than the SDK keeps its string key in a nested map. A struct leaves it
+out.
 
 ## Deleted objects
 

@@ -3,6 +3,7 @@ defmodule Stripe.Generator.ServiceGenerator do
 
   alias Stripe.Generator.DocFormatter
   alias Stripe.Generator.Naming
+  alias Stripe.Generator.RegistryGenerator
 
   @file_header "# File generated from our OpenAPI spec"
   @deep_v2_namespace_packages [
@@ -19,7 +20,7 @@ defmodule Stripe.Generator.ServiceGenerator do
     services = group_operations(spec.resources)
     path_specs = spec.path_specs
     resource_docs = spec.resource_docs
-    object_map = build_object_map(spec.resources)
+    object_map = RegistryGenerator.object_modules(spec.resources)
 
     service_files =
       Enum.flat_map(services, &generate_service(&1, path_specs, resource_docs, object_map))
@@ -65,15 +66,6 @@ defmodule Stripe.Generator.ServiceGenerator do
       }
     end)
     |> Enum.sort_by(fn s -> {s.package, s.class_name} end)
-  end
-
-  # Builds `object_name => resource module`, mirroring Stripe.ObjectTypes, so
-  # operation return types resolve to the struct the deserializer actually
-  # produces (keyed on the response's `"object"` field).
-  defp build_object_map(resources) do
-    resources
-    |> Enum.filter(fn r -> r.is_primary && r.object_name != nil end)
-    |> Map.new(fn r -> {r.object_name, Naming.resource_module(r.class_name, r.package)} end)
   end
 
   # -- Generate individual service modules ------------------------------------

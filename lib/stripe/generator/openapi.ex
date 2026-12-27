@@ -85,8 +85,6 @@ defmodule Stripe.Generator.OpenAPI do
     override_fields = Map.get(Overrides.field_overrides(), schema_id, %{})
     properties = merge_field_overrides(properties, override_fields)
 
-    required = schema["required"] || []
-
     operations =
       (schema["x-stripeOperations"] || [])
       |> Enum.filter(fn op -> op["method_on"] == "service" end)
@@ -102,28 +100,31 @@ defmodule Stripe.Generator.OpenAPI do
       title: schema["title"],
       description: schema["description"],
       properties: Enum.sort_by(properties, & &1.name),
-      required: MapSet.new(required),
       expandable_fields: Enum.sort(expandable_fields),
-      has_collection: resource_meta["has_collection_class"] == true,
-      has_search_result: resource_meta["has_search_result_class"] == true,
       operations: operations,
       inner_types: inner_types,
-      is_union: union?(schema),
+      has_struct: not union?(schema) and not variant?(schema_id, schema),
       is_primary: false
     }
   end
 
   # The value of the `object` field, by which the deserializer finds the struct. A shape
-  # that is only part of an object, such as `address`, has none. Neither has a variant
-  # such as `deleted_invoice`: the name in its `object` field is that of `invoice`.
+  # that is only part of an object, such as `address`, has none.
   defp object_name(schema_id, schema) do
-    name = schema["x-resourceId"] || schema_id
-    if get_in(schema, ["properties", "object", "enum"]) == [name], do: name
+    if not variant?(schema_id, schema), do: object_field(schema)
   end
 
+  # `deleted_invoice` describes an `invoice` too: its `object` field says so. The struct of
+  # the invoice has the fields of both.
+  defp variant?(schema_id, schema) do
+    object_field(schema) not in [nil, schema["x-resourceId"] || schema_id]
+  end
+
+  defp object_field(%{"properties" => %{"object" => %{"enum" => [name]}}}), do: name
+  defp object_field(_schema), do: nil
+
   # A schema such as `payment_source` only lists the types it can be: a card, a bank
-  # account, and more. It has no fields, so a response must not be cast to its struct.
-  # Without a declared module, the deserializer goes by the object name in the data.
+  # account, and more. The object name in the data decides which one it is.
   defp union?(schema) do
     is_list(schema["anyOf"] || schema["oneOf"]) and (schema["properties"] || %{}) == %{}
   end
@@ -150,13 +151,16 @@ defmodule Stripe.Generator.OpenAPI do
   defp put_object_properties(resource, properties_by_object, schema_index) do
     known = MapSet.new(resource.properties, & &1.name)
 
-    added =
-      for {name, [first | _] = field_schemas} <-
-            Map.get(properties_by_object, resource.object_name, %{}),
-          name not in known do
-        %{
+    for {name, [first | _] = field_schemas} <-
+          Map.get(properties_by_object, resource.object_name, %{}),
+        name not in known,
+        reduce: resource do
+      resource ->
+        {type, inner_types} = shared_type(name, field_schemas, schema_index)
+
+        property = %{
           name: name,
-          type: shared_scalar_type(name, field_schemas, schema_index),
+          type: type,
           description: first["description"],
           enum: field_schemas |> Enum.map(& &1["enum"]) |> Enum.reduce(&merge_enums(&2, &1)),
           format: nil,
@@ -164,19 +168,26 @@ defmodule Stripe.Generator.OpenAPI do
           max_length: nil,
           deprecated: false
         }
-      end
 
-    %{resource | properties: Enum.sort_by(added ++ resource.properties, & &1.name)}
+        %{
+          resource
+          | properties: Enum.sort_by([property | resource.properties], & &1.name),
+            inner_types: Map.merge(resource.inner_types, inner_types)
+        }
+    end
   end
 
-  # An object is typed as free-form, so that it stays as Stripe sent it: the `data` of an
-  # event has other fields for each event type.
-  defp shared_scalar_type(name, field_schemas, schema_index) do
-    types = Enum.map(field_schemas, &elem(resolve_type(name, &1, schema_index), 0))
-
-    case Enum.uniq(types) do
-      [type] when type in [:string, :integer, :float, :boolean] -> type
-      _ -> :map
+  # The `related_object` of an event has the same fields for each event type, but `data`
+  # does not. Such a field is free-form, so that it stays as Stripe sent it.
+  defp shared_type(name, field_schemas, schema_index) do
+    field_schemas
+    |> Enum.map(&resolve_type(name, &1, schema_index))
+    |> Enum.uniq_by(fn {type, inner_types} ->
+      {type, for({_name, inner} <- inner_types, p <- inner.properties, do: {p.name, p.type})}
+    end)
+    |> case do
+      [shared] -> shared
+      _ -> {:map, %{}}
     end
   end
 
@@ -193,7 +204,6 @@ defmodule Stripe.Generator.OpenAPI do
     |> Enum.sort_by(& &1.schema_id)
     |> Enum.group_by(fn r -> {r.class_name, r.package} end)
     |> Enum.flat_map(fn {_key, group} ->
-      # Prefer: schema_id == resource_id, then has operations, then has object prop
       canonical =
         Enum.find(group, fn r -> r.resource_id != nil && r.schema_id == r.resource_id end) ||
           Enum.find(group, fn r -> r.operations != [] end) ||
@@ -273,10 +283,8 @@ defmodule Stripe.Generator.OpenAPI do
 
   defp apply_overrides(resources) do
     operation_overrides = Overrides.operation_overrides()
-    skip_schemas = Overrides.skip_schemas()
 
     resources
-    |> Enum.reject(fn resource -> resource.schema_id in skip_schemas end)
     |> Enum.map(fn resource ->
       updated_operations =
         Enum.map(resource.operations, fn op ->
@@ -686,7 +694,6 @@ defmodule Stripe.Generator.OpenAPI do
 
     %{
       method_name: op["method_name"],
-      method_type: op["method_type"],
       http_method: String.to_existing_atom(op["operation"]),
       path: path,
       path_params: path_params,
@@ -794,12 +801,10 @@ defmodule Stripe.Generator.OpenAPI do
     |> Enum.map(fn {_k, v} ->
       event_type = get_in(v, ["x-stripeEvent", "type"])
       kind = get_in(v, ["x-stripeEvent", "kind"])
-      data_schema_raw = v["properties"]["object"] || %{}
       {properties, inner_types} = extract_properties(v, schemas)
 
       {event_type,
        %{
-         data_ref: data_schema_raw["$ref"],
          kind: kind,
          description: v["description"],
          properties: Enum.sort_by(properties, & &1.name),

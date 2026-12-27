@@ -111,36 +111,42 @@ defmodule Stripe.EventModulesTest do
 
       assert Map.has_key?(data, "reason")
     end
-
-    test "does not export fetch_related_object" do
-      refute function_exported?(V1BillingMeterNoMeterFoundEvent, :fetch_related_object, 2)
-    end
   end
 
   describe "fetch_related_object/2" do
-    test "returns the related object as its struct, in the context of the event" do
+    test "returns the object in the account of the event, not in that of the client" do
       test_pid = self()
 
       client =
         Stripe.client("sk_test_123",
-          transport: fn request ->
-            send(test_pid, {:request, request})
+          stripe_account: "acct_other",
+          stripe_context: "ctx_other",
+          transport: fn %{headers: headers} ->
+            send(test_pid, {:headers, Map.new(headers)})
             {200, [], ~s({"object": "v2.core.account", "id": "acct_1"})}
           end
         )
 
-      event = %V2CoreAccountCreatedEvent{
-        context: "acct_platform",
-        related_object: %{id: "acct_1", type: "v2.core.account", url: "/v2/core/accounts/acct_1"}
-      }
+      related = %{id: "acct_1", type: "v2.core.account", url: "/v2/core/accounts/acct_1"}
 
-      assert {:ok, %Stripe.Resources.V2.Core.Account{id: "acct_1"}} =
-               V2CoreAccountCreatedEvent.fetch_related_object(event, client)
+      for context <- ["ctx_event", nil],
+          event <- [%V2CoreAccountCreatedEvent{}, %Stripe.Resources.V2.Core.Event{}] do
+        event = %{event | context: context, related_object: related}
 
-      assert_received {:request,
-                       %{url: "https://api.stripe.com/v2/core/accounts/acct_1"} = request}
+        assert {:ok, %Stripe.Resources.V2.Core.Account{id: "acct_1"}} =
+                 Stripe.Events.fetch_related_object(event, client)
 
-      assert {"stripe-context", "acct_platform"} in request.headers
+        assert_received {:headers, headers}
+        assert headers["stripe-context"] == context
+        refute is_map_key(headers, "stripe-account")
+      end
+    end
+
+    test "every event can be asked for its related object" do
+      for {type, module} <- Stripe.EventTypes.event_type_to_module() do
+        assert %{context: nil, related_object: nil} = struct(module)
+        assert module.lookup_type() == type
+      end
     end
   end
 

@@ -7,9 +7,9 @@ Request params do not change. Neither does the Stripe API version.
 
 ## Use atom keys in lists and dictionaries
 
-The compiler does not find old code: `entry["amount"]` returns `nil`, and a match on
-`%{"amount" => amount}` fails at runtime. Search your code for the fields in the table
-below, then change the keys of their items.
+The compiler does not find old code. `entry["amount"]` returns `nil`, or raises if the
+entry is now a struct. A match on `%{"amount" => amount}` no longer matches. Search your
+code for the fields in the table below, then change the keys of their items.
 
 ```elixir
 # 0.5
@@ -27,18 +27,37 @@ This goes for everything inside the items too. An expanded object in an item is 
 struct. For example, `tax_rate` in `invoice.total_taxes` can be a
 `Stripe.Resources.TaxRate`.
 
-Keys that are data stay strings:
+A documented field that Stripe leaves out is now there with the value `nil`. Check the
+value, not the key:
+
+```elixir
+# 0.5
+Map.get(option, "tiers", [])
+match?(%{"aba" => _}, address)
+
+# 0.6
+option.tiers || []
+match?(%{aba: %{}}, address)
+```
+
+Keys that are data stay strings, and so does everything in `metadata` and in
+`previous_attributes`:
 
 ```elixir
 price.currency_options["eur"].unit_amount
 subscription.metadata["plan"]
+event.data.previous_attributes["custom_fields"]
 ```
+
+The table also applies to `event.data.object` of a V1 event.
 
 | Struct in `Stripe.Resources` | Fields |
 |---|---|
+| `AbaToggleSettings` | `status_details` |
 | `Balance` | `available`, `connect_reserved`, `instant_available`, `pending` |
 | `BalanceTransaction` | `fee_details` |
 | `BankTransfer` | `financial_addresses` |
+| `Billing.CreditBalanceSummary` | `balances` |
 | `Checkout.Session` | `custom_fields`, `discounts`, `optional_items`, `shipping_options` |
 | `Climate.Order` | `delivery_details` |
 | `Climate.Product` | `current_prices_per_metric_ton` |
@@ -47,12 +66,14 @@ subscription.metadata["plan"]
 | `CreditNote` | `discount_amounts`, `pretax_credit_amounts`, `refunds`, `total_taxes` |
 | `CreditNoteLineItem` | `discount_amounts`, `pretax_credit_amounts`, `taxes` |
 | `FinancialConnections.Account` | `account_numbers` |
+| `InboundAchToggleSettings` | `status_details` |
 | `Invoice` | `custom_fields`, `customer_tax_ids`, `total_discount_amounts`, `total_pretax_credit_amounts`, `total_taxes` |
 | `InvoiceItem` | `invoicing_rules` |
 | `InvoiceLineItem` | `discount_amounts`, `pretax_credit_amounts`, `taxes` |
 | `Issuing.Authorization` | `fraud_challenges`, `request_history` |
 | `LineItem` | `discounts`, `taxes` |
 | `NextActionDisplayBankTransferInstructions` | `financial_addresses` |
+| `OutboundAchToggleSettings` | `status_details` |
 | `PaymentLink` | `custom_fields`, `optional_items`, `shipping_options` |
 | `Plan` | `tiers` |
 | `Price` | `currency_options`, `tiers` |
@@ -65,11 +86,14 @@ subscription.metadata["plan"]
 | `Tax.Calculation` | `tax_breakdown` |
 | `Tax.CalculationLineItem` | `tax_breakdown` |
 | `Terminal.DeployPlan` | `activated_rollout_stages`, `install_deploy_statuses`, `uninstall_deploy_statuses` |
+| `ToggleSettings` | `status_details` |
 | `Treasury.FinancialAccount` | `financial_addresses` |
 | `V2.Core.AccountPerson` | `additional_addresses`, `additional_names`, `id_numbers` |
 | `V2.MoneyManagement.InboundTransfer` | `transfer_history` |
 | `V2.MoneyManagement.PayoutIntent` | `estimated_fees` |
 | `V2.MoneyManagement.PayoutMethodsBankAccountSpec` | `countries` |
+
+The `ToggleSettings` structs are in `Stripe.Resources.Treasury.FinancialAccountFeatures`.
 
 If you store responses as JSON and read them back without
 `Stripe.Deserializer.from_json/1`, that code keeps its string keys.
@@ -77,13 +101,13 @@ If you store responses as JSON and read them back without
 ## Match the struct of a V2 event
 
 A V2 event is now the struct of its type, such as
-`Stripe.Events.V2CoreAccountCreatedEvent`. Its `data`, `changes`, `reason`, and
-`related_object` have atom keys.
+`Stripe.Events.V2CoreAccountCreatedEvent`. Fields that Stripe documents have atom keys,
+such as those of `reason` and `related_object`.
 
 | Source | 0.5 | 0.6 |
 |---|---|---|
 | `Stripe.Webhook.construct_event/4`, `Stripe.WebhookPlug` | a map with string keys | the struct of its type |
-| `Stripe.Services.V2.Core.EventService` | `Stripe.Resources.V2.Core.Event` | the struct of its type |
+| `Stripe.Services.V2.Core.EventService`, `EventDestinationService.ping/4` | `Stripe.Resources.V2.Core.Event` | the struct of its type |
 
 ```elixir
 # 0.5
@@ -93,19 +117,46 @@ A V2 event is now the struct of its type, such as
 %{type: "v2.core.account.created", related_object: %{id: id}} = event
 ```
 
-An event of a type that this version does not know is a `Stripe.Resources.V2.Core.Event`.
-Its `data` keeps string keys. It replaces `Stripe.Events.UnknownEventNotification`, which
-is removed.
+Stripe does not document the content of `data` and `changes` for most types. It keeps its
+string keys, such as in `event.changes.before["name"]`.
 
-V1 events, whose `object` is `"event"`, do not change.
+An event of a type that this version does not know is a `Stripe.Resources.V2.Core.Event`.
+It replaces `Stripe.Events.UnknownEventNotification`, which is removed. Its `data` and
+`changes` keep string keys.
+
+To fetch the object that an event is about, call `Stripe.Events.fetch_related_object/2`. It
+works for every V2 event and replaces the function of the same name in each event module:
+
+```elixir
+# 0.5
+Stripe.Events.V2CoreAccountCreatedEvent.fetch_related_object(event, client)
+
+# 0.6
+Stripe.Events.fetch_related_object(event, client)
+```
+
+The request now uses only the context of the event. It leaves out the `:stripe_account` and
+`:stripe_context` of the client.
+
+A V1 event stays a `Stripe.Resources.Event`.
 
 ## Expect a receipt from V2 delete calls
 
 V2 delete calls return a `Stripe.V2.DeletedObject` with the fields `id` and `object`.
 Before, they returned the struct of the object with all other fields `nil`.
 
-## Stop calling `object_name/0` on parts of an object
+## Remove what the compiler no longer finds
 
-`object_name/0` is removed from 171 structs that are only a part of an object, such as
-`Stripe.Resources.Address`. It returned a name that Stripe never sends. The compiler warns
-about calls to it.
+These changes give a compiler error or warning if your code is affected:
+
+- 30 structs that no call returns are removed: `Stripe.Resources.PaymentSource`,
+  `ExternalAccount`, `BalanceTransactionSource`, and those whose name starts with
+  `Deleted`. To find out if an object is deleted, check for `deleted: true` on its struct,
+  such as `%Stripe.Resources.Customer{deleted: true}`.
+- `object_name/0` is removed from structs that are only a part of an object, such as
+  `Stripe.Resources.Address`. It returned a name that Stripe never sends.
+- `Stripe.Deserializer.cast/1` and `from_json/1` no longer take options. They recognize a V2
+  object without `api_mode: :v2`.
+
+The `:api_mode` option of `Stripe.Client` is gone too. A path that starts with `/v2/` is a
+V2 request. The client ignores the option, so you can remove it at any time.

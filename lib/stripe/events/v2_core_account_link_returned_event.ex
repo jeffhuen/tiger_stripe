@@ -25,6 +25,7 @@ defmodule Stripe.Events.V2CoreAccountLinkReturnedEvent do
     :livemode,
     :object,
     :reason,
+    :related_object,
     :snapshot_event,
     :type
   ]

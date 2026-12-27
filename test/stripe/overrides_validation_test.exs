@@ -33,20 +33,6 @@ defmodule Stripe.OverridesValidationTest do
                Enum.map_join(stale, "\n", fn {m, p} -> "  #{m} #{p}" end)
     end
 
-    test "all params_overrides keys reference live spec endpoints", %{
-      spec_endpoints: endpoints
-    } do
-      stale =
-        Overrides.params_overrides()
-        |> Map.keys()
-        |> Enum.reject(&MapSet.member?(endpoints, &1))
-        |> Enum.sort()
-
-      assert stale == [],
-             "Stale params override keys (endpoint removed from spec):\n" <>
-               Enum.map_join(stale, "\n", fn {m, p} -> "  #{m} #{p}" end)
-    end
-
     test "operation override values all contain :service_class" do
       missing =
         Overrides.operation_overrides()
@@ -84,34 +70,6 @@ defmodule Stripe.OverridesValidationTest do
 
       assert missing == [],
              "Operation overrides missing :ruby reference:\n" <>
-               Enum.map_join(missing, "\n", fn {m, p} -> "  #{m} #{p}" end)
-    end
-
-    test "every params override has a :reason" do
-      missing =
-        Overrides.params_overrides()
-        |> Enum.reject(fn {_key, value} ->
-          is_binary(value[:reason]) and value[:reason] != ""
-        end)
-        |> Enum.map(fn {key, _} -> key end)
-        |> Enum.sort()
-
-      assert missing == [],
-             "Params overrides missing :reason:\n" <>
-               Enum.map_join(missing, "\n", fn {m, p} -> "  #{m} #{p}" end)
-    end
-
-    test "every params override has a :ruby reference" do
-      missing =
-        Overrides.params_overrides()
-        |> Enum.reject(fn {_key, value} ->
-          is_binary(value[:ruby]) and value[:ruby] != ""
-        end)
-        |> Enum.map(fn {key, _} -> key end)
-        |> Enum.sort()
-
-      assert missing == [],
-             "Params overrides missing :ruby reference:\n" <>
                Enum.map_join(missing, "\n", fn {m, p} -> "  #{m} #{p}" end)
     end
 

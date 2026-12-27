@@ -15,7 +15,7 @@ defmodule Stripe.Generator.ResourceGenerator do
     ref_to_module = NestedFields.ref_to_module(spec.resources)
 
     spec.resources
-    |> Enum.filter(& &1.is_primary)
+    |> Enum.filter(&(&1.is_primary and &1.has_struct))
     |> Enum.map(fn resource ->
       generate_resource(resource, ref_to_module)
     end)

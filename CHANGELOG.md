@@ -13,16 +13,19 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 - **Breaking:** Use atom keys in the items of lists and dictionaries, such as `balance.available`, `invoice.total_taxes`, and `price.currency_options["eur"]`. Every field that Stripe documents now has an atom key. An expanded object in them is now a struct.
 - **Breaking:** Return each V2 event as the struct of its type, such as `Stripe.Events.V2CoreAccountCreatedEvent`. Previously `Stripe.Webhook.construct_event/4` and `Stripe.WebhookPlug` returned a map with string keys, and `Stripe.Services.V2.Core.EventService` a `Stripe.Resources.V2.Core.Event`.
 - **Breaking:** Return a `Stripe.V2.DeletedObject` from V2 delete calls. Previously they returned the struct of the object with all fields but `id` and `object` empty.
-- Treat a request to a path under `/v2/` as a V2 request without `api_mode: :v2`.
+- **Breaking:** Replace `fetch_related_object/2` of each event module with `Stripe.Events.fetch_related_object/2`, which works for every V2 event.
 
 ### Removed
 
-- **Breaking:** Remove `Stripe.Events.UnknownEventNotification`. A V2 event of an unknown type is a `Stripe.Resources.V2.Core.Event`, which keeps all its fields.
+- **Breaking:** Remove the `:api_mode` option. The path of a request decides if it is a V2 request, and `Stripe.Deserializer.cast/1` and `from_json/1` recognize V2 objects by their name.
+- **Breaking:** Remove `Stripe.Events.UnknownEventNotification`. A V2 event of an unknown type is a `Stripe.Resources.V2.Core.Event`.
+- **Breaking:** Remove 30 structs that no call returns: `Stripe.Resources.PaymentSource`, `ExternalAccount`, `BalanceTransactionSource`, and those whose name starts with `Deleted`. A deleted customer is a `Stripe.Resources.Customer` with `deleted: true`.
 - **Breaking:** Remove `object_name/0` from structs that are only a part of an object, such as `Stripe.Resources.Address`. It returned a name that Stripe never sends.
 
 ### Fixed
 
-- Return a struct from `fetch_related_object/2` of an event about a V2 object. Previously it returned a map with string keys.
+- Fetch the related object of an event in the account of the event. Previously the request used the `:stripe_account` and `:stripe_context` of the client, so it could return the object of another account.
+- Return a struct for a related object of the V2 API. Previously it was a map with string keys.
 
 ## [0.5.2] - 2026-12-27
 

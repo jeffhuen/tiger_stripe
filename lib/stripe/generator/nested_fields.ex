@@ -5,11 +5,9 @@ defmodule Stripe.Generator.NestedFields do
 
   @doc """
   Maps the schema id of each resource to its module, for `render/2`.
-
-  A union has no fields of its own, so nothing is cast to its module.
   """
   def ref_to_module(resources) do
-    for r <- resources, not r.is_union, into: %{} do
+    for r <- resources, r.has_struct, into: %{} do
       {r.schema_id, Naming.resource_module(r.class_name, r.package)}
     end
   end
@@ -21,8 +19,8 @@ defmodule Stripe.Generator.NestedFields do
 
     * `%{fields: fields}` - an object that the spec describes; its keys become atoms
     * `{:resource, module}` - an object with a struct of its own
-    * `{:list, metadata}` - a list of either
-    * `{:map, metadata}` - either, under keys that are data, such as a currency
+    * `{:list, metadata}` - a list of any of these
+    * `{:map, metadata}` - any of these under keys that are data, such as a currency
     * `:raw` - an object whose keys the spec does not name, such as `metadata`
     * `:scalar` - anything else; if it is a Stripe object, its object name decides
 
@@ -77,18 +75,6 @@ defmodule Stripe.Generator.NestedFields do
   defp metadata({ref, schema_id}, _inner, ref_to_module) when ref in [:ref, :expandable_ref] do
     case ref_to_module do
       %{^schema_id => module} -> "{:resource, #{inspect(module)}}"
-      _ -> ":scalar"
-    end
-  end
-
-  defp metadata({:union, types}, inner, ref_to_module) do
-    types
-    |> Enum.map(&metadata(&1, inner, ref_to_module))
-    |> Enum.reject(&(&1 == ":scalar"))
-    |> Enum.uniq()
-    |> case do
-      [metadata] -> metadata
-      # None or several: the object name in the data decides.
       _ -> ":scalar"
     end
   end

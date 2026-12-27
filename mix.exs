@@ -69,7 +69,7 @@ defmodule Stripe.MixProject do
       name: "tiger_stripe",
       description:
         "Complete Stripe SDK for Elixir with parity to the official " <>
-          "Ruby SDK. V1+V2 coverage (230 services, 359 resource structs, 610 documented params). " <>
+          "Ruby SDK. V1+V2 coverage (230 services, 329 resource structs, 610 documented params). " <>
           "Per-event modules, Finch HTTP/2, automatic retries, OAuth, webhooks, " <>
           "telemetry, per-client config, streaming pagination.",
       maintainers: ["Jeff Huen"],

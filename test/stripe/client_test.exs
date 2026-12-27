@@ -184,18 +184,17 @@ defmodule Stripe.ClientTest do
     test "V2 POST sends JSON body" do
       Stripe.Test.stub(fn %{method: :post, body: body, headers: headers} ->
         assert List.keyfind(headers, "content-type", 0) == {"content-type", "application/json"}
+        assert List.keymember?(headers, "idempotency-key", 0)
         decoded = JSON.decode!(body)
         assert decoded["amount"] == 2000
         {200, [], ~s({"id": "evt_123"})}
       end)
 
-      client = Stripe.Test.client("sk_test_123")
+      # Without retries, only a V2 POST gets an idempotency key.
+      client = Stripe.Test.client("sk_test_123", max_retries: 0)
 
       {:ok, data} =
-        Client.request(client, :post, "/v2/billing/meter_events",
-          params: %{amount: 2000},
-          api_mode: :v2
-        )
+        Client.request(client, :post, "/v2/billing/meter_events", params: %{amount: 2000})
 
       assert data["id"] == "evt_123"
     end

@@ -13,6 +13,7 @@ defmodule Stripe.Events.V1SourceTransactionSucceededEvent do
     :livemode,
     :object,
     :reason,
+    :related_object,
     :snapshot_event,
     :type
   ]

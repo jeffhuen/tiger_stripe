@@ -48,7 +48,7 @@ defmodule Stripe.Resources.V2.Core.Event do
           "type" => :scalar
         }
       },
-      "related_object" => :raw
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
     }
   end
 end

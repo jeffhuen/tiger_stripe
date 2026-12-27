@@ -20,7 +20,7 @@ connection pooling, automatic retries, request encoding, response
 deserialization, and telemetry.
 
 Together, the full V1 + V2 API surface is covered: 230 service modules,
-359 typed resource structs, 610 documented params modules, webhook signature
+329 typed resource structs, 610 documented params modules, webhook signature
 verification, OAuth, file uploads, streaming responses, and per-event typed
 modules.
 
@@ -195,8 +195,8 @@ client = Stripe.client("sk_test_other_key", max_retries: 5)
   with shallow `@type t` definitions, expandable field support, and nested cast metadata
 - **Documented params** — request parameters have dedicated struct modules with
   shallow `@type t` definitions and `@typedoc` annotations sourced from the OpenAPI spec
-- **Per-event typed modules** — V2 and thin V1 events get dedicated modules
-  with typed data maps and `fetch_related_object/2`
+- **Typed V2 events** — webhooks and the API return each thin event as the struct
+  of its type
 - **Auto-paging pagination** — lazy `Stream`-based iteration for V1 lists,
   search results, and V2 lists
 - **Webhook verification** — HMAC-SHA256 signature verification with
@@ -227,6 +227,7 @@ client = Stripe.client("sk_test_other_key", max_retries: 5)
 - [Igniter Installer](guides/igniter-installer.md) — one-command Phoenix setup (beta)
 - [Webhooks](guides/webhooks.md) — signature verification, WebhookPlug setup, typed event modules
 - [Connect & OAuth](guides/connect-and-oauth.md) — connected accounts, OAuth flow, multi-tenant patterns
+- [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-to-0.6.md) — atom keys in lists and dictionaries, typed V2 events
 - [Migrating from 0.3.x to 0.4.0](guides/migrating-0.3-to-0.4.md) — shallow generated resource and params types
 - [Migrating from 0.2.x to 0.3.0](guides/migrating-0.2-to-0.3.md) — explicit client config, Finch supervision, and test transport changes
 - [Migrating from 0.1.x to 0.2.0](guides/migrating-0.1-to-0.2.md) — breaking changes, audit commands, and upgrade patterns
@@ -255,10 +256,10 @@ bash scripts/diff_ruby.sh
 ### Code Generation
 
 The SDK is auto-generated from Stripe's unified OpenAPI spec (`spec3.sdk.json`)
-via `mix stripe.generate`. The generator produces 1,681 files:
+via `mix stripe.generate`. The generator produces 1,651 files:
 
 - **230 service modules** (229 generated + 1 hand-written `OAuthService`)
-- **359 resource structs** with shallow `@type t`, expandable fields, and nested cast metadata
+- **329 resource structs** with shallow `@type t`, expandable fields, and nested cast metadata
 - **610 params modules** with shallow `@type t` and `@typedoc` field annotations
 - **3 registries** (object types, event types, and the API version)
 - **479 event files** (one struct per V2 event type, and constants)

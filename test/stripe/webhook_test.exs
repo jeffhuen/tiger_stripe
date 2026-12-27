@@ -55,21 +55,25 @@ defmodule Stripe.WebhookTest do
     end
 
     test "constructs a V2 event as the struct of its type" do
+      # The payload of stripe-ruby's v2_event_test.rb. Webhooks leave out `data`.
       payload =
         JSON.encode!(%{
+          id: "evt_234",
           object: "v2.core.event",
-          id: "evt_1",
           type: "v1.billing.meter.error_report_triggered",
-          related_object: %{id: "mtr_1", type: "billing.meter", url: "/v1/billing/meters/mtr_1"},
-          data: %{reason: %{error_count: 1, error_types: [%{code: "no_meter", error_count: 1}]}}
+          created: "2022-02-15T00:27:45.330Z",
+          related_object: %{
+            id: "mtr_123",
+            type: "billing.meter",
+            url: "/v1/billing/meters/mtr_123"
+          }
         })
 
       assert {:ok, %Stripe.Events.V1BillingMeterErrorReportTriggeredEvent{} = event} =
                Webhook.construct_event(payload, generate_header(payload), @secret)
 
-      assert event.id == "evt_1"
-      assert event.related_object.url == "/v1/billing/meters/mtr_1"
-      assert [%{code: "no_meter", error_count: 1}] = event.data.reason.error_types
+      assert %{id: "evt_234", data: nil, related_object: %{url: "/v1/billing/meters/mtr_123"}} =
+               event
     end
 
     test "deserializes event.data.object into typed struct" do
