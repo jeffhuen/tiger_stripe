@@ -650,6 +650,28 @@ defmodule Stripe.ListObjectTest do
       end
     end
 
+    test "tells pages apart by the names and values of their params" do
+      page = fn id, next ->
+        json(%{data: [%{object: "v2.core.event", id: id}], next_page_url: next})
+      end
+
+      stream = fn sent, next ->
+        client = stub_responses([page.("id_1", "/v2/x?" <> next), page.("id_2", nil)])
+        {:ok, first} = Stripe.Client.request(client, :get, "/v2/x?" <> sent, api_mode: :v2)
+        V2.ListObject.auto_paging_stream(first, client)
+      end
+
+      # The same page: another order, and another encoding.
+      for {sent, next} <- [{"page=a&limit=1", "limit=1&page=a"}, {"t%5Bgt%5D=a%2fb", "t[gt]=a/b"}] do
+        assert {["id_1"], _error} = collect_until_raise(stream.(sent, next))
+      end
+
+      # Another page: "?" is part of the value, and repeated params have an order.
+      for {sent, next} <- [{"page=x?a?b", "page=x?b?a"}, {"page=a&page=b", "page=b&page=a"}] do
+        assert ["id_1", "id_2"] = sent |> stream.(next) |> Enum.map(& &1.id)
+      end
+    end
+
     test "follows next_page_url when params overrode the query of the first path" do
       page = fn id, next ->
         json(%{data: [%{object: "v2.core.event", id: id}], next_page_url: next})

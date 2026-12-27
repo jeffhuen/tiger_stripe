@@ -2,6 +2,8 @@ defmodule Stripe.ClientTest do
   use ExUnit.Case, async: true
 
   alias Stripe.Client
+  alias Stripe.Services.QuoteService
+  alias Stripe.Services.V2.Billing.MeterEventStreamService
 
   describe "encode_form_params/1" do
     test "encodes flat params" do
@@ -136,6 +138,17 @@ defmodule Stripe.ClientTest do
   end
 
   describe "request/4 with stubs" do
+    test "services send each operation to its server" do
+      # MultipartTest covers file uploads.
+      client = Stripe.client("sk_test_123", transport: fn %{url: url} -> {200, [], url} end)
+
+      assert QuoteService.pdf(client, "qt_1") ==
+               {:ok, %{"raw" => "https://files.stripe.com/v1/quotes/qt_1/pdf"}}
+
+      assert MeterEventStreamService.create_stream(client, %{"events" => []}) ==
+               {:ok, %{"raw" => "https://meter-events.stripe.com/v2/billing/meter_event_stream"}}
+    end
+
     test "successful GET request" do
       Stripe.Test.stub(fn %{method: :get, url: url} ->
         assert url =~ "/v1/charges/ch_123"

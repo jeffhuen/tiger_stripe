@@ -49,7 +49,6 @@ defmodule Stripe.Generator.ServiceGenerator do
           path_params: op.path_params,
           service_class: op.service_class,
           package: package,
-          base_address: op.base_address,
           api_mode: op.api_mode
         }
       end)
@@ -148,12 +147,12 @@ defmodule Stripe.Generator.ServiceGenerator do
     # Build the path string with interpolation
     path_str = build_path_string(op.path)
 
-    # Build opts for Client.request
-    merge_opts = build_merge_opts(op)
-
     # Look up operation docs from path_specs
     path_key = "#{String.upcase(to_string(op.http_method))} #{op.path}"
     op_spec = Map.get(path_specs, path_key, %{})
+
+    # Build opts for Client.request
+    merge_opts = build_merge_opts(op, op_spec[:base_address])
 
     # @doc
     doc_content = DocFormatter.operation_doc(op_spec[:summary], op_spec[:description])
@@ -203,13 +202,13 @@ defmodule Stripe.Generator.ServiceGenerator do
     end
   end
 
-  defp build_merge_opts(op) do
+  defp build_merge_opts(op, base_address) do
     extra_opts = []
     extra_opts = if op.api_mode == :v2, do: extra_opts ++ ["api_mode: :v2"], else: extra_opts
 
     extra_opts =
-      if op.base_address && op.base_address != "api" do
-        extra_opts ++ ["base_address: :#{op.base_address}"]
+      if base_address do
+        extra_opts ++ ["base_address: #{inspect(base_address)}"]
       else
         extra_opts
       end

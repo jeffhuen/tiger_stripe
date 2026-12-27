@@ -722,7 +722,6 @@ defmodule Stripe.Generator.OpenAPI do
       path_params: path_params,
       service_class: service_class,
       service_package: nil,
-      base_address: op["base_address"],
       api_mode: if(String.starts_with?(path, "/v2"), do: :v2, else: :v1)
     }
   end
@@ -734,6 +733,12 @@ defmodule Stripe.Generator.OpenAPI do
   end
 
   # -- Path Spec Parsing (for params generation) ------------------------------
+
+  # The servers that the spec names for single operations, as :base_address options.
+  @base_addresses %{
+    "https://files.stripe.com/" => :files,
+    "https://meter-events.stripe.com/" => :meter_events
+  }
 
   defp parse_paths(paths, schemas) do
     paths
@@ -754,12 +759,17 @@ defmodule Stripe.Generator.OpenAPI do
            summary: spec["summary"],
            description: spec["description"],
            deprecated: spec["deprecated"] == true,
+           base_address: base_address(spec["servers"] || methods["servers"]),
            response_object: extract_response_object(spec, schemas)
          }}
       end)
     end)
     |> Map.new()
   end
+
+  # A server that is not in the map must be added to it, and to Stripe.Client.
+  defp base_address(nil), do: nil
+  defp base_address([%{"url" => url}]), do: Map.fetch!(@base_addresses, url)
 
   # Resolves the object name of an operation's 200 response, used to type the
   # generated `@spec`. Returns a Stripe object name (e.g. `"customer"`),

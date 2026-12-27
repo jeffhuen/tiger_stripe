@@ -34,7 +34,7 @@ Add `tiger_stripe` to your dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:tiger_stripe, "~> 0.5.2"}
+    {:tiger_stripe, "~> 0.5.3"}
   ]
 end
 ```
@@ -263,7 +263,7 @@ File params are automatically detected and encoded as multipart:
 ```elixir
 {:ok, file} = Stripe.Services.FileService.create(client, %{
   "purpose" => "dispute_evidence",
-  "file" => %Stripe.Multipart.FilePath{path: "/path/to/receipt.pdf"}
+  "file" => %{path: "/path/to/receipt.pdf"}
 })
 ```
 
@@ -278,7 +278,8 @@ For large responses or server-sent events:
       {:data, chunk}, acc -> [chunk | acc]
       _other, acc -> acc
     end,
-    []
+    [],
+    base_address: :files
   )
 
 body = chunks |> Enum.reverse() |> IO.iodata_to_binary()

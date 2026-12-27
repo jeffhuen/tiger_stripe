@@ -186,12 +186,13 @@ delete calls only return the `id` and `object`.
 
 ## File uploads
 
-Use `%Stripe.Multipart.FilePath{}` for file params:
+Pass a map with the `path` of the file, or with its `content` and `filename`. Unlike other
+params, this map needs atom keys:
 
 ```elixir
 Stripe.Services.FileService.create(client, %{
   "purpose" => "dispute_evidence",
-  "file" => %Stripe.Multipart.FilePath{path: "/path/to/file.pdf"}
+  "file" => %{path: "/path/to/file.pdf"}
 })
 ```
 
