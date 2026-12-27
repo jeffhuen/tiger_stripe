@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-27
 
 _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-to-0.6.md)._
 
@@ -24,11 +24,16 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 
 ### Fixed
 
-- Send file uploads, quote PDFs, and meter event streams to the servers that Stripe has for them, `files.stripe.com` and `meter-events.stripe.com`. Previously `FileService.create/3`, `QuoteService.pdf/4`, and `MeterEventStreamService.create_stream/3` sent them to `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base` and `:meter_events_base`.
-- Correct the examples for file uploads in the docs. They used a struct that does not exist. Pass `%{path: path}`.
 - Fetch the related object of an event in the account of the event. Previously the request used the `:stripe_account` and `:stripe_context` of the client, so it could return the object of another account.
 - Return a struct for a related object of the V2 API. Previously it was a map with string keys.
+
+## [0.5.3] - 2026-12-27
+
+### Fixed
+
+- Send file uploads, quote PDFs, and meter event streams to the servers that Stripe has for them, `files.stripe.com` and `meter-events.stripe.com`. Previously `FileService.create/3`, `QuoteService.pdf/4`, and `MeterEventStreamService.create_stream/3` sent them to `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base` and `:meter_events_base`.
 - Compare the decoded params of two list pages to find a page that leads back to itself. Previously a `?` in a value or a repeated param could make two different pages look the same.
+- Correct the examples for file uploads in the docs. They used a struct that does not exist. Pass `%{path: path}`.
 
 ## [0.5.2] - 2026-12-27
 
@@ -267,6 +272,8 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 - Add telemetry events for request lifecycle observability
 - Add Finch HTTP client with connection pooling (Mint + NimblePool)
 
+[0.6.0]: https://github.com/jeffhuen/tiger_stripe/compare/v0.5.3...v0.6.0
+[0.5.3]: https://github.com/jeffhuen/tiger_stripe/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/jeffhuen/tiger_stripe/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/jeffhuen/tiger_stripe/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jeffhuen/tiger_stripe/compare/v0.4.1...v0.5.0
