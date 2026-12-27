@@ -93,7 +93,8 @@ The table also applies to `event.data.object` of a V1 event.
 | `V2.MoneyManagement.PayoutIntent` | `estimated_fees` |
 | `V2.MoneyManagement.PayoutMethodsBankAccountSpec` | `countries` |
 
-The `ToggleSettings` structs are in `Stripe.Resources.Treasury.FinancialAccountFeatures`.
+The `ToggleSettings` structs are the values of fields in
+`Stripe.Resources.Treasury.FinancialAccountFeatures`.
 
 If you store responses as JSON and read them back without
 `Stripe.Deserializer.from_json/1`, that code keeps its string keys.

@@ -27,7 +27,11 @@ defmodule Stripe do
       `Stripe.ApiVersion.current/0`, the version this SDK was generated against; pass
       `nil` to use your account's default version)
     * `:stripe_account` - Default connected account ID (Stripe Connect)
+    * `:stripe_context` - Default `Stripe-Context`
     * `:client_id` - OAuth client ID
+    * `:api_base`, `:uploads_base`, `:connect_base`, `:meter_events_base` - Base URLs, for a
+      proxy or a mock (default: the servers of Stripe). A service uses the one that its
+      endpoint needs
     * `:max_retries` - Maximum retry attempts (default: 2)
     * `:open_timeout` - Has no effect. The connection timeout belongs to the Finch pool;
       set it with `child_spec/1`

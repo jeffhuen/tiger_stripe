@@ -572,6 +572,13 @@ defmodule Stripe.DeserializerTest do
       assert result.livemode == false
     end
 
+    test "from_json/1 restores the receipt of a V2 delete call" do
+      receipt = %Stripe.V2.DeletedObject{id: "ed_1", object: "v2.core.event_destination"}
+      json = receipt |> Map.from_struct() |> JSON.encode!()
+
+      assert Deserializer.from_json(json) == {:ok, receipt}
+    end
+
     test "a V2 event of an unknown type keeps its data as Stripe sent it" do
       data = %{"object" => "billing.meter", "reason" => %{"object" => "customer", "count" => 3}}
 

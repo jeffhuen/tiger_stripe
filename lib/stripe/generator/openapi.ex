@@ -736,7 +736,7 @@ defmodule Stripe.Generator.OpenAPI do
            summary: spec["summary"],
            description: spec["description"],
            deprecated: spec["deprecated"] == true,
-           base_address: base_address(spec["servers"]),
+           base_address: base_address(spec["servers"] || methods["servers"]),
            response_object: extract_response_object(spec, schemas)
          }}
       end)

@@ -127,7 +127,8 @@ defmodule Stripe.EventModulesTest do
           end
         )
 
-      for context <- ["ctx_event", nil], type <- ["v2.core.account.created", "v2.core.new"] do
+      for {context, sent} <- [{"ctx_event", "ctx_event"}, {nil, nil}, {"", nil}],
+          type <- ["v2.core.account.created", "v2.core.new"] do
         event =
           Stripe.Deserializer.cast(%{
             "object" => "v2.core.event",
@@ -140,7 +141,7 @@ defmodule Stripe.EventModulesTest do
                  Stripe.Events.fetch_related_object(event, client)
 
         assert_received {:request, "https://api.stripe.com/v2/core/accounts/acct_1", headers}
-        assert headers["stripe-context"] == context
+        assert headers["stripe-context"] == sent
         refute is_map_key(headers, "stripe-account")
       end
     end

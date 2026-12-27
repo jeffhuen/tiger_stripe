@@ -377,7 +377,7 @@ defmodule Stripe.Client do
 
   defp decode_success(resp_body, method, api_mode) do
     case JSON.decode(resp_body) do
-      # Has the object name of the deleted object, so it would be cast to a live one.
+      # The spec does not require the `deleted` field that the deserializer goes by.
       {:ok, %{"id" => id} = data} when method == :delete and api_mode == :v2 ->
         {:ok, %DeletedObject{id: id, object: data["object"]}}
 

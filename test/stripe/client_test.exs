@@ -144,15 +144,13 @@ defmodule Stripe.ClientTest do
         Stripe.client("sk_test_123", transport: fn _ -> {200, [], body} end)
       end
 
-      client = respond.(~s({"id": "ed_1", "object": "v2.core.event_destination"}))
+      # Only the id is required.
+      for object <- ["v2.core.event_destination", nil] do
+        client = respond.(JSON.encode!(%{id: "ed_1", object: object}))
 
-      assert EventDestinationService.delete(client, "ed_1") ==
-               {:ok,
-                %Stripe.V2.DeletedObject{
-                  id: "ed_1",
-                  object: "v2.core.event_destination",
-                  deleted: true
-                }}
+        assert {:ok, %Stripe.V2.DeletedObject{id: "ed_1", object: ^object, deleted: true}} =
+                 EventDestinationService.delete(client, "ed_1")
+      end
 
       client = respond.(~s({"id": "sub_1", "object": "subscription", "status": "canceled"}))
 

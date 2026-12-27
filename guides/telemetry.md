@@ -16,7 +16,7 @@ you observability into latency, error rates, retry behavior, and more.
 |-------|------|-------------|
 | `method` | `atom` | HTTP method (`:get`, `:post`, etc.) |
 | `path` | `String.t()` | Request path (e.g. `"/v1/charges"`) |
-| `base_address` | `atom` | `:api` or `:files` |
+| `base_address` | `atom` | `:api`, `:files`, `:connect`, or `:meter_events` |
 | `http_status` | `integer \| nil` | HTTP status code, or `nil` for connection errors |
 | `num_retries` | `integer` | Number of retries before the final response (0 = first attempt succeeded) |
 | `request_id` | `String.t() \| nil` | Stripe's `request-id` header — useful for support tickets |

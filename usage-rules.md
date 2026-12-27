@@ -177,12 +177,12 @@ delete calls return a `Stripe.V2.DeletedObject` with the `id`, `object`, and `de
 
 ## File uploads
 
-Use `%Stripe.Multipart.FilePath{}` for file params:
+Pass a map with the `path` of the file, or with its `content` and `filename`:
 
 ```elixir
 Stripe.Services.FileService.create(client, %{
   "purpose" => "dispute_evidence",
-  "file" => %Stripe.Multipart.FilePath{path: "/path/to/file.pdf"}
+  "file" => %{path: "/path/to/file.pdf"}
 })
 ```
 

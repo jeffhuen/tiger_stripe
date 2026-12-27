@@ -25,6 +25,7 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 ### Fixed
 
 - Send file uploads, quote PDFs, and meter event streams to the servers that Stripe has for them, `files.stripe.com` and `meter-events.stripe.com`. Previously `FileService.create/3`, `QuoteService.pdf/4`, and `MeterEventStreamService.create_stream/3` sent them to `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base` and `:meter_events_base`.
+- Correct the examples for file uploads in the docs. They used a struct that does not exist. Pass `%{path: path}`.
 - Fetch the related object of an event in the account of the event. Previously the request used the `:stripe_account` and `:stripe_context` of the client, so it could return the object of another account.
 - Return a struct for a related object of the V2 API. Previously it was a map with string keys.
 
