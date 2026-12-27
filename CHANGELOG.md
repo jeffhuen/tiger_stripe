@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/).
 
-## [Unreleased]
+## [0.5.2] - 2026-12-27
 
 ### Changed
 
@@ -241,6 +241,7 @@ The format is based on [Common Changelog](https://common-changelog.org/).
 - Add telemetry events for request lifecycle observability
 - Add Finch HTTP client with connection pooling (Mint + NimblePool)
 
+[0.5.2]: https://github.com/jeffhuen/tiger_stripe/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/jeffhuen/tiger_stripe/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jeffhuen/tiger_stripe/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/jeffhuen/tiger_stripe/compare/v0.4.0...v0.4.1
