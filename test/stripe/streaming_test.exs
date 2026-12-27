@@ -72,7 +72,7 @@ defmodule Stripe.StreamingTest do
 
       assert result.status == 200
       assert is_list(result.headers)
-      assert length(result.chunks) == 1
+      assert [_] = result.chunks
       assert hd(result.chunks) == body
     end
 

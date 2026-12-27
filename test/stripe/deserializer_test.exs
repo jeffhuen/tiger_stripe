@@ -65,7 +65,7 @@ defmodule Stripe.DeserializerTest do
       assert result.object == "list"
       assert result.has_more == true
       assert result.url == "/v1/charges"
-      assert length(result.data) == 2
+      assert [_, _] = result.data
       assert %Stripe.Resources.Charge{id: "ch_1"} = hd(result.data)
     end
 
@@ -104,7 +104,7 @@ defmodule Stripe.DeserializerTest do
       result = Deserializer.cast(data, api_mode: :v2)
       assert %Stripe.V2.ListObject{} = result
       assert result.next_page_url == "https://api.stripe.com/v2/billing/meter_events?page=2"
-      assert length(result.data) == 1
+      assert [_] = result.data
       assert %Stripe.Resources.V2.Billing.MeterEvent{} = hd(result.data)
     end
   end
@@ -149,7 +149,7 @@ defmodule Stripe.DeserializerTest do
       assert result.refunds.has_more == false
       assert result.refunds.url == "/v1/charges/ch_123/refunds"
       # The embedded list's data items should be recursively cast
-      assert length(result.refunds.data) == 2
+      assert [_, _] = result.refunds.data
       assert %Stripe.Resources.Refund{id: "re_1"} = hd(result.refunds.data)
     end
   end
@@ -468,7 +468,7 @@ defmodule Stripe.DeserializerTest do
       ]
 
       result = Deserializer.cast(data)
-      assert length(result) == 3
+      assert [_, _, _] = result
       assert %Stripe.Resources.Charge{id: "ch_1"} = Enum.at(result, 0)
       assert %Stripe.Resources.Charge{id: "ch_2"} = Enum.at(result, 1)
       assert %{"id" => "raw_map"} = Enum.at(result, 2)
