@@ -19,6 +19,8 @@ The format is based on [Common Changelog](https://common-changelog.org/).
 - Keep user-defined keys in `metadata` and in the `payload` of meter events. If one of the keys was `object` and its value the name of a Stripe type, the map was cast to that type and the other keys were lost.
 - Return only the currencies in `currency_options` of `Stripe.Resources.Price` and `Coupon`. The map also had the names of the option fields as keys, with `nil` values. The same goes for `current_prices_per_metric_ton` of `Stripe.Resources.Climate.Product`.
 - Add `next_page_token` to `Stripe.ListObject`, and `previous_page_url` and `object` to `Stripe.V2.ListObject`.
+- Raise `Stripe.Error` from the `auto_paging_stream` functions when a page has no `has_more`, or a value other than `true` or `false`. Previously the stream ended as if the list were complete. A test stub for a list now needs `has_more`.
+- Raise `Stripe.Error` from the `auto_paging_stream` functions when a page leads back to itself, instead of requesting it without end.
 
 ## [0.5.1] - 2026-12-27
 

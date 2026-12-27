@@ -108,7 +108,7 @@ defmodule Stripe.Client do
     case result do
       {:ok, data} ->
         :telemetry.execute([:stripe, :request, :stop], %{duration: duration}, stop_metadata)
-        {:ok, remember_request(data, method, params, opts)}
+        {:ok, remember_request(data, method, path, params, opts)}
 
       {:error, error} ->
         :telemetry.execute(
@@ -207,12 +207,13 @@ defmodule Stripe.Client do
   ]
 
   # Stripe does not echo the request, and auto-paging must repeat it on later pages.
-  defp remember_request(%module{} = page, :get, params, opts)
+  # `:path` is not an option; paging compares it to notice a page that leads to itself.
+  defp remember_request(%module{} = page, :get, path, params, opts)
        when module in [Stripe.ListObject, Stripe.SearchResult, Stripe.V2.ListObject] do
-    %{page | request_opts: [params: params] ++ Keyword.take(opts, @paged_opts)}
+    %{page | request_opts: [path: path, params: params] ++ Keyword.take(opts, @paged_opts)}
   end
 
-  defp remember_request(data, _method, _params, _opts), do: data
+  defp remember_request(data, _method, _path, _params, _opts), do: data
 
   # -- Request Encoding -------------------------------------------------------
 

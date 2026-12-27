@@ -323,6 +323,39 @@ defmodule Stripe.ListObjectTest do
       end
     end
 
+    test "raises when a page does not say whether more items follow" do
+      page = fn has_more ->
+        json(%{
+          object: "list",
+          url: "/v1/products",
+          data: [%{object: "product", id: "p2"}],
+          has_more: has_more
+        })
+      end
+
+      for later_page <- [page.(nil), page.("true")] do
+        client = stub_responses([list_page(["p1"], true), later_page])
+        {:ok, page} = ProductService.list(client)
+
+        {items, error} = page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+        assert items == ["p1", "p2"]
+        assert error.message =~ "has_more"
+      end
+    end
+
+    test "raises instead of requesting the same page again" do
+      # The first request already has a cursor, and an atom key for it.
+      for params <- [%{}, %{starting_after: "p1"}, %{ending_before: "p1"}] do
+        client = stub_responses(List.duplicate(list_page(["p1"], true), 3))
+        {:ok, page} = ProductService.list(client, params)
+
+        {items, _error} = page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+        assert items == if(params == %{}, do: ["p1", "p1"], else: ["p1"])
+      end
+    end
+
     test "does not fetch a page before the stream reaches it" do
       client = stub_responses([list_page(["p1", "p2"], true), unauthorized()])
       {:ok, page} = ProductService.list(client)
@@ -465,6 +498,26 @@ defmodule Stripe.ListObjectTest do
       assert error.type == :authentication_error
     end
 
+    test "raises on a page without has_more, or with the token that was just sent" do
+      bad_pages = [
+        json(%{
+          object: "search_result",
+          url: "/v1/products/search",
+          data: [%{object: "product", id: "p2"}]
+        }),
+        search_page(["p2"], "tok")
+      ]
+
+      for bad_page <- bad_pages do
+        client = stub_responses([search_page(["p1"], "tok"), bad_page])
+        {:ok, page} = ProductService.search(client, %{query: "active:'true'"})
+
+        {items, _error} = page |> SearchResult.auto_paging_stream(client) |> collect_until_raise()
+
+        assert items == ["p1", "p2"]
+      end
+    end
+
     test "raises when has_more is true but next_page is nil" do
       Stripe.Test.stub(fn _req ->
         flunk("should not fetch another page")
@@ -573,6 +626,17 @@ defmodule Stripe.ListObjectTest do
 
       assert items == ["id_1"]
       assert error.type == :authentication_error
+    end
+
+    test "raises when next_page_url leads to the page it is on" do
+      event = %{object: "v2.core.event", id: "id_1"}
+      page = json(%{data: [event], next_page_url: "https://api.stripe.com/v2/x?page=2"})
+      client = stub_responses([page, page, page])
+      {:ok, first} = Stripe.Client.request(client, :get, "/v2/x", api_mode: :v2)
+
+      {items, _error} = first |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+      assert items == ["id_1", "id_1"]
     end
 
     test "never sends the API key to another host" do
