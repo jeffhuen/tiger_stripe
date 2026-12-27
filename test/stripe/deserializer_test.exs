@@ -102,14 +102,22 @@ defmodule Stripe.DeserializerTest do
     end
 
     test "a dictionary holds only the keys that Stripe sent" do
-      options = %{
-        "usd" => %{"unit_amount" => 1000},
-        "eur" => %{"unit_amount" => 900, "object" => "customer"}
+      dictionary = %{
+        "a" => %{"amount" => 1000},
+        "b" => %{"amount" => 900, "object" => "customer"}
       }
 
-      price = Deserializer.cast(%{"object" => "price", "currency_options" => options})
+      for {object, field, api_mode} <- [
+            {"price", :currency_options, :v1},
+            {"coupon", :currency_options, :v1},
+            {"climate.product", :current_prices_per_metric_ton, :v1},
+            {"v2.money_management.payout_methods_bank_account_spec", :countries, :v2}
+          ] do
+        data = %{"object" => object, to_string(field) => dictionary}
+        resource = Deserializer.cast(data, api_mode: api_mode)
 
-      assert price.currency_options == options
+        assert Map.fetch!(resource, field) == dictionary
+      end
     end
 
     test "a snapshot event casts the object in its data" do

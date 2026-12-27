@@ -31,8 +31,7 @@ defmodule Stripe.Pagination do
   def fetch!(client, %module{} = page, url, opts) do
     path = path!(client, url)
 
-    # Compares what is sent, so the form of a cursor or a param does not matter.
-    if Client.request_url(client, path, opts) == page.request_opts[:url] do
+    if same_address?(Client.request_url(client, path, opts), page.request_opts[:url]) do
       raise page_error("The page leads back to itself (GET #{path})")
     end
 
@@ -45,6 +44,12 @@ defmodule Stripe.Pagination do
 
   @spec page_error(String.t()) :: Error.t()
   def page_error(message), do: %Error{type: :api_error, message: message}
+
+  # A hand-built page has no url. The order of the query params has no meaning.
+  defp same_address?(_url, nil), do: false
+  defp same_address?(url, other), do: sort_query(url) == sort_query(other)
+
+  defp sort_query(url), do: url |> String.split(["?", "&"]) |> Enum.sort()
 
   # The request carries the API key, so it must never follow a url to another host.
   defp path!(_client, "/" <> _ = path), do: path

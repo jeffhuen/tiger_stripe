@@ -345,14 +345,21 @@ defmodule Stripe.ListObjectTest do
     end
 
     test "raises instead of requesting the same page again" do
-      # The first request can already have the cursor, under an atom key or as a number.
-      for params <- [%{}, %{starting_after: "1"}, %{ending_before: "1"}, %{starting_after: 1}] do
+      # The first request can already have the cursor: under an atom key, as a number, or
+      # in another place among the params than on the next request.
+      for {params, items} <- [
+            {%{}, ["1", "1"]},
+            {%{starting_after: "1"}, ["1"]},
+            {%{ending_before: "1"}, ["1"]},
+            {%{starting_after: 1}, ["1"]},
+            {%{:starting_after => "1", "limit" => 1}, ["1"]},
+            {%{:ending_before => "1", "active" => true}, ["1"]}
+          ] do
         client = stub_responses(List.duplicate(list_page(["1"], true), 3))
         {:ok, page} = ProductService.list(client, params)
 
-        {items, _error} = page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
-
-        assert items == if(params == %{}, do: ["1", "1"], else: ["1"])
+        assert {^items, _error} =
+                 page |> ListObject.auto_paging_stream(client) |> collect_until_raise()
       end
     end
 
