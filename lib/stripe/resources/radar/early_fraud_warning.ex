@@ -32,8 +32,14 @@ defmodule Stripe.Resources.Radar.EarlyFraudWarning do
     :payment_intent
   ]
 
-  @object_name "radar.early_fraud_warning"
-  def object_name, do: @object_name
+  def object_name, do: "radar.early_fraud_warning"
 
   def expandable_fields, do: ["charge", "payment_intent"]
+
+  def __nested_fields__ do
+    %{
+      "charge" => {:resource, Stripe.Resources.Charge},
+      "payment_intent" => {:resource, Stripe.Resources.PaymentIntent}
+    }
+  end
 end

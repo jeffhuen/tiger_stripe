@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.AcssDebit do
   @moduledoc """
-  AcssDebit resource.
+  mandate_acss_debit
   """
 
   @typedoc """
@@ -38,7 +38,4 @@ defmodule Stripe.Resources.AcssDebit do
     :routing_number,
     :transaction_type
   ]
-
-  @object_name "source_type_acss_debit"
-  def object_name, do: @object_name
 end

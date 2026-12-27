@@ -129,25 +129,23 @@ with `400 Bad Request` and halts the connection. Your downstream plugs and
 controllers are never invoked. The same happens when the body cannot be read: `408`
 if reading times out, `413` if it is over 8 MB, otherwise `400`.
 
-## Typed Event Modules
+## V2 Events
 
-V2 events and thin V1 events have dedicated modules with typed data maps:
+An event destination can send thin events, also called V2 events. They name the object
+that changed but do not contain it. `construct_event/4` and `WebhookPlug` return each one
+as the struct of its type:
 
 ```elixir
-alias Stripe.Events.V1BillingMeterErrorReportTriggeredEvent
+alias Stripe.Events.V1BillingMeterErrorReportTriggeredEvent, as: MeterError
 
-# Each event module exposes the Stripe event type string
-V1BillingMeterErrorReportTriggeredEvent.lookup_type()
-#=> "billing.meter.error_report_triggered"
-
-# Events have typed nested data maps
-%V1BillingMeterErrorReportTriggeredEvent{
-  data: %{reason: %{error_count: 3}}
-}
-
-# V2 events support fetching related objects
-{:ok, meter} = V2BillingMeterNoMeterFoundEvent.fetch_related_object(event, client)
+def handle_event(%MeterError{} = event, client) do
+  {:ok, meter} = MeterError.fetch_related_object(event, client)
+  Logger.warning("#{event.data.reason.error_count} errors on #{meter.display_name}")
+end
 ```
+
+`event.type` works for V1 and V2 events, so one `case` can handle both. An event of a type
+that this SDK version does not know is a `Stripe.Resources.V2.Core.Event`.
 
 ## Tips
 

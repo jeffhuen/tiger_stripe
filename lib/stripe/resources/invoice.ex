@@ -214,8 +214,7 @@ defmodule Stripe.Resources.Invoice do
     :webhooks_delivered_at
   ]
 
-  @object_name "invoice"
-  def object_name, do: @object_name
+  def object_name, do: "invoice"
 
   def expandable_fields,
     do: [
@@ -256,50 +255,36 @@ defmodule Stripe.Resources.Invoice do
 
   def __nested_fields__ do
     %{
+      "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
+      "application" => {:resource, Stripe.Resources.Application},
       "automatic_tax" => %{
         fields: %{
           "disabled_reason" => :scalar,
           "enabled" => :scalar,
           "liability" => %{
-            fields: %{
-              "account" => {:resource, Stripe.Resources.Account},
-              "type" => :scalar
-            }
+            fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
           },
           "provider" => :scalar,
           "status" => :scalar
         }
       },
-      "confirmation_secret" => %{
-        fields: %{
-          "client_secret" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "custom_fields" => %{
-        fields: %{
-          "name" => :scalar,
-          "value" => :scalar
-        }
-      },
-      "customer_tax_ids" => %{
-        fields: %{
-          "type" => :scalar,
-          "value" => :scalar
-        }
-      },
+      "confirmation_secret" => %{fields: %{"client_secret" => :scalar, "type" => :scalar}},
+      "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "customer_address" => {:resource, Stripe.Resources.Address},
+      "customer_shipping" => {:resource, Stripe.Resources.ShippingDetails},
+      "customer_tax_ids" => {:list, %{fields: %{"type" => :scalar, "value" => :scalar}}},
+      "default_payment_method" => {:resource, Stripe.Resources.PaymentMethod},
+      "default_tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
+      "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
       "from_invoice" => %{
-        fields: %{
-          "action" => :scalar,
-          "invoice" => {:resource, Stripe.Resources.Invoice}
-        }
+        fields: %{"action" => :scalar, "invoice" => {:resource, Stripe.Resources.Invoice}}
       },
       "issuer" => %{
-        fields: %{
-          "account" => {:resource, Stripe.Resources.Account},
-          "type" => :scalar
-        }
+        fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
       },
+      "last_finalization_error" => {:resource, Stripe.Resources.StripeError},
+      "latest_revision" => {:resource, Stripe.Resources.Invoice},
       "lines" => %{
         fields: %{
           "data" => {:list, {:resource, Stripe.Resources.InvoiceLineItem}},
@@ -308,13 +293,11 @@ defmodule Stripe.Resources.Invoice do
           "url" => :scalar
         }
       },
+      "metadata" => :raw,
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
       "parent" => %{
         fields: %{
-          "quote_details" => %{
-            fields: %{
-              "quote" => :scalar
-            }
-          },
+          "quote_details" => %{fields: %{"quote" => :scalar}},
           "subscription_details" => %{
             fields: %{
               "metadata" => :raw,
@@ -332,19 +315,11 @@ defmodule Stripe.Resources.Invoice do
             fields: %{
               "acss_debit" => %{
                 fields: %{
-                  "mandate_options" => %{
-                    fields: %{
-                      "transaction_type" => :scalar
-                    }
-                  },
+                  "mandate_options" => %{fields: %{"transaction_type" => :scalar}},
                   "verification_method" => :scalar
                 }
               },
-              "bancontact" => %{
-                fields: %{
-                  "preferred_language" => :scalar
-                }
-              },
+              "bancontact" => %{fields: %{"preferred_language" => :scalar}},
               "billie" => %{
                 fields: %{
                   "company_details" => %{
@@ -371,11 +346,7 @@ defmodule Stripe.Resources.Invoice do
               "blik" => :raw,
               "card" => %{
                 fields: %{
-                  "installments" => %{
-                    fields: %{
-                      "enabled" => :scalar
-                    }
-                  },
+                  "installments" => %{fields: %{"enabled" => :scalar}},
                   "request_three_d_secure" => :scalar
                 }
               },
@@ -383,11 +354,7 @@ defmodule Stripe.Resources.Invoice do
                 fields: %{
                   "bank_transfer" => %{
                     fields: %{
-                      "eu_bank_transfer" => %{
-                        fields: %{
-                          "country" => :scalar
-                        }
-                      },
+                      "eu_bank_transfer" => %{fields: %{"country" => :scalar}},
                       "type" => :scalar
                     }
                   },
@@ -398,19 +365,12 @@ defmodule Stripe.Resources.Invoice do
               "payto" => %{
                 fields: %{
                   "mandate_options" => %{
-                    fields: %{
-                      "amount" => :scalar,
-                      "amount_type" => :scalar,
-                      "purpose" => :scalar
-                    }
+                    fields: %{"amount" => :scalar, "amount_type" => :scalar, "purpose" => :scalar}
                   }
                 }
               },
               "pix" => %{
-                fields: %{
-                  "amount_includes_iof" => :scalar,
-                  "expires_after_seconds" => :scalar
-                }
+                fields: %{"amount_includes_iof" => :scalar, "expires_after_seconds" => :scalar}
               },
               "sepa_debit" => :raw,
               "upi" => %{
@@ -429,13 +389,9 @@ defmodule Stripe.Resources.Invoice do
                 fields: %{
                   "financial_connections" => %{
                     fields: %{
-                      "filters" => %{
-                        fields: %{
-                          "account_subcategories" => {:list, :scalar}
-                        }
-                      },
-                      "permissions" => {:list, :scalar},
-                      "prefetch" => {:list, :scalar}
+                      "filters" => %{fields: %{"account_subcategories" => :scalar}},
+                      "permissions" => :scalar,
+                      "prefetch" => :scalar
                     }
                   },
                   "verification_method" => :scalar
@@ -443,7 +399,7 @@ defmodule Stripe.Resources.Invoice do
               }
             }
           },
-          "payment_method_types" => {:list, :scalar}
+          "payment_method_types" => :scalar
         }
       },
       "payments" => %{
@@ -457,11 +413,7 @@ defmodule Stripe.Resources.Invoice do
       "rendering" => %{
         fields: %{
           "amount_tax_display" => :scalar,
-          "pdf" => %{
-            fields: %{
-              "page_size" => :scalar
-            }
-          },
+          "pdf" => %{fields: %{"page_size" => :scalar}},
           "template" => :scalar,
           "template_version" => :scalar
         }
@@ -484,15 +436,8 @@ defmodule Stripe.Resources.Invoice do
              }}
         }
       },
-      "status_details" => %{
-        fields: %{
-          "uncollectible" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          }
-        }
-      },
+      "shipping_details" => {:resource, Stripe.Resources.ShippingDetails},
+      "status_details" => %{fields: %{"uncollectible" => %{fields: %{"reason" => :scalar}}}},
       "status_transitions" => %{
         fields: %{
           "finalized_at" => :scalar,
@@ -501,53 +446,43 @@ defmodule Stripe.Resources.Invoice do
           "voided_at" => :scalar
         }
       },
+      "subscription" => {:resource, Stripe.Resources.Subscription},
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock},
       "threshold_reason" => %{
         fields: %{
           "amount_gte" => :scalar,
           "item_reasons" =>
-            {:list,
-             %{
-               fields: %{
-                 "line_item_ids" => {:list, :scalar},
-                 "usage_gte" => :scalar
-               }
-             }}
+            {:list, %{fields: %{"line_item_ids" => :scalar, "usage_gte" => :scalar}}}
         }
       },
-      "total_discount_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "discount" => {:resource, Stripe.Resources.Discount}
-        }
-      },
-      "total_pretax_credit_amounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "credit_balance_transaction" =>
-            {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
-          "discount" => {:resource, Stripe.Resources.Discount},
-          "type" => :scalar
-        }
-      },
-      "total_taxes" => %{
-        fields: %{
-          "amount" => :scalar,
-          "tax_behavior" => :scalar,
-          "tax_rate_details" => %{
-            fields: %{
-              "tax_rate" => {:resource, Stripe.Resources.TaxRate}
-            }
-          },
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "customer_address" => {:resource, Stripe.Resources.Address},
-      "customer_shipping" => {:resource, Stripe.Resources.ShippingDetails},
-      "last_finalization_error" => {:resource, Stripe.Resources.StripeError},
-      "shipping_details" => {:resource, Stripe.Resources.ShippingDetails},
-      "metadata" => :raw
+      "total_discount_amounts" =>
+        {:list,
+         %{fields: %{"amount" => :scalar, "discount" => {:resource, Stripe.Resources.Discount}}}},
+      "total_pretax_credit_amounts" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "credit_balance_transaction" =>
+               {:resource, Stripe.Resources.Billing.CreditBalanceTransaction},
+             "discount" => {:resource, Stripe.Resources.Discount},
+             "type" => :scalar
+           }
+         }},
+      "total_taxes" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "tax_behavior" => :scalar,
+             "tax_rate_details" => %{
+               fields: %{"tax_rate" => {:resource, Stripe.Resources.TaxRate}}
+             },
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar,
+             "type" => :scalar
+           }
+         }}
     }
   end
 end

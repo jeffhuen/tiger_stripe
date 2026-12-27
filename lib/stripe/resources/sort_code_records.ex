@@ -23,9 +23,6 @@ defmodule Stripe.Resources.SortCodeRecords do
     :sort_code
   ]
 
-  @object_name "funding_instructions_bank_transfer_sort_code_record"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["account_holder_address", "bank_address"]
 
   def __nested_fields__ do

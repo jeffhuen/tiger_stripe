@@ -35,8 +35,7 @@ defmodule Stripe.Resources.Tax.Registration do
     :status
   ]
 
-  @object_name "tax.registration"
-  def object_name, do: @object_name
+  def object_name, do: "tax.registration"
 
   def expandable_fields, do: ["country_options"]
 
@@ -46,792 +45,314 @@ defmodule Stripe.Resources.Tax.Registration do
         fields: %{
           "ae" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "al" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "am" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ao" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "al" => %{fields: %{"type" => :scalar}},
+          "am" => %{fields: %{"type" => :scalar}},
+          "ao" => %{fields: %{"type" => :scalar}},
           "at" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "au" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "aw" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "az" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ba" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "bb" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "bd" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "aw" => %{fields: %{"type" => :scalar}},
+          "az" => %{fields: %{"type" => :scalar}},
+          "ba" => %{fields: %{"type" => :scalar}},
+          "bb" => %{fields: %{"type" => :scalar}},
+          "bd" => %{fields: %{"type" => :scalar}},
           "be" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "bf" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "bf" => %{fields: %{"type" => :scalar}},
           "bg" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "bh" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "bj" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "bs" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "bw" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "by" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "bh" => %{fields: %{"type" => :scalar}},
+          "bj" => %{fields: %{"type" => :scalar}},
+          "bs" => %{fields: %{"type" => :scalar}},
+          "bw" => %{fields: %{"type" => :scalar}},
+          "by" => %{fields: %{"type" => :scalar}},
           "ca" => %{
             fields: %{
-              "province_standard" => %{
-                fields: %{
-                  "province" => :scalar
-                }
-              },
+              "province_standard" => %{fields: %{"province" => :scalar}},
               "type" => :scalar
             }
           },
-          "cd" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "cd" => %{fields: %{"type" => :scalar}},
           "ch" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "ci" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "cl" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "cm" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "co" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "cr" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "cv" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "ci" => %{fields: %{"type" => :scalar}},
+          "cl" => %{fields: %{"type" => :scalar}},
+          "cm" => %{fields: %{"type" => :scalar}},
+          "co" => %{fields: %{"type" => :scalar}},
+          "cr" => %{fields: %{"type" => :scalar}},
+          "cv" => %{fields: %{"type" => :scalar}},
           "cy" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "cz" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "de" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "dk" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "ec" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "ec" => %{fields: %{"type" => :scalar}},
           "ee" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "eg" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "eg" => %{fields: %{"type" => :scalar}},
           "es" => %{
             fields: %{
-              "igic" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "igic" => %{fields: %{"place_of_supply_scheme" => :scalar}},
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "et" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "et" => %{fields: %{"type" => :scalar}},
           "fi" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "fr" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "gb" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "ge" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "gh" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "gn" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "ge" => %{fields: %{"type" => :scalar}},
+          "gh" => %{fields: %{"type" => :scalar}},
+          "gn" => %{fields: %{"type" => :scalar}},
           "gr" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "hr" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "hu" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "id" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "id" => %{fields: %{"type" => :scalar}},
           "ie" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "in" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "is" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "in" => %{fields: %{"type" => :scalar}},
+          "is" => %{fields: %{"type" => :scalar}},
           "it" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "jp" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "ke" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "kg" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "kh" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "kr" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "kz" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "la" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "lk" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "ke" => %{fields: %{"type" => :scalar}},
+          "kg" => %{fields: %{"type" => :scalar}},
+          "kh" => %{fields: %{"type" => :scalar}},
+          "kr" => %{fields: %{"type" => :scalar}},
+          "kz" => %{fields: %{"type" => :scalar}},
+          "la" => %{fields: %{"type" => :scalar}},
+          "lk" => %{fields: %{"type" => :scalar}},
           "lt" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "lu" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "lv" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "ma" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "md" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "me" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "mk" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "mr" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "ma" => %{fields: %{"type" => :scalar}},
+          "md" => %{fields: %{"type" => :scalar}},
+          "me" => %{fields: %{"type" => :scalar}},
+          "mk" => %{fields: %{"type" => :scalar}},
+          "mr" => %{fields: %{"type" => :scalar}},
           "mt" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "mu" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "mx" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "my" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ng" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "mu" => %{fields: %{"type" => :scalar}},
+          "mx" => %{fields: %{"type" => :scalar}},
+          "my" => %{fields: %{"type" => :scalar}},
+          "ng" => %{fields: %{"type" => :scalar}},
           "nl" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "no" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "np" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "np" => %{fields: %{"type" => :scalar}},
           "nz" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "om" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "pe" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ph" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "om" => %{fields: %{"type" => :scalar}},
+          "pe" => %{fields: %{"type" => :scalar}},
+          "ph" => %{fields: %{"type" => :scalar}},
           "pl" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "pt" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "ro" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "rs" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ru" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "sa" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "rs" => %{fields: %{"type" => :scalar}},
+          "ru" => %{fields: %{"type" => :scalar}},
+          "sa" => %{fields: %{"type" => :scalar}},
           "se" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "sg" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "si" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
           "sk" => %{
             fields: %{
-              "standard" => %{
-                fields: %{
-                  "place_of_supply_scheme" => :scalar
-                }
-              },
+              "standard" => %{fields: %{"place_of_supply_scheme" => :scalar}},
               "type" => :scalar
             }
           },
-          "sn" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "sr" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "th" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "tj" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "tr" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "tw" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "tz" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ua" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "ug" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
+          "sn" => %{fields: %{"type" => :scalar}},
+          "sr" => %{fields: %{"type" => :scalar}},
+          "th" => %{fields: %{"type" => :scalar}},
+          "tj" => %{fields: %{"type" => :scalar}},
+          "tr" => %{fields: %{"type" => :scalar}},
+          "tw" => %{fields: %{"type" => :scalar}},
+          "tz" => %{fields: %{"type" => :scalar}},
+          "ua" => %{fields: %{"type" => :scalar}},
+          "ug" => %{fields: %{"type" => :scalar}},
           "us" => %{
             fields: %{
-              "admissions_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "attendance_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "entertainment_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "gross_receipts_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "hospitality_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "local_amusement_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "local_lease_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "luxury_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "mass_transit_parking_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "parking_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
-              "resort_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
+              "admissions_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "attendance_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "entertainment_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "gross_receipts_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "hospitality_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "local_amusement_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "local_lease_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "luxury_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "mass_transit_parking_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "parking_tax" => %{fields: %{"jurisdiction" => :scalar}},
+              "resort_tax" => %{fields: %{"jurisdiction" => :scalar}},
               "state" => :scalar,
               "state_sales_tax" => %{
                 fields: %{
                   "elections" =>
-                    {:list,
-                     %{
-                       fields: %{
-                         "jurisdiction" => :scalar,
-                         "type" => :scalar
-                       }
-                     }}
+                    {:list, %{fields: %{"jurisdiction" => :scalar, "type" => :scalar}}}
                 }
               },
-              "tourism_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              },
+              "tourism_tax" => %{fields: %{"jurisdiction" => :scalar}},
               "type" => :scalar,
-              "utility_users_tax" => %{
-                fields: %{
-                  "jurisdiction" => :scalar
-                }
-              }
+              "utility_users_tax" => %{fields: %{"jurisdiction" => :scalar}}
             }
           },
-          "uy" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "uz" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "vn" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "za" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "zm" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          },
-          "zw" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          }
+          "uy" => %{fields: %{"type" => :scalar}},
+          "uz" => %{fields: %{"type" => :scalar}},
+          "vn" => %{fields: %{"type" => :scalar}},
+          "za" => %{fields: %{"type" => :scalar}},
+          "zm" => %{fields: %{"type" => :scalar}},
+          "zw" => %{fields: %{"type" => :scalar}}
         }
       }
     }

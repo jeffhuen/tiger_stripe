@@ -20,7 +20,4 @@ defmodule Stripe.Resources.PayoutsFeatures do
     :instant_payouts,
     :standard_payouts
   ]
-
-  @object_name "connect_embedded_payouts_features"
-  def object_name, do: @object_name
 end

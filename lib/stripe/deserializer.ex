@@ -6,7 +6,8 @@ defmodule Stripe.Deserializer do
   `from_json/1` for manual deserialization of JSON payloads.
   """
 
-  alias Stripe.ObjectTypes
+  alias Stripe.{EventTypes, ObjectTypes}
+  alias Stripe.Resources.V2.Core.Event
 
   @doc """
   Decode a JSON string and cast into typed structs.
@@ -61,6 +62,13 @@ defmodule Stripe.Deserializer do
     }
   end
 
+  # V2 event, from the API or a webhook. The event type decides what `data` holds.
+  def cast(%{"object" => "v2.core.event"} = data, _opts) do
+    EventTypes.event_type_to_module()
+    |> Map.get(data["type"], Event)
+    |> populate_struct(data, api_mode: :v2)
+  end
+
   # Object with known type
   def cast(%{"object" => object_name} = data, opts) do
     api_mode = Keyword.get(opts, :api_mode, :v1)
@@ -94,56 +102,22 @@ defmodule Stripe.Deserializer do
   defp populate_struct(module, data, opts) do
     Code.ensure_loaded!(module)
 
-    struct_keys =
-      module.__struct__()
-      |> Map.keys()
-      |> List.delete(:__struct__)
-
     nested_fields =
       if function_exported?(module, :__nested_fields__, 0),
         do: module.__nested_fields__(),
         else: %{}
 
-    to_struct(module, data, struct_keys, nested_fields, opts)
+    fields =
+      for {key, _default} <- Map.from_struct(module.__struct__()) do
+        name = Atom.to_string(key)
+        {key, cast_with_metadata(Map.get(nested_fields, name, :scalar), data[name], opts)}
+      end
+
+    struct(module, fields)
   end
 
-  defp to_struct(module, data, struct_keys, nested_fields, opts) do
-    struct_keys
-    |> Enum.map(fn atom_key ->
-      string_key = Atom.to_string(atom_key)
-      raw = Map.get(data, string_key)
-      {atom_key, cast_field(string_key, raw, nested_fields, opts)}
-    end)
-    |> then(&struct(module, &1))
-  end
-
-  defp cast_field(_key, nil, _nested_fields, _opts), do: nil
-
-  # Field has generated nested-shape metadata and the value is present.
-  defp cast_field(key, raw, nested_fields, opts) when is_map_key(nested_fields, key) do
-    nested_fields
-    |> Map.fetch!(key)
-    |> cast_with_metadata(raw, opts)
-  end
-
-  # Expanded object (map with "object" key, no nested metadata match) → recursive cast
-  defp cast_field(_key, %{"object" => _} = raw, _nested_fields, opts) do
-    cast(raw, opts)
-  end
-
-  # List without nested metadata → cast each element that has an "object" key
-  defp cast_field(_key, raw, _nested_fields, opts) when is_list(raw) do
-    Enum.map(raw, fn
-      %{"object" => _} = item -> cast(item, opts)
-      other -> other
-    end)
-  end
-
-  # Scalar passthrough
-  defp cast_field(_key, raw, _nested_fields, _opts), do: raw
-
-  defp cast_with_metadata(_metadata, nil, _opts), do: nil
-
+  # Stripe.Generator.NestedFields describes the metadata.
+  #
   # Free-form data, such as `metadata`. Its keys are not field names, and an "object" key
   # in it does not name a Stripe type.
   defp cast_with_metadata(:raw, raw, _opts), do: raw
@@ -178,7 +152,6 @@ defmodule Stripe.Deserializer do
     Map.merge(unknown, known)
   end
 
-  defp cast_with_metadata(:scalar, %{"object" => _} = raw, opts), do: cast(raw, opts)
-
-  defp cast_with_metadata(_metadata, raw, _opts), do: raw
+  # A scalar, the id of an object that is not expanded, or an object with an object name.
+  defp cast_with_metadata(_metadata, raw, opts), do: cast(raw, opts)
 end

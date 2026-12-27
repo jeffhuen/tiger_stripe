@@ -47,27 +47,21 @@ defmodule Stripe.Resources.Reserve.Hold do
     :source_type
   ]
 
-  @object_name "reserve.hold"
-  def object_name, do: @object_name
+  def object_name, do: "reserve.hold"
 
   def expandable_fields,
     do: ["release_details", "release_schedule", "reserve_plan", "source_charge"]
 
   def __nested_fields__ do
     %{
-      "release_details" => %{
-        fields: %{
-          "amount" => :scalar,
-          "reserve_release" => :scalar
-        }
-      },
+      "metadata" => :raw,
+      "release_details" =>
+        {:list, %{fields: %{"amount" => :scalar, "reserve_release" => :scalar}}},
       "release_schedule" => %{
-        fields: %{
-          "release_after" => :scalar,
-          "scheduled_release" => :scalar
-        }
+        fields: %{"release_after" => :scalar, "scheduled_release" => :scalar}
       },
-      "metadata" => :raw
+      "reserve_plan" => {:resource, Stripe.Resources.Reserve.Plan},
+      "source_charge" => {:resource, Stripe.Resources.Charge}
     }
   end
 end

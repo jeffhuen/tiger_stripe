@@ -19,8 +19,7 @@ defmodule Stripe.Resources.Billing.Alert do
 
   defstruct [:alert_type, :id, :livemode, :object, :status, :title, :usage_threshold]
 
-  @object_name "billing.alert"
-  def object_name, do: @object_name
+  def object_name, do: "billing.alert"
 
   def expandable_fields, do: ["usage_threshold"]
 
@@ -30,12 +29,7 @@ defmodule Stripe.Resources.Billing.Alert do
         fields: %{
           "filters" =>
             {:list,
-             %{
-               fields: %{
-                 "customer" => {:resource, Stripe.Resources.Customer},
-                 "type" => :scalar
-               }
-             }},
+             %{fields: %{"customer" => {:resource, Stripe.Resources.Customer}, "type" => :scalar}}},
           "gte" => :scalar,
           "meter" => {:resource, Stripe.Resources.Billing.Meter},
           "recurrence" => :scalar

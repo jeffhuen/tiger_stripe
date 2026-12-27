@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TransactionEntryService do
       client,
       :get,
       "/v2/money_management/transaction_entries",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -36,7 +36,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TransactionEntryService do
       client,
       :get,
       "/v2/money_management/transaction_entries/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

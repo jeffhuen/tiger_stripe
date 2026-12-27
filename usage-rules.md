@@ -26,7 +26,7 @@ Clients are plain structs — no global state, safe for concurrent use.
 - `Stripe.Services.*Service` — one module per API resource, methods map 1:1 to endpoints
 - `Stripe.Resources.*` — typed response structs with shallow `@type t`
 - `Stripe.Params.*Params` — documented request parameter structs with shallow `@type t`
-- `Stripe.Events.*Event` — per-event typed modules (V2 and thin V1)
+- `Stripe.Events.*Event` — one struct per V2 event type, which webhooks and the API return
 
 Service modules live under `Stripe.Services`. Nested resources use packages:
 `Stripe.Services.Billing.MeterService`, `Stripe.Services.Issuing.CardService`.
@@ -140,24 +140,13 @@ case invoice_line.period do
 end
 ```
 
-Top-level Stripe resources still deserialize into structs. Fields that remain
-as **string-key maps**:
+Every field that Stripe documents has an atom key, at every level. A key stays a
+**string** when it is data or when this SDK version does not know it:
 
-- `metadata` — arbitrary user key-value pairs
-- `previous_attributes` on v1 events
-- `data`, `related_object`, and `changes` on `Stripe.Resources.V2.Core.Event`
-- `price.currency_options` and `coupon.currency_options`, at every level
-- the items of a list directly on a resource, when they have no `"object"` key, such as
-  `balance.available` and `invoice.total_taxes`, with everything inside them
-- unknown keys preserved on nested response maps
-- an object of a type that this SDK version does not know, in a field that can hold several
-  types, such as `charge.source`
-
-Dictionaries deeper inside a resource, such as `shipping_rate.fixed_amount.currency_options`,
-have string keys for the currencies and atom keys below them.
-
-When in doubt, check the struct definition in `Stripe.Resources.*` — every
-top-level `defstruct` field is an atom key.
+- keys that a user or Stripe chose, such as in `metadata`, `previous_attributes`, and
+  `next_action.use_stripe_sdk`
+- a currency or country, as in `price.currency_options["eur"].unit_amount`
+- a field, object type, or event type that is newer than the SDK
 
 ## Deleted objects
 
@@ -174,7 +163,7 @@ end
 
 The same goes for Terminal configurations, locations, and readers. Most V1 delete calls also
 answer with `deleted: true`. Some return the object itself, such as an ephemeral key. V2
-delete calls only return the `id` and `object`.
+delete calls return a `Stripe.V2.DeletedObject` with the `id` and `object`.
 
 ## Common mistakes
 

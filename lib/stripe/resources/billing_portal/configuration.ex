@@ -41,13 +41,13 @@ defmodule Stripe.Resources.BillingPortal.Configuration do
     :updated
   ]
 
-  @object_name "billing_portal.configuration"
-  def object_name, do: @object_name
+  def object_name, do: "billing_portal.configuration"
 
   def expandable_fields, do: ["application", "business_profile", "features", "login_page"]
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
       "business_profile" => %{
         fields: %{
           "headline" => :scalar,
@@ -57,27 +57,11 @@ defmodule Stripe.Resources.BillingPortal.Configuration do
       },
       "features" => %{
         fields: %{
-          "browser_binding" => %{
-            fields: %{
-              "enabled" => :scalar
-            }
-          },
-          "customer_update" => %{
-            fields: %{
-              "allowed_updates" => {:list, :scalar},
-              "enabled" => :scalar
-            }
-          },
-          "invoice_history" => %{
-            fields: %{
-              "enabled" => :scalar
-            }
-          },
+          "browser_binding" => %{fields: %{"enabled" => :scalar}},
+          "customer_update" => %{fields: %{"allowed_updates" => :scalar, "enabled" => :scalar}},
+          "invoice_history" => %{fields: %{"enabled" => :scalar}},
           "payment_method_update" => %{
-            fields: %{
-              "enabled" => :scalar,
-              "payment_method_configuration" => :scalar
-            }
+            fields: %{"enabled" => :scalar, "payment_method_configuration" => :scalar}
           },
           "subscription_cancel" => %{
             fields: %{
@@ -86,7 +70,7 @@ defmodule Stripe.Resources.BillingPortal.Configuration do
                   "enabled" => :scalar,
                   "feedback_options" =>
                     {:list, {:resource, Stripe.Resources.Billing.FeedbackOption}},
-                  "options" => {:list, :scalar}
+                  "options" => :scalar
                 }
               },
               "enabled" => :scalar,
@@ -99,13 +83,7 @@ defmodule Stripe.Resources.BillingPortal.Configuration do
               "duration" => %{
                 fields: %{
                   "interval_options" =>
-                    {:list,
-                     %{
-                       fields: %{
-                         "interval" => :scalar,
-                         "interval_count" => :scalar
-                       }
-                     }},
+                    {:list, %{fields: %{"interval" => :scalar, "interval_count" => :scalar}}},
                   "type" => :scalar
                 }
               },
@@ -115,46 +93,29 @@ defmodule Stripe.Resources.BillingPortal.Configuration do
           "subscription_update" => %{
             fields: %{
               "billing_cycle_anchor" => :scalar,
-              "default_allowed_updates" => {:list, :scalar},
+              "default_allowed_updates" => :scalar,
               "enabled" => :scalar,
               "products" =>
                 {:list,
                  %{
                    fields: %{
                      "adjustable_quantity" => %{
-                       fields: %{
-                         "enabled" => :scalar,
-                         "maximum" => :scalar,
-                         "minimum" => :scalar
-                       }
+                       fields: %{"enabled" => :scalar, "maximum" => :scalar, "minimum" => :scalar}
                      },
-                     "prices" => {:list, :scalar},
+                     "prices" => :scalar,
                      "product" => :scalar
                    }
                  }},
               "proration_behavior" => :scalar,
               "schedule_at_period_end" => %{
-                fields: %{
-                  "conditions" =>
-                    {:list,
-                     %{
-                       fields: %{
-                         "type" => :scalar
-                       }
-                     }}
-                }
+                fields: %{"conditions" => {:list, %{fields: %{"type" => :scalar}}}}
               },
               "trial_update_behavior" => :scalar
             }
           }
         }
       },
-      "login_page" => %{
-        fields: %{
-          "enabled" => :scalar,
-          "url" => :scalar
-        }
-      },
+      "login_page" => %{fields: %{"enabled" => :scalar, "url" => :scalar}},
       "metadata" => :raw
     }
   end

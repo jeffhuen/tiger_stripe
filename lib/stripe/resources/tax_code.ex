@@ -17,18 +17,11 @@ defmodule Stripe.Resources.TaxCode do
 
   defstruct [:description, :id, :name, :object, :requirements]
 
-  @object_name "tax_code"
-  def object_name, do: @object_name
+  def object_name, do: "tax_code"
 
   def expandable_fields, do: ["requirements"]
 
   def __nested_fields__ do
-    %{
-      "requirements" => %{
-        fields: %{
-          "performance_location" => :scalar
-        }
-      }
-    }
+    %{"requirements" => %{fields: %{"performance_location" => :scalar}}}
   end
 end

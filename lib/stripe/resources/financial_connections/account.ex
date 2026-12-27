@@ -68,8 +68,7 @@ defmodule Stripe.Resources.FinancialConnections.Account do
     :transaction_refresh
   ]
 
-  @object_name "financial_connections.account"
-  def object_name, do: @object_name
+  def object_name, do: "financial_connections.account"
 
   def expandable_fields,
     do: [
@@ -93,27 +92,21 @@ defmodule Stripe.Resources.FinancialConnections.Account do
           "type" => :scalar
         }
       },
-      "account_numbers" => %{
-        fields: %{
-          "expected_expiry_date" => :scalar,
-          "identifier_type" => :scalar,
-          "status" => :scalar,
-          "supported_networks" => {:list, :scalar}
-        }
-      },
+      "account_numbers" =>
+        {:list,
+         %{
+           fields: %{
+             "expected_expiry_date" => :scalar,
+             "identifier_type" => :scalar,
+             "status" => :scalar,
+             "supported_networks" => :scalar
+           }
+         }},
       "balance" => %{
         fields: %{
           "as_of" => :scalar,
-          "cash" => %{
-            fields: %{
-              "available" => :raw
-            }
-          },
-          "credit" => %{
-            fields: %{
-              "used" => :raw
-            }
-          },
+          "cash" => %{fields: %{"available" => :raw}},
+          "credit" => %{fields: %{"used" => :raw}},
           "current" => :raw,
           "type" => :scalar
         }
@@ -125,6 +118,7 @@ defmodule Stripe.Resources.FinancialConnections.Account do
           "status" => :scalar
         }
       },
+      "ownership" => {:resource, Stripe.Resources.FinancialConnections.AccountOwnership},
       "ownership_refresh" => %{
         fields: %{
           "last_attempted_at" => :scalar,

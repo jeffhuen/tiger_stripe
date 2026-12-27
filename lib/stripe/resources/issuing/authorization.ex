@@ -77,8 +77,7 @@ defmodule Stripe.Resources.Issuing.Authorization do
     :wallet
   ]
 
-  @object_name "issuing.authorization"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.authorization"
 
   def expandable_fields,
     do: [
@@ -101,12 +100,10 @@ defmodule Stripe.Resources.Issuing.Authorization do
 
   def __nested_fields__ do
     %{
-      "amount_details" => %{
-        fields: %{
-          "atm_fee" => :scalar,
-          "cashback_amount" => :scalar
-        }
-      },
+      "amount_details" => %{fields: %{"atm_fee" => :scalar, "cashback_amount" => :scalar}},
+      "balance_transactions" => {:list, {:resource, Stripe.Resources.BalanceTransaction}},
+      "card" => {:resource, Stripe.Resources.Issuing.Card},
+      "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder},
       "fleet" => %{
         fields: %{
           "cardholder_prompt_data" => %{
@@ -122,34 +119,21 @@ defmodule Stripe.Resources.Issuing.Authorization do
           "purchase_type" => :scalar,
           "reported_breakdown" => %{
             fields: %{
-              "fuel" => %{
-                fields: %{
-                  "gross_amount_decimal" => :scalar
-                }
-              },
-              "non_fuel" => %{
-                fields: %{
-                  "gross_amount_decimal" => :scalar
-                }
-              },
+              "fuel" => %{fields: %{"gross_amount_decimal" => :scalar}},
+              "non_fuel" => %{fields: %{"gross_amount_decimal" => :scalar}},
               "tax" => %{
-                fields: %{
-                  "local_amount_decimal" => :scalar,
-                  "national_amount_decimal" => :scalar
-                }
+                fields: %{"local_amount_decimal" => :scalar, "national_amount_decimal" => :scalar}
               }
             }
           },
           "service_type" => :scalar
         }
       },
-      "fraud_challenges" => %{
-        fields: %{
-          "channel" => :scalar,
-          "status" => :scalar,
-          "undeliverable_reason" => :scalar
-        }
-      },
+      "fraud_challenges" =>
+        {:list,
+         %{
+           fields: %{"channel" => :scalar, "status" => :scalar, "undeliverable_reason" => :scalar}
+         }},
       "fuel" => %{
         fields: %{
           "industry_product_code" => :scalar,
@@ -174,6 +158,7 @@ defmodule Stripe.Resources.Issuing.Authorization do
           "url" => :scalar
         }
       },
+      "metadata" => :raw,
       "network_data" => %{
         fields: %{
           "acquiring_institution_id" => :scalar,
@@ -184,12 +169,7 @@ defmodule Stripe.Resources.Issuing.Authorization do
       "pending_request" => %{
         fields: %{
           "amount" => :scalar,
-          "amount_details" => %{
-            fields: %{
-              "atm_fee" => :scalar,
-              "cashback_amount" => :scalar
-            }
-          },
+          "amount_details" => %{fields: %{"atm_fee" => :scalar, "cashback_amount" => :scalar}},
           "currency" => :scalar,
           "is_amount_controllable" => :scalar,
           "merchant_amount" => :scalar,
@@ -197,31 +177,30 @@ defmodule Stripe.Resources.Issuing.Authorization do
           "network_risk_score" => :scalar
         }
       },
-      "request_history" => %{
-        fields: %{
-          "amount" => :scalar,
-          "amount_details" => %{
-            fields: %{
-              "atm_fee" => :scalar,
-              "cashback_amount" => :scalar
-            }
-          },
-          "approved" => :scalar,
-          "authorization_code" => :scalar,
-          "created" => :scalar,
-          "currency" => :scalar,
-          "merchant_amount" => :scalar,
-          "merchant_currency" => :scalar,
-          "network_risk_score" => :scalar,
-          "reason" => :scalar,
-          "reason_message" => :scalar,
-          "requested_at" => :scalar
-        }
-      },
+      "request_history" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "amount_details" => %{fields: %{"atm_fee" => :scalar, "cashback_amount" => :scalar}},
+             "approved" => :scalar,
+             "authorization_code" => :scalar,
+             "created" => :scalar,
+             "currency" => :scalar,
+             "merchant_amount" => :scalar,
+             "merchant_currency" => :scalar,
+             "network_risk_score" => :scalar,
+             "reason" => :scalar,
+             "reason_message" => :scalar,
+             "requested_at" => :scalar
+           }
+         }},
+      "token" => {:resource, Stripe.Resources.Issuing.Token},
+      "transactions" => {:list, {:resource, Stripe.Resources.Issuing.Transaction}},
       "treasury" => %{
         fields: %{
-          "received_credits" => {:list, :scalar},
-          "received_debits" => {:list, :scalar},
+          "received_credits" => :scalar,
+          "received_debits" => :scalar,
           "transaction" => :scalar
         }
       },
@@ -229,24 +208,13 @@ defmodule Stripe.Resources.Issuing.Authorization do
         fields: %{
           "address_line1_check" => :scalar,
           "address_postal_code_check" => :scalar,
-          "authentication_exemption" => %{
-            fields: %{
-              "claimed_by" => :scalar,
-              "type" => :scalar
-            }
-          },
+          "authentication_exemption" => %{fields: %{"claimed_by" => :scalar, "type" => :scalar}},
           "cvc_check" => :scalar,
           "expiry_check" => :scalar,
           "postal_code" => :scalar,
-          "three_d_secure" => %{
-            fields: %{
-              "result" => :scalar
-            }
-          }
+          "three_d_secure" => %{fields: %{"result" => :scalar}}
         }
-      },
-      "card" => {:resource, Stripe.Resources.Issuing.Card},
-      "metadata" => :raw
+      }
     }
   end
 end

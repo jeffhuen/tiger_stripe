@@ -17,6 +17,5 @@ defmodule Stripe.Resources.Terminal.ConnectionToken do
 
   defstruct [:location, :object, :secret]
 
-  @object_name "terminal.connection_token"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.connection_token"
 end

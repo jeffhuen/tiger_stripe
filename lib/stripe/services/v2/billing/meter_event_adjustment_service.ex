@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.Billing.MeterEventAdjustmentService do
       client,
       :post,
       "/v2/billing/meter_event_adjustments",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

@@ -7,7 +7,4 @@ defmodule Stripe.Resources.Cashapp do
   @type t :: %__MODULE__{}
 
   defstruct []
-
-  @object_name "mandate_cashapp"
-  def object_name, do: @object_name
 end

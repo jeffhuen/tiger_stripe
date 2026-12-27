@@ -17,29 +17,22 @@ defmodule Stripe.Resources.Tax.Association do
 
   defstruct [:calculation, :id, :object, :payment_intent, :tax_transaction_attempts]
 
-  @object_name "tax.association"
-  def object_name, do: @object_name
+  def object_name, do: "tax.association"
 
   def expandable_fields, do: ["tax_transaction_attempts"]
 
   def __nested_fields__ do
     %{
-      "tax_transaction_attempts" => %{
-        fields: %{
-          "committed" => %{
-            fields: %{
-              "transaction" => :scalar
-            }
-          },
-          "errored" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          },
-          "source" => :scalar,
-          "status" => :scalar
-        }
-      }
+      "tax_transaction_attempts" =>
+        {:list,
+         %{
+           fields: %{
+             "committed" => %{fields: %{"transaction" => :scalar}},
+             "errored" => %{fields: %{"reason" => :scalar}},
+             "source" => :scalar,
+             "status" => :scalar
+           }
+         }}
     }
   end
 end

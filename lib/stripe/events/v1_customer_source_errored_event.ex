@@ -18,4 +18,17 @@ defmodule Stripe.Events.V1CustomerSourceErroredEvent do
   ]
 
   def lookup_type, do: "v1.customer.source.errored"
+
+  def __nested_fields__ do
+    %{
+      "changes" => :raw,
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      }
+    }
+  end
 end

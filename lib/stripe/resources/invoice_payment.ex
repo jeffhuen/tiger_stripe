@@ -44,13 +44,13 @@ defmodule Stripe.Resources.InvoicePayment do
     :status_transitions
   ]
 
-  @object_name "invoice_payment"
-  def object_name, do: @object_name
+  def object_name, do: "invoice_payment"
 
   def expandable_fields, do: ["invoice", "payment", "status_transitions"]
 
   def __nested_fields__ do
     %{
+      "invoice" => {:resource, Stripe.Resources.Invoice},
       "payment" => %{
         fields: %{
           "charge" => {:resource, Stripe.Resources.Charge},
@@ -59,12 +59,7 @@ defmodule Stripe.Resources.InvoicePayment do
           "type" => :scalar
         }
       },
-      "status_transitions" => %{
-        fields: %{
-          "canceled_at" => :scalar,
-          "paid_at" => :scalar
-        }
-      }
+      "status_transitions" => %{fields: %{"canceled_at" => :scalar, "paid_at" => :scalar}}
     }
   end
 end

@@ -13,7 +13,4 @@ defmodule Stripe.Resources.Ideal do
   @type t :: %__MODULE__{}
 
   defstruct [:bank, :bic, :iban_last4, :statement_descriptor]
-
-  @object_name "source_type_ideal"
-  def object_name, do: @object_name
 end

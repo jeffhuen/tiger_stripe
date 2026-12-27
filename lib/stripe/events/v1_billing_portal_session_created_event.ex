@@ -18,4 +18,17 @@ defmodule Stripe.Events.V1BillingPortalSessionCreatedEvent do
   ]
 
   def lookup_type, do: "v1.billing_portal.session.created"
+
+  def __nested_fields__ do
+    %{
+      "changes" => :raw,
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      }
+    }
+  end
 end

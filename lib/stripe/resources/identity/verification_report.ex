@@ -51,8 +51,7 @@ defmodule Stripe.Resources.Identity.VerificationReport do
     :verification_session
   ]
 
-  @object_name "identity.verification_report"
-  def object_name, do: @object_name
+  def object_name, do: "identity.verification_report"
 
   def expandable_fields, do: ["document", "email", "id_number", "options", "phone", "selfie"]
 
@@ -61,35 +60,14 @@ defmodule Stripe.Resources.Identity.VerificationReport do
       "document" => %{
         fields: %{
           "address" => {:resource, Stripe.Resources.Address},
-          "dob" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
-          },
-          "error" => %{
-            fields: %{
-              "code" => :scalar,
-              "reason" => :scalar
-            }
-          },
+          "dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
+          "error" => %{fields: %{"code" => :scalar, "reason" => :scalar}},
           "expiration_date" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
+            fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}
           },
-          "files" => {:list, :scalar},
+          "files" => :scalar,
           "first_name" => :scalar,
-          "issued_date" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
-          },
+          "issued_date" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
           "issuing_country" => :scalar,
           "last_name" => :scalar,
           "number" => :scalar,
@@ -103,30 +81,14 @@ defmodule Stripe.Resources.Identity.VerificationReport do
       "email" => %{
         fields: %{
           "email" => :scalar,
-          "error" => %{
-            fields: %{
-              "code" => :scalar,
-              "reason" => :scalar
-            }
-          },
+          "error" => %{fields: %{"code" => :scalar, "reason" => :scalar}},
           "status" => :scalar
         }
       },
       "id_number" => %{
         fields: %{
-          "dob" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
-          },
-          "error" => %{
-            fields: %{
-              "code" => :scalar,
-              "reason" => :scalar
-            }
-          },
+          "dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
+          "error" => %{fields: %{"code" => :scalar, "reason" => :scalar}},
           "first_name" => :scalar,
           "id_number" => :scalar,
           "id_number_type" => :scalar,
@@ -138,7 +100,7 @@ defmodule Stripe.Resources.Identity.VerificationReport do
         fields: %{
           "document" => %{
             fields: %{
-              "allowed_types" => {:list, :scalar},
+              "allowed_types" => :scalar,
               "require_id_number" => :scalar,
               "require_live_capture" => :scalar,
               "require_matching_selfie" => :scalar
@@ -149,12 +111,7 @@ defmodule Stripe.Resources.Identity.VerificationReport do
       },
       "phone" => %{
         fields: %{
-          "error" => %{
-            fields: %{
-              "code" => :scalar,
-              "reason" => :scalar
-            }
-          },
+          "error" => %{fields: %{"code" => :scalar, "reason" => :scalar}},
           "phone" => :scalar,
           "status" => :scalar
         }
@@ -162,12 +119,7 @@ defmodule Stripe.Resources.Identity.VerificationReport do
       "selfie" => %{
         fields: %{
           "document" => :scalar,
-          "error" => %{
-            fields: %{
-              "code" => :scalar,
-              "reason" => :scalar
-            }
-          },
+          "error" => %{fields: %{"code" => :scalar, "reason" => :scalar}},
           "selfie" => :scalar,
           "status" => :scalar
         }

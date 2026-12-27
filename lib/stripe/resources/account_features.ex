@@ -11,7 +11,4 @@ defmodule Stripe.Resources.AccountFeatures do
   @type t :: %__MODULE__{}
 
   defstruct [:disable_stripe_user_authentication, :external_account_collection]
-
-  @object_name "connect_embedded_account_features_claim"
-  def object_name, do: @object_name
 end

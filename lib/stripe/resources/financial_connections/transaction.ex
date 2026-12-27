@@ -37,19 +37,11 @@ defmodule Stripe.Resources.FinancialConnections.Transaction do
     :updated
   ]
 
-  @object_name "financial_connections.transaction"
-  def object_name, do: @object_name
+  def object_name, do: "financial_connections.transaction"
 
   def expandable_fields, do: ["status_transitions"]
 
   def __nested_fields__ do
-    %{
-      "status_transitions" => %{
-        fields: %{
-          "posted_at" => :scalar,
-          "void_at" => :scalar
-        }
-      }
-    }
+    %{"status_transitions" => %{fields: %{"posted_at" => :scalar, "void_at" => :scalar}}}
   end
 end

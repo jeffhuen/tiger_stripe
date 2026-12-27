@@ -20,6 +20,5 @@ defmodule Stripe.Resources.FinancialConnections.AccountOwner do
 
   defstruct [:email, :id, :name, :object, :ownership, :phone, :raw_address, :refreshed_at]
 
-  @object_name "financial_connections.account_owner"
-  def object_name, do: @object_name
+  def object_name, do: "financial_connections.account_owner"
 end

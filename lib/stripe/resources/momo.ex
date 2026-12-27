@@ -11,7 +11,4 @@ defmodule Stripe.Resources.Momo do
   @type t :: %__MODULE__{}
 
   defstruct [:fingerprint, :mandate]
-
-  @object_name "payment_method_details_payment_record_momo"
-  def object_name, do: @object_name
 end

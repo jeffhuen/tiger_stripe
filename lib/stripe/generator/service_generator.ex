@@ -49,8 +49,7 @@ defmodule Stripe.Generator.ServiceGenerator do
           path_params: op.path_params,
           service_class: op.service_class,
           package: package,
-          base_address: op.base_address,
-          api_mode: op.api_mode
+          base_address: op.base_address
         }
       end)
     end)
@@ -204,24 +203,9 @@ defmodule Stripe.Generator.ServiceGenerator do
   end
 
   defp build_merge_opts(op) do
-    extra_opts = []
-    extra_opts = if op.api_mode == :v2, do: extra_opts ++ ["api_mode: :v2"], else: extra_opts
-
-    extra_opts =
-      if op.base_address && op.base_address != "api" do
-        extra_opts ++ ["base_address: :#{op.base_address}"]
-      else
-        extra_opts
-      end
-
-    case extra_opts do
-      [] ->
-        "Keyword.merge(opts, params: params)"
-
-      extras ->
-        opts_str = ["params: params" | extras] |> Enum.join(", ")
-        "Keyword.merge(opts, #{opts_str})"
-    end
+    if op.base_address && op.base_address != "api",
+      do: "Keyword.merge(opts, params: params, base_address: :#{op.base_address})",
+      else: "Keyword.merge(opts, params: params)"
   end
 
   # The generated success type is derived from the operation's actual 200
@@ -244,6 +228,9 @@ defmodule Stripe.Generator.ServiceGenerator do
   defp response_module(list, _object_map) when list in [:v2_list, "v2.list"],
     do: "Stripe.V2.ListObject.t()"
 
+  # The struct depends on the type of the event.
+  defp response_module("v2.core.event", _object_map), do: "struct()"
+  defp response_module(:v2_deleted, _object_map), do: "Stripe.V2.DeletedObject.t()"
   defp response_module("list", _object_map), do: "Stripe.ListObject.t()"
   defp response_module("search_result", _object_map), do: "Stripe.SearchResult.t()"
   defp response_module(nil, _object_map), do: "term()"

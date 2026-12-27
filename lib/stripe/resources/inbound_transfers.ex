@@ -13,14 +13,9 @@ defmodule Stripe.Resources.InboundTransfers do
 
   defstruct [:ach]
 
-  @object_name "treasury_financial_accounts_resource_inbound_transfers"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["ach"]
 
   def __nested_fields__ do
-    %{
-      "ach" => {:resource, Stripe.Resources.InboundAchToggleSettings}
-    }
+    %{"ach" => {:resource, Stripe.Resources.InboundAchToggleSettings}}
   end
 end

@@ -30,15 +30,19 @@ defmodule Stripe.Events.V2MoneyManagementInboundTransferAvailableEvent do
 
   def __nested_fields__ do
     %{
-      "data" => %{
+      "changes" => :raw,
+      "data" => %{fields: %{"transaction_id" => :scalar}},
+      "reason" => %{
         fields: %{
-          "transaction_id" => :scalar
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
         }
-      }
+      },
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
     }
   end
 
-  def fetch_related_object(%__MODULE__{related_object: %{"url" => url}} = event, client) do
+  def fetch_related_object(%__MODULE__{related_object: %{url: url}} = event, client) do
     opts =
       case Map.get(event, :context) do
         nil -> []

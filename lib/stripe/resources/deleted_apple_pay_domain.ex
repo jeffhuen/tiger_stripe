@@ -12,7 +12,4 @@ defmodule Stripe.Resources.DeletedApplePayDomain do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_apple_pay_domain"
-  def object_name, do: @object_name
 end

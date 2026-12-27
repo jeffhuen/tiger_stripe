@@ -12,7 +12,4 @@ defmodule Stripe.Resources.TestHelpers.DeletedTestClock do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_test_helpers.test_clock"
-  def object_name, do: @object_name
 end

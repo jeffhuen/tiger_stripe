@@ -18,4 +18,17 @@ defmodule Stripe.Events.V1AccountExternalAccountUpdatedEvent do
   ]
 
   def lookup_type, do: "v1.account.external_account.updated"
+
+  def __nested_fields__ do
+    %{
+      "changes" => %{fields: %{"after" => :raw, "before" => :raw}},
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      }
+    }
+  end
 end

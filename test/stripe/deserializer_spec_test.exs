@@ -1,7 +1,7 @@
 defmodule Stripe.DeserializerSpecTest do
   @moduledoc """
   Checks the deserializer against the whole OpenAPI spec: every field that the spec
-  describes must be readable on the deserialized result.
+  describes must be on the deserialized result, under an atom key.
 
   The test starts at the response of every operation and at every schema that names an
   object. It follows all fields, lists, dictionaries, and union variants from there. At
@@ -96,30 +96,23 @@ defmodule Stripe.DeserializerSpecTest do
         {[], {["#{node.label}: not readable in the result" | lost], visited}}
 
       {:ok, result} ->
-        lost = lost_fields(node, probe, result) ++ lost
-        scope = scope(node, probe, result)
+        lost_here = lost_fields(node, probe, result)
+        scope = scope(node, result)
         key = {node.api_mode, scope, node.schema}
 
-        # A cycle: the same schema was cast the same way before.
-        if key in visited,
-          do: {[], {lost, visited}},
+        # A cycle (the same schema was cast the same way before), or already reported.
+        if key in visited or lost_here != [],
+          do: {[], {lost_here ++ lost, visited}},
           else: {children(node, properties, scope, schemas), {lost, MapSet.put(visited, key)}}
     end
   end
 
-  # What decides how the fields below are cast: the struct they are in and the path since
-  # that struct. Data that came back unchanged can still have cast fields one level down,
-  # so only two unchanged levels in a row count as raw everywhere below.
-  defp scope(_node, _probe, %module{}), do: [module]
+  # What decides how the fields below are cast: the struct they are in and the path since.
+  defp scope(_node, %module{}), do: [module]
+  defp scope(node, _result), do: node.scope
 
-  defp scope(node, probe, probe) do
-    if :raw in node.scope, do: [:raw], else: node.scope ++ [:raw]
-  end
-
-  defp scope(node, _probe, _result), do: node.scope
-
-  # In data that was cast, every field that the spec names has an atom key.
-  defp lost_fields(_node, probe, probe), do: []
+  # A response without an object name has no struct, so it stays as Stripe sent it.
+  defp lost_fields(%{path: []}, probe, probe), do: []
 
   defp lost_fields(node, probe, result) do
     for {name, value} <- probe,
@@ -167,6 +160,8 @@ defmodule Stripe.DeserializerSpecTest do
         end
       end)
 
+    # What the deserializer goes by must be real: the object name and the event type.
+    marks = Map.merge(marks, Map.take(schema["x-stripeEvent"] || %{}, ["type"]))
     if name = object_name(schema, schemas), do: Map.put(marks, "object", name), else: marks
   end
 

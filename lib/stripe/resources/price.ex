@@ -62,8 +62,7 @@ defmodule Stripe.Resources.Price do
     :unit_amount_decimal
   ]
 
-  @object_name "price"
-  def object_name, do: @object_name
+  def object_name, do: "price"
 
   def expandable_fields,
     do: [
@@ -77,13 +76,34 @@ defmodule Stripe.Resources.Price do
 
   def __nested_fields__ do
     %{
+      "currency_options" =>
+        {:map,
+         %{
+           fields: %{
+             "custom_unit_amount" => %{
+               fields: %{"maximum" => :scalar, "minimum" => :scalar, "preset" => :scalar}
+             },
+             "tax_behavior" => :scalar,
+             "tiers" =>
+               {:list,
+                %{
+                  fields: %{
+                    "flat_amount" => :scalar,
+                    "flat_amount_decimal" => :scalar,
+                    "unit_amount" => :scalar,
+                    "unit_amount_decimal" => :scalar,
+                    "up_to" => :scalar
+                  }
+                }},
+             "unit_amount" => :scalar,
+             "unit_amount_decimal" => :scalar
+           }
+         }},
       "custom_unit_amount" => %{
-        fields: %{
-          "maximum" => :scalar,
-          "minimum" => :scalar,
-          "preset" => :scalar
-        }
+        fields: %{"maximum" => :scalar, "minimum" => :scalar, "preset" => :scalar}
       },
+      "metadata" => :raw,
+      "product" => {:resource, Stripe.Resources.Product},
       "recurring" => %{
         fields: %{
           "interval" => :scalar,
@@ -93,23 +113,18 @@ defmodule Stripe.Resources.Price do
           "usage_type" => :scalar
         }
       },
-      "tiers" => %{
-        fields: %{
-          "flat_amount" => :scalar,
-          "flat_amount_decimal" => :scalar,
-          "unit_amount" => :scalar,
-          "unit_amount_decimal" => :scalar,
-          "up_to" => :scalar
-        }
-      },
-      "transform_quantity" => %{
-        fields: %{
-          "divide_by" => :scalar,
-          "round" => :scalar
-        }
-      },
-      "currency_options" => :raw,
-      "metadata" => :raw
+      "tiers" =>
+        {:list,
+         %{
+           fields: %{
+             "flat_amount" => :scalar,
+             "flat_amount_decimal" => :scalar,
+             "unit_amount" => :scalar,
+             "unit_amount_decimal" => :scalar,
+             "up_to" => :scalar
+           }
+         }},
+      "transform_quantity" => %{fields: %{"divide_by" => :scalar, "round" => :scalar}}
     }
   end
 end

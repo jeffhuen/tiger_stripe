@@ -3,6 +3,7 @@ defmodule Stripe.Generator.EventGenerator do
 
   alias Stripe.Generator.DocFormatter
   alias Stripe.Generator.Naming
+  alias Stripe.Generator.NestedFields
 
   @file_header "# File generated from our OpenAPI spec"
 
@@ -11,17 +12,20 @@ defmodule Stripe.Generator.EventGenerator do
 
   Produces:
     - `events.ex` — flat list of all known event type strings
-    - Per-event typed modules for thin events (matching Ruby SDK's 21 event files)
-    - `unknown_event_notification.ex` — fallback for unrecognized thin events
+    - Per-event typed modules for thin events
 
   Returns `[{file_path, content}]`.
   """
   def generate(spec) do
-    constants = generate_event_constants(spec.event_types)
-    per_event = generate_per_event_modules(spec.event_types)
-    unknown = generate_unknown_event_notification()
+    ref_to_module = NestedFields.ref_to_module(spec.resources)
 
-    [constants | per_event] ++ [unknown]
+    per_event =
+      spec.event_types
+      |> Enum.filter(fn {_type, event} -> event.kind == "thin" end)
+      |> Enum.sort_by(fn {type, _} -> type end)
+      |> Enum.map(&generate_event_module(&1, ref_to_module))
+
+    [generate_event_constants(spec.event_types) | per_event]
   end
 
   # -- Event Constants (events.ex) --------------------------------------------
@@ -54,46 +58,26 @@ defmodule Stripe.Generator.EventGenerator do
 
   # -- Per-Event Typed Modules ------------------------------------------------
 
-  defp generate_per_event_modules(event_types) do
-    event_types
-    |> Enum.filter(fn {_type, meta} -> meta.kind == "thin" end)
-    |> Enum.sort_by(fn {type, _} -> type end)
-    |> Enum.map(&generate_event_module/1)
-  end
-
-  defp generate_event_module({event_type, meta}) do
+  defp generate_event_module({event_type, event}, ref_to_module) do
     module = Naming.event_module(event_type)
     file_path = Naming.module_to_path(module)
     module_name = inspect(module)
 
     # Use schema-declared fields for the struct, plus :context for authentication
     # context needed by fetch_related_object/2 (matches Ruby SDK attr_reader :context)
-    all_fields = (meta.schema_fields ++ ["context"]) |> Enum.uniq() |> Enum.sort()
-    fields = all_fields |> Enum.map_join(", ", fn f -> ":#{f}" end)
+    field_names = Enum.map(event.properties, & &1.name)
 
-    # Generate local data types if data has actual properties
-    data_tree = build_data_type_tree(meta.data_schema)
-    data_type_code = if data_tree, do: render_data_type_aliases(data_tree), else: ""
+    fields =
+      ["context" | field_names] |> Enum.uniq() |> Enum.sort() |> Enum.map_join(", ", &":#{&1}")
 
-    # nested-field metadata for the top-level event module
-    nested_fields_code =
-      if data_tree do
-        """
-        def __nested_fields__ do
-          %{
-            "data" => #{render_data_metadata(data_tree)}
-          }
-        end
-        """
-      else
-        ""
-      end
+    data_shape = event.inner_types["data"]
+    data_type_code = if data_shape, do: render_data_types(data_shape, ["data"]), else: ""
 
     # fetch_related_object/2 for events with related_object
     fetch_fn =
-      if meta.has_related_object do
+      if "related_object" in field_names do
         """
-        def fetch_related_object(%__MODULE__{related_object: %{"url" => url}} = event, client) do
+        def fetch_related_object(%__MODULE__{related_object: %{url: url}} = event, client) do
           opts = case Map.get(event, :context) do
             nil -> []
             ctx -> [stripe_context: ctx]
@@ -106,7 +90,7 @@ defmodule Stripe.Generator.EventGenerator do
       end
 
     moduledoc =
-      case meta.description do
+      case event.description do
         nil ->
           "Event notification for `#{event_type}`."
 
@@ -133,7 +117,7 @@ defmodule Stripe.Generator.EventGenerator do
 
       def lookup_type, do: "#{event_type}"
 
-      #{nested_fields_code}
+      #{NestedFields.render(event, ref_to_module)}
 
       #{fetch_fn}
     end
@@ -142,142 +126,38 @@ defmodule Stripe.Generator.EventGenerator do
     {file_path, content}
   end
 
-  # -- Unknown Event Notification (fallback) ----------------------------------
+  # -- Types of the `data` field ----------------------------------------------
 
-  defp generate_unknown_event_notification do
-    content = """
-    #{@file_header}
-    defmodule Stripe.Events.UnknownEventNotification do
-      @moduledoc "Fallback for unrecognized thin event notifications."
+  defp render_data_types(shape, path) do
+    child_types =
+      shape.inner_types
+      |> Enum.sort_by(fn {field, _inner} -> field end)
+      |> Enum.map_join(fn {field, inner} -> render_data_types(inner, path ++ [field]) end)
 
-      defstruct [:related_object]
-
-      def fetch_related_object(%__MODULE__{related_object: %{"url" => url}}, client) do
-        Stripe.Client.request(client, :get, url)
-      end
-    end
-    """
-
-    {"lib/stripe/events/unknown_event_notification.ex", content}
-  end
-
-  # -- Nested Data Type Tree --------------------------------------------------
-
-  defp build_data_type_tree(nil), do: nil
-  defp build_data_type_tree(%{"properties" => props}) when map_size(props) == 0, do: nil
-
-  defp build_data_type_tree(%{"properties" => props}) when is_map(props) do
-    fields = props |> Map.keys() |> Enum.sort()
-
-    field_descriptions =
-      Map.new(props, fn {name, schema} ->
-        {name, %{name: name, description: schema["description"]}}
+    fields =
+      Enum.map_join(shape.properties, "", fn p ->
+        "optional(#{atom_literal(p.name)}) => #{data_type(p, shape, path)} | nil,\n"
       end)
-
-    children =
-      for {name, prop_schema} <- props,
-          child_schema = nested_object_schema(prop_schema),
-          child_schema != nil do
-        child_tree = build_data_type_tree(child_schema)
-        if child_tree, do: {name, Macro.camelize(name), child_tree}, else: nil
-      end
-      |> Enum.reject(&is_nil/1)
-
-    %{fields: fields, children: children, field_descriptions: field_descriptions}
-  end
-
-  defp build_data_type_tree(_), do: nil
-
-  # Extract nested object schema from a property definition
-  defp nested_object_schema(%{"type" => "object", "properties" => props})
-       when is_map(props) and map_size(props) > 0,
-       do: %{"properties" => props}
-
-  defp nested_object_schema(%{
-         "type" => "array",
-         "items" => %{"type" => "object", "properties" => props}
-       })
-       when is_map(props) and map_size(props) > 0,
-       do: %{"properties" => props}
-
-  defp nested_object_schema(_), do: nil
-
-  # -- Code Rendering ---------------------------------------------------------
-
-  defp render_data_type_aliases(tree), do: render_data_type_aliases(tree, ["data"])
-
-  defp render_data_type_aliases(%{children: children} = tree, path) do
-    child_code =
-      children
-      |> Enum.sort_by(fn {field, _mod_name, _subtree} -> field end)
-      |> Enum.map_join("", fn {field, _mod_name, subtree} ->
-        render_data_type_aliases(subtree, path ++ [field])
-      end)
-
-    typedoc =
-      case Map.get(tree, :field_descriptions) do
-        descs when is_map(descs) and map_size(descs) > 0 ->
-          props = descs |> Map.values() |> Enum.sort_by(& &1[:name])
-
-          case DocFormatter.build_typedoc_table(props) do
-            nil -> ""
-            table -> "\n  @typedoc \"\"\"\n#{table}\n  \"\"\""
-          end
-
-        _ ->
-          ""
-      end
-
-    child_fields = Map.new(children, fn {field, _mod_name, _subtree} -> {field, true} end)
-
-    type_fields =
-      tree.fields
-      |> Enum.map_join(",\n", fn field ->
-        type =
-          if Map.has_key?(child_fields, field),
-            do: "#{local_type_name(path ++ [field])}()",
-            else: "term()"
-
-        "          optional(#{atom_literal(field)}) => #{type} | nil"
-      end)
-
-    map_fields =
-      case type_fields do
-        "" -> "          optional(String.t()) => term()"
-        fields -> fields <> ",\n          optional(String.t()) => term()"
-      end
 
     """
-    #{child_code}
-    #{typedoc}
+    #{child_types}
+      @typedoc \"\"\"
+    #{DocFormatter.build_typedoc_table(shape.properties)}
+      \"\"\"
       @type #{local_type_name(path)} :: %{
-    #{map_fields}
-        }
+        #{fields}optional(String.t()) => term()
+      }
     """
   end
 
-  defp render_data_metadata(%{fields: fields, children: children}) do
-    child_metadata = Map.new(children, fn {field, _mod_name, subtree} -> {field, subtree} end)
+  defp data_type(property, shape, path) do
+    type = "#{local_type_name(path ++ [property.name])}()"
 
-    field_entries =
-      fields
-      |> Enum.map_join(",\n", fn field ->
-        metadata =
-          case Map.fetch(child_metadata, field) do
-            {:ok, subtree} -> render_data_metadata(subtree)
-            :error -> ":scalar"
-          end
-
-        ~s(        "#{field}" => #{metadata})
-      end)
-
-    """
-    %{
-          fields: %{
-    #{field_entries}
-          }
-        }\
-    """
+    cond do
+      not is_map_key(shape.inner_types, property.name) -> "term()"
+      match?({:list, _}, property.type) -> "[#{type}]"
+      true -> type
+    end
   end
 
   defp atom_literal(name), do: name |> String.to_atom() |> inspect()

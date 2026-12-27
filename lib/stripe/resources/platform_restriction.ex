@@ -13,7 +13,4 @@ defmodule Stripe.Resources.PlatformRestriction do
   @type t :: %__MODULE__{}
 
   defstruct [:inbound_flows, :outbound_flows]
-
-  @object_name "treasury_financial_accounts_resource_platform_restrictions"
-  def object_name, do: @object_name
 end

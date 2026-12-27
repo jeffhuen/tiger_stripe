@@ -12,7 +12,4 @@ defmodule Stripe.Resources.Terminal.DeletedDeviceDeployGroup do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_terminal.device_deploy_group"
-  def object_name, do: @object_name
 end

@@ -41,13 +41,13 @@ defmodule Stripe.Resources.Issuing.Dispute do
     :treasury
   ]
 
-  @object_name "issuing.dispute"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.dispute"
 
   def expandable_fields, do: ["balance_transactions", "evidence", "transaction", "treasury"]
 
   def __nested_fields__ do
     %{
+      "balance_transactions" => {:list, {:resource, Stripe.Resources.BalanceTransaction}},
       "evidence" => %{
         fields: %{
           "canceled" => %{
@@ -125,13 +125,9 @@ defmodule Stripe.Resources.Issuing.Dispute do
           }
         }
       },
-      "treasury" => %{
-        fields: %{
-          "debit_reversal" => :scalar,
-          "received_debit" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "transaction" => {:resource, Stripe.Resources.Issuing.Transaction},
+      "treasury" => %{fields: %{"debit_reversal" => :scalar, "received_debit" => :scalar}}
     }
   end
 end

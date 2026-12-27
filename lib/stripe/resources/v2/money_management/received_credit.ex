@@ -42,23 +42,12 @@ defmodule Stripe.Resources.V2.MoneyManagement.ReceivedCredit do
     :type
   ]
 
-  @object_name "v2.money_management.received_credit"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.received_credit"
 
   def __nested_fields__ do
     %{
-      "amount" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      },
-      "amount_received" => %{
-        fields: %{
-          "currency" => :scalar,
-          "value" => :scalar
-        }
-      },
+      "amount" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
+      "amount_received" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
       "balance_transfer" => %{
         fields: %{
           "from_account" => :scalar,
@@ -108,24 +97,12 @@ defmodule Stripe.Resources.V2.MoneyManagement.ReceivedCredit do
       },
       "status_details" => %{
         fields: %{
-          "failed" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          },
-          "returned" => %{
-            fields: %{
-              "reason" => :scalar
-            }
-          }
+          "failed" => %{fields: %{"reason" => :scalar}},
+          "returned" => %{fields: %{"reason" => :scalar}}
         }
       },
       "status_transitions" => %{
-        fields: %{
-          "failed_at" => :scalar,
-          "returned_at" => :scalar,
-          "succeeded_at" => :scalar
-        }
+        fields: %{"failed_at" => :scalar, "returned_at" => :scalar, "succeeded_at" => :scalar}
       }
     }
   end

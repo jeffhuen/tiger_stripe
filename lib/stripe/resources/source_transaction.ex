@@ -44,8 +44,7 @@ defmodule Stripe.Resources.SourceTransaction do
     :type
   ]
 
-  @object_name "source_transaction"
-  def object_name, do: @object_name
+  def object_name, do: "source_transaction"
 
   def expandable_fields,
     do: [
@@ -86,18 +85,9 @@ defmodule Stripe.Resources.SourceTransaction do
           "sender_sort_code" => :scalar
         }
       },
-      "paper_check" => %{
-        fields: %{
-          "available_at" => :scalar,
-          "invoices" => :scalar
-        }
-      },
+      "paper_check" => %{fields: %{"available_at" => :scalar, "invoices" => :scalar}},
       "sepa_credit_transfer" => %{
-        fields: %{
-          "reference" => :scalar,
-          "sender_iban" => :scalar,
-          "sender_name" => :scalar
-        }
+        fields: %{"reference" => :scalar, "sender_iban" => :scalar, "sender_name" => :scalar}
       }
     }
   end

@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.MoneyManagement.FinancialAccountService do
       client,
       :get,
       "/v2/money_management/financial_accounts",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -36,7 +36,7 @@ defmodule Stripe.Services.V2.MoneyManagement.FinancialAccountService do
       client,
       :get,
       "/v2/money_management/financial_accounts/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -53,7 +53,7 @@ defmodule Stripe.Services.V2.MoneyManagement.FinancialAccountService do
       client,
       :post,
       "/v2/money_management/financial_accounts/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

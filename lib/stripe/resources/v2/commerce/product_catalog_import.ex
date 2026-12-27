@@ -31,53 +31,28 @@ defmodule Stripe.Resources.V2.Commerce.ProductCatalogImport do
     :status_details
   ]
 
-  @object_name "v2.commerce.product_catalog_import"
-  def object_name, do: @object_name
+  def object_name, do: "v2.commerce.product_catalog_import"
 
   def __nested_fields__ do
     %{
+      "metadata" => :raw,
       "status_details" => %{
         fields: %{
           "awaiting_upload" => %{
-            fields: %{
-              "upload_url" => %{
-                fields: %{
-                  "expires_at" => :scalar,
-                  "url" => :scalar
-                }
-              }
-            }
+            fields: %{"upload_url" => %{fields: %{"expires_at" => :scalar, "url" => :scalar}}}
           },
           "failed" => %{
-            fields: %{
-              "code" => :scalar,
-              "failure_message" => :scalar,
-              "type" => :scalar
-            }
+            fields: %{"code" => :scalar, "failure_message" => :scalar, "type" => :scalar}
           },
-          "processing" => %{
-            fields: %{
-              "error_count" => :scalar,
-              "success_count" => :scalar
-            }
-          },
-          "succeeded" => %{
-            fields: %{
-              "success_count" => :scalar
-            }
-          },
+          "processing" => %{fields: %{"error_count" => :scalar, "success_count" => :scalar}},
+          "succeeded" => %{fields: %{"success_count" => :scalar}},
           "succeeded_with_errors" => %{
             fields: %{
               "error_count" => :scalar,
               "error_file" => %{
                 fields: %{
                   "content_type" => :scalar,
-                  "download_url" => %{
-                    fields: %{
-                      "expires_at" => :scalar,
-                      "url" => :scalar
-                    }
-                  },
+                  "download_url" => %{fields: %{"expires_at" => :scalar, "url" => :scalar}},
                   "size" => :scalar
                 }
               },
@@ -95,8 +70,7 @@ defmodule Stripe.Resources.V2.Commerce.ProductCatalogImport do
             }
           }
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

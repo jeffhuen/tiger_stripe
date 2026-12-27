@@ -20,7 +20,21 @@ defmodule Stripe.Events.V2MoneyManagementOutboundPaymentReturnedEvent do
 
   def lookup_type, do: "v2.money_management.outbound_payment.returned"
 
-  def fetch_related_object(%__MODULE__{related_object: %{"url" => url}} = event, client) do
+  def __nested_fields__ do
+    %{
+      "changes" => :raw,
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      },
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
+    }
+  end
+
+  def fetch_related_object(%__MODULE__{related_object: %{url: url}} = event, client) do
     opts =
       case Map.get(event, :context) do
         nil -> []

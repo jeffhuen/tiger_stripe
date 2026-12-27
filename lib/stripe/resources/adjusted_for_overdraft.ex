@@ -12,8 +12,12 @@ defmodule Stripe.Resources.AdjustedForOverdraft do
 
   defstruct [:balance_transaction, :linked_transaction]
 
-  @object_name "customer_balance_resource_cash_balance_transaction_resource_adjusted_for_overdraft"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["balance_transaction", "linked_transaction"]
+
+  def __nested_fields__ do
+    %{
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "linked_transaction" => {:resource, Stripe.Resources.CustomerCashBalanceTransaction}
+    }
+  end
 end

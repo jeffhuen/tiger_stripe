@@ -54,19 +54,14 @@ defmodule Stripe.Resources.Coupon do
     :valid
   ]
 
-  @object_name "coupon"
-  def object_name, do: @object_name
+  def object_name, do: "coupon"
 
   def expandable_fields, do: ["applies_to", "currency_options"]
 
   def __nested_fields__ do
     %{
-      "applies_to" => %{
-        fields: %{
-          "products" => {:list, :scalar}
-        }
-      },
-      "currency_options" => :raw,
+      "applies_to" => %{fields: %{"products" => :scalar}},
+      "currency_options" => {:map, %{fields: %{"amount_off" => :scalar}}},
       "metadata" => :raw
     }
   end

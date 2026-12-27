@@ -63,8 +63,7 @@ defmodule Stripe.Resources.Identity.VerificationSession do
     :verified_outputs
   ]
 
-  @object_name "identity.verification_session"
-  def object_name, do: @object_name
+  def object_name, do: "identity.verification_session"
 
   def expandable_fields,
     do: [
@@ -79,68 +78,32 @@ defmodule Stripe.Resources.Identity.VerificationSession do
 
   def __nested_fields__ do
     %{
-      "last_error" => %{
-        fields: %{
-          "code" => :scalar,
-          "reason" => :scalar
-        }
-      },
+      "last_error" => %{fields: %{"code" => :scalar, "reason" => :scalar}},
+      "last_verification_report" => {:resource, Stripe.Resources.Identity.VerificationReport},
+      "metadata" => :raw,
       "options" => %{
         fields: %{
           "document" => %{
             fields: %{
-              "allowed_types" => {:list, :scalar},
+              "allowed_types" => :scalar,
               "require_id_number" => :scalar,
               "require_live_capture" => :scalar,
               "require_matching_selfie" => :scalar
             }
           },
-          "email" => %{
-            fields: %{
-              "require_verification" => :scalar
-            }
-          },
+          "email" => %{fields: %{"require_verification" => :scalar}},
           "id_number" => :raw,
-          "matching" => %{
-            fields: %{
-              "dob" => :scalar,
-              "name" => :scalar
-            }
-          },
-          "phone" => %{
-            fields: %{
-              "require_verification" => :scalar
-            }
-          }
+          "matching" => %{fields: %{"dob" => :scalar, "name" => :scalar}},
+          "phone" => %{fields: %{"require_verification" => :scalar}}
         }
       },
-      "provided_details" => %{
-        fields: %{
-          "email" => :scalar,
-          "phone" => :scalar
-        }
-      },
-      "redaction" => %{
-        fields: %{
-          "status" => :scalar
-        }
-      },
-      "related_person" => %{
-        fields: %{
-          "account" => :scalar,
-          "person" => :scalar
-        }
-      },
+      "provided_details" => %{fields: %{"email" => :scalar, "phone" => :scalar}},
+      "redaction" => %{fields: %{"status" => :scalar}},
+      "related_person" => %{fields: %{"account" => :scalar, "person" => :scalar}},
       "verified_outputs" => %{
         fields: %{
           "address" => {:resource, Stripe.Resources.Address},
-          "dob" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
-          },
+          "dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
           "email" => :scalar,
           "first_name" => :scalar,
           "id_number" => :scalar,
@@ -151,8 +114,7 @@ defmodule Stripe.Resources.Identity.VerificationSession do
           "unparsed_place_of_birth" => :scalar,
           "unparsed_sex" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

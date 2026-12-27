@@ -159,8 +159,7 @@ defmodule Stripe.Resources.PaymentMethod do
     :zip
   ]
 
-  @object_name "payment_method"
-  def object_name, do: @object_name
+  def object_name, do: "payment_method"
 
   def expandable_fields,
     do: [
@@ -240,20 +239,19 @@ defmodule Stripe.Resources.PaymentMethod do
           "transit_number" => :scalar
         }
       },
+      "affirm" => :raw,
+      "afterpay_clearpay" => :raw,
+      "alipay" => :raw,
+      "alma" => :raw,
+      "amazon_pay" => :raw,
       "au_becs_debit" => %{
-        fields: %{
-          "bsb_number" => :scalar,
-          "fingerprint" => :scalar,
-          "last4" => :scalar
-        }
+        fields: %{"bsb_number" => :scalar, "fingerprint" => :scalar, "last4" => :scalar}
       },
       "bacs_debit" => %{
-        fields: %{
-          "fingerprint" => :scalar,
-          "last4" => :scalar,
-          "sort_code" => :scalar
-        }
+        fields: %{"fingerprint" => :scalar, "last4" => :scalar, "sort_code" => :scalar}
       },
+      "bancontact" => :raw,
+      "billie" => :raw,
       "billing_details" => %{
         fields: %{
           "address" => {:resource, Stripe.Resources.Address},
@@ -263,21 +261,9 @@ defmodule Stripe.Resources.PaymentMethod do
           "tax_id" => :scalar
         }
       },
-      "bizum" => %{
-        fields: %{
-          "buyer_id" => :scalar
-        }
-      },
-      "blik" => %{
-        fields: %{
-          "buyer_id" => :scalar
-        }
-      },
-      "boleto" => %{
-        fields: %{
-          "tax_id" => :scalar
-        }
-      },
+      "bizum" => %{fields: %{"buyer_id" => :scalar}},
+      "blik" => %{fields: %{"buyer_id" => :scalar}},
+      "boleto" => %{fields: %{"tax_id" => :scalar}},
       "card" => %{
         fields: %{
           "brand" => :scalar,
@@ -324,7 +310,7 @@ defmodule Stripe.Resources.PaymentMethod do
                       "network_transaction_id" => :scalar,
                       "offline" => {:resource, Stripe.Resources.Offline},
                       "overcapture_supported" => :scalar,
-                      "preferred_locales" => {:list, :scalar},
+                      "preferred_locales" => :scalar,
                       "read_method" => :scalar,
                       "reader" => :scalar,
                       "receipt" => %{
@@ -340,11 +326,7 @@ defmodule Stripe.Resources.PaymentMethod do
                           "transaction_status_information" => :scalar
                         }
                       },
-                      "wallet" => %{
-                        fields: %{
-                          "type" => :scalar
-                        }
-                      }
+                      "wallet" => %{fields: %{"type" => :scalar}}
                     }
                   },
                   "type" => :scalar
@@ -356,18 +338,9 @@ defmodule Stripe.Resources.PaymentMethod do
           "iin" => :scalar,
           "issuer" => :scalar,
           "last4" => :scalar,
-          "networks" => %{
-            fields: %{
-              "available" => {:list, :scalar},
-              "preferred" => :scalar
-            }
-          },
+          "networks" => %{fields: %{"available" => :scalar, "preferred" => :scalar}},
           "regulated_status" => :scalar,
-          "three_d_secure_usage" => %{
-            fields: %{
-              "supported" => :scalar
-            }
-          },
+          "three_d_secure_usage" => %{fields: %{"supported" => :scalar}},
           "wallet" => %{
             fields: %{
               "amex_express_checkout" => :raw,
@@ -411,45 +384,23 @@ defmodule Stripe.Resources.PaymentMethod do
           "iin" => :scalar,
           "issuer" => :scalar,
           "last4" => :scalar,
-          "networks" => %{
-            fields: %{
-              "available" => {:list, :scalar},
-              "preferred" => :scalar
-            }
-          },
+          "networks" => %{fields: %{"available" => :scalar, "preferred" => :scalar}},
           "offline" => {:resource, Stripe.Resources.Offline},
-          "preferred_locales" => {:list, :scalar},
+          "preferred_locales" => :scalar,
           "read_method" => :scalar,
-          "wallet" => %{
-            fields: %{
-              "type" => :scalar
-            }
-          }
+          "wallet" => %{fields: %{"type" => :scalar}}
         }
       },
-      "cashapp" => %{
-        fields: %{
-          "buyer_id" => :scalar,
-          "cashtag" => :scalar
-        }
-      },
-      "eps" => %{
-        fields: %{
-          "bank" => :scalar
-        }
-      },
-      "fpx" => %{
-        fields: %{
-          "account_holder_type" => :scalar,
-          "bank" => :scalar
-        }
-      },
-      "ideal" => %{
-        fields: %{
-          "bank" => :scalar,
-          "bic" => :scalar
-        }
-      },
+      "cashapp" => %{fields: %{"buyer_id" => :scalar, "cashtag" => :scalar}},
+      "crypto" => {:resource, Stripe.Resources.Crypto},
+      "custom" => {:resource, Stripe.Resources.Custom},
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "customer_balance" => :raw,
+      "eps" => %{fields: %{"bank" => :scalar}},
+      "fpx" => %{fields: %{"account_holder_type" => :scalar, "bank" => :scalar}},
+      "giropay" => :raw,
+      "grabpay" => :raw,
+      "ideal" => %{fields: %{"bank" => :scalar, "bic" => :scalar}},
       "interac_present" => %{
         fields: %{
           "brand" => :scalar,
@@ -463,33 +414,23 @@ defmodule Stripe.Resources.PaymentMethod do
           "iin" => :scalar,
           "issuer" => :scalar,
           "last4" => :scalar,
-          "networks" => %{
-            fields: %{
-              "available" => {:list, :scalar},
-              "preferred" => :scalar
-            }
-          },
-          "preferred_locales" => {:list, :scalar},
+          "networks" => %{fields: %{"available" => :scalar, "preferred" => :scalar}},
+          "preferred_locales" => :scalar,
           "read_method" => :scalar
         }
       },
+      "kakao_pay" => {:resource, Stripe.Resources.KakaoPay},
       "klarna" => %{
-        fields: %{
-          "dob" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
-          }
-        }
+        fields: %{"dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}}}
       },
-      "link" => %{
-        fields: %{
-          "email" => :scalar,
-          "persistent_token" => :scalar
-        }
-      },
+      "konbini" => :raw,
+      "kr_card" => {:resource, Stripe.Resources.KrCard},
+      "link" => %{fields: %{"email" => :scalar, "persistent_token" => :scalar}},
+      "mb_way" => {:resource, Stripe.Resources.MbWay},
+      "metadata" => :raw,
+      "mobilepay" => :raw,
+      "multibanco" => :raw,
+      "naver_pay" => {:resource, Stripe.Resources.NaverPay},
       "nz_bank_account" => %{
         fields: %{
           "account_holder_name" => :scalar,
@@ -500,35 +441,23 @@ defmodule Stripe.Resources.PaymentMethod do
           "suffix" => :scalar
         }
       },
-      "p24" => %{
-        fields: %{
-          "bank" => :scalar
-        }
-      },
+      "oxxo" => :raw,
+      "p24" => %{fields: %{"bank" => :scalar}},
+      "pay_by_bank" => :raw,
+      "payco" => {:resource, Stripe.Resources.Payco},
+      "paynow" => :raw,
       "paypal" => %{
-        fields: %{
-          "country" => :scalar,
-          "payer_email" => :scalar,
-          "payer_id" => :scalar
-        }
+        fields: %{"country" => :scalar, "payer_email" => :scalar, "payer_id" => :scalar}
       },
-      "payto" => %{
-        fields: %{
-          "bsb_number" => :scalar,
-          "last4" => :scalar,
-          "pay_id" => :scalar
-        }
-      },
-      "pix" => %{
-        fields: %{
-          "fingerprint" => :scalar
-        }
-      },
-      "radar_options" => %{
-        fields: %{
-          "session" => :scalar
-        }
-      },
+      "paypay" => :raw,
+      "payto" => %{fields: %{"bsb_number" => :scalar, "last4" => :scalar, "pay_id" => :scalar}},
+      "pix" => %{fields: %{"fingerprint" => :scalar}},
+      "promptpay" => :raw,
+      "radar_options" => %{fields: %{"session" => :scalar}},
+      "revolut_pay" => :raw,
+      "samsung_pay" => {:resource, Stripe.Resources.SamsungPay},
+      "satispay" => :raw,
+      "scalapay" => {:resource, Stripe.Resources.Scalapay},
       "sepa_debit" => %{
         fields: %{
           "bank_code" => :scalar,
@@ -544,16 +473,12 @@ defmodule Stripe.Resources.PaymentMethod do
           "last4" => :scalar
         }
       },
-      "sofort" => %{
-        fields: %{
-          "country" => :scalar
-        }
-      },
-      "upi" => %{
-        fields: %{
-          "vpa" => :scalar
-        }
-      },
+      "sequra" => {:resource, Stripe.Resources.Sequra},
+      "sofort" => %{fields: %{"country" => :scalar}},
+      "sunbit" => :raw,
+      "swish" => :raw,
+      "twint" => :raw,
+      "upi" => %{fields: %{"vpa" => :scalar}},
       "us_bank_account" => %{
         fields: %{
           "account_holder_type" => :scalar,
@@ -562,61 +487,15 @@ defmodule Stripe.Resources.PaymentMethod do
           "financial_connections_account" => :scalar,
           "fingerprint" => :scalar,
           "last4" => :scalar,
-          "networks" => %{
-            fields: %{
-              "preferred" => :scalar,
-              "supported" => {:list, :scalar}
-            }
-          },
+          "networks" => %{fields: %{"preferred" => :scalar, "supported" => :scalar}},
           "routing_number" => :scalar,
           "status_details" => %{
-            fields: %{
-              "blocked" => %{
-                fields: %{
-                  "network_code" => :scalar,
-                  "reason" => :scalar
-                }
-              }
-            }
+            fields: %{"blocked" => %{fields: %{"network_code" => :scalar, "reason" => :scalar}}}
           }
         }
       },
-      "crypto" => {:resource, Stripe.Resources.Crypto},
-      "custom" => {:resource, Stripe.Resources.Custom},
-      "kakao_pay" => {:resource, Stripe.Resources.KakaoPay},
-      "kr_card" => {:resource, Stripe.Resources.KrCard},
-      "mb_way" => {:resource, Stripe.Resources.MbWay},
-      "naver_pay" => {:resource, Stripe.Resources.NaverPay},
-      "payco" => {:resource, Stripe.Resources.Payco},
-      "samsung_pay" => {:resource, Stripe.Resources.SamsungPay},
-      "scalapay" => {:resource, Stripe.Resources.Scalapay},
-      "sequra" => {:resource, Stripe.Resources.Sequra},
-      "wero" => {:resource, Stripe.Resources.Wero},
-      "affirm" => :raw,
-      "afterpay_clearpay" => :raw,
-      "alipay" => :raw,
-      "alma" => :raw,
-      "amazon_pay" => :raw,
-      "bancontact" => :raw,
-      "billie" => :raw,
-      "customer_balance" => :raw,
-      "giropay" => :raw,
-      "grabpay" => :raw,
-      "konbini" => :raw,
-      "metadata" => :raw,
-      "mobilepay" => :raw,
-      "multibanco" => :raw,
-      "oxxo" => :raw,
-      "pay_by_bank" => :raw,
-      "paynow" => :raw,
-      "paypay" => :raw,
-      "promptpay" => :raw,
-      "revolut_pay" => :raw,
-      "satispay" => :raw,
-      "sunbit" => :raw,
-      "swish" => :raw,
-      "twint" => :raw,
       "wechat_pay" => :raw,
+      "wero" => {:resource, Stripe.Resources.Wero},
       "zip" => :raw
     }
   end

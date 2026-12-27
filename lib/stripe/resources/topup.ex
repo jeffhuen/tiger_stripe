@@ -55,25 +55,20 @@ defmodule Stripe.Resources.Topup do
     :transfer_group
   ]
 
-  @object_name "topup"
-  def object_name, do: @object_name
+  def object_name, do: "topup"
 
   def expandable_fields,
     do: ["balance_transaction", "payment_method", "payment_method_options", "source"]
 
   def __nested_fields__ do
     %{
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "metadata" => :raw,
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
       "payment_method_options" => %{
-        fields: %{
-          "us_bank_account" => %{
-            fields: %{
-              "network" => :scalar
-            }
-          }
-        }
+        fields: %{"us_bank_account" => %{fields: %{"network" => :scalar}}}
       },
-      "source" => {:resource, Stripe.Resources.Source},
-      "metadata" => :raw
+      "source" => {:resource, Stripe.Resources.Source}
     }
   end
 end

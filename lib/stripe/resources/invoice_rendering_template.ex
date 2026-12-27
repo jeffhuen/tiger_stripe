@@ -21,12 +21,9 @@ defmodule Stripe.Resources.InvoiceRenderingTemplate do
 
   defstruct [:created, :id, :livemode, :metadata, :nickname, :object, :status, :version]
 
-  @object_name "invoice_rendering_template"
-  def object_name, do: @object_name
+  def object_name, do: "invoice_rendering_template"
 
   def __nested_fields__ do
-    %{
-      "metadata" => :raw
-    }
+    %{"metadata" => :raw}
   end
 end

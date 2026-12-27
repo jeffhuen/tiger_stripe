@@ -13,7 +13,4 @@ defmodule Stripe.Resources.NextActionMultibancoDisplayDetails do
   @type t :: %__MODULE__{}
 
   defstruct [:entity, :expires_at, :hosted_voucher_url, :reference]
-
-  @object_name "payment_intent_next_action_display_multibanco_details"
-  def object_name, do: @object_name
 end

@@ -20,7 +20,4 @@ defmodule Stripe.Resources.IssuingCardsListFeatures do
     :disable_stripe_user_authentication,
     :spend_control_management
   ]
-
-  @object_name "connect_embedded_issuing_cards_list_features"
-  def object_name, do: @object_name
 end

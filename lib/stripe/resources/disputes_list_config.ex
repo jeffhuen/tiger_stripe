@@ -12,14 +12,9 @@ defmodule Stripe.Resources.DisputesListConfig do
 
   defstruct [:enabled, :features]
 
-  @object_name "connect_embedded_disputes_list_config"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["features"]
 
   def __nested_fields__ do
-    %{
-      "features" => {:resource, Stripe.Resources.DisputesListFeatures}
-    }
+    %{"features" => {:resource, Stripe.Resources.DisputesListFeatures}}
   end
 end

@@ -255,13 +255,13 @@ bash scripts/diff_ruby.sh
 ### Code Generation
 
 The SDK is auto-generated from Stripe's unified OpenAPI spec (`spec3.sdk.json`)
-via `mix stripe.generate`. The generator produces 1,682 files:
+via `mix stripe.generate`. The generator produces 1,681 files:
 
 - **230 service modules** (229 generated + 1 hand-written `OAuthService`)
 - **359 resource structs** with shallow `@type t`, expandable fields, and nested cast metadata
 - **610 params modules** with shallow `@type t` and `@typedoc` field annotations
 - **3 registries** (object types, event types, and the API version)
-- **480 event files** (per-event typed modules, constants, and unknown fallback)
+- **479 event files** (one struct per V2 event type, and constants)
 
 A small set of [overrides](lib/stripe/generator/overrides.ex) handle
 cases where the spec's metadata doesn't match the Ruby SDK's service layout.

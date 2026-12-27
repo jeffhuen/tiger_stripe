@@ -18,4 +18,17 @@ defmodule Stripe.Events.V1PaymentAttemptRecordEntryAnomalousGuaranteedEvent do
   ]
 
   def lookup_type, do: "v1.payment_attempt_record_entry.anomalous_guaranteed"
+
+  def __nested_fields__ do
+    %{
+      "changes" => :raw,
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      }
+    }
+  end
 end

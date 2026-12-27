@@ -26,7 +26,4 @@ defmodule Stripe.Resources.AchCreditTransfer do
     :routing_number,
     :swift_code
   ]
-
-  @object_name "source_type_ach_credit_transfer"
-  def object_name, do: @object_name
 end

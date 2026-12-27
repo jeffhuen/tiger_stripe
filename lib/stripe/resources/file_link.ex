@@ -23,14 +23,11 @@ defmodule Stripe.Resources.FileLink do
 
   defstruct [:created, :expired, :expires_at, :file, :id, :livemode, :metadata, :object, :url]
 
-  @object_name "file_link"
-  def object_name, do: @object_name
+  def object_name, do: "file_link"
 
   def expandable_fields, do: ["file"]
 
   def __nested_fields__ do
-    %{
-      "metadata" => :raw
-    }
+    %{"file" => {:resource, Stripe.Resources.File}, "metadata" => :raw}
   end
 end

@@ -52,8 +52,7 @@ defmodule Stripe.Resources.SetupAttempt do
     :usage
   ]
 
-  @object_name "setup_attempt"
-  def object_name, do: @object_name
+  def object_name, do: "setup_attempt"
 
   def expandable_fields,
     do: [
@@ -68,6 +67,10 @@ defmodule Stripe.Resources.SetupAttempt do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
       "payment_method_details" => %{
         fields: %{
           "acss_debit" => :raw,
@@ -75,11 +78,7 @@ defmodule Stripe.Resources.SetupAttempt do
           "au_becs_debit" => {:resource, Stripe.Resources.AuBecsDebit},
           "bacs_debit" => :raw,
           "bancontact" => {:resource, Stripe.Resources.Bancontact},
-          "blik" => %{
-            fields: %{
-              "buyer_id" => :scalar
-            }
-          },
+          "blik" => %{fields: %{"buyer_id" => :scalar}},
           "boleto" => :raw,
           "card" => %{
             fields: %{
@@ -113,11 +112,7 @@ defmodule Stripe.Resources.SetupAttempt do
                 }
               },
               "wallet" => %{
-                fields: %{
-                  "apple_pay" => :raw,
-                  "google_pay" => :raw,
-                  "type" => :scalar
-                }
+                fields: %{"apple_pay" => :raw, "google_pay" => :raw, "type" => :scalar}
               }
             }
           },
@@ -137,19 +132,11 @@ defmodule Stripe.Resources.SetupAttempt do
           "klarna" => :raw,
           "kr_card" => :raw,
           "link" => :raw,
-          "naver_pay" => %{
-            fields: %{
-              "buyer_id" => :scalar
-            }
-          },
+          "naver_pay" => %{fields: %{"buyer_id" => :scalar}},
           "nz_bank_account" => {:resource, Stripe.Resources.NzBankAccount},
           "paypal" => :raw,
           "payto" => :raw,
-          "pix" => %{
-            fields: %{
-              "fingerprint" => :scalar
-            }
-          },
+          "pix" => %{fields: %{"fingerprint" => :scalar}},
           "revolut_pay" => {:resource, Stripe.Resources.RevolutPay},
           "satispay" => :raw,
           "sepa_debit" => :raw,
@@ -171,7 +158,8 @@ defmodule Stripe.Resources.SetupAttempt do
           "us_bank_account" => {:resource, Stripe.Resources.UsBankAccount}
         }
       },
-      "setup_error" => {:resource, Stripe.Resources.StripeError}
+      "setup_error" => {:resource, Stripe.Resources.StripeError},
+      "setup_intent" => {:resource, Stripe.Resources.SetupIntent}
     }
   end
 end

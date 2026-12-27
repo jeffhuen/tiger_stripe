@@ -18,7 +18,7 @@ defmodule Stripe.Services.V2.MoneyManagement.TestHelpers.FinancialAddressService
       client,
       :post,
       "/v2/money_management/test_helpers/financial_addresses/#{id}/credit",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

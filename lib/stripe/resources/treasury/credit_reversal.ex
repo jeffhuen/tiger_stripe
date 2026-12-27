@@ -43,19 +43,15 @@ defmodule Stripe.Resources.Treasury.CreditReversal do
     :transaction
   ]
 
-  @object_name "treasury.credit_reversal"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.credit_reversal"
 
   def expandable_fields, do: ["status_transitions", "transaction"]
 
   def __nested_fields__ do
     %{
-      "status_transitions" => %{
-        fields: %{
-          "posted_at" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "metadata" => :raw,
+      "status_transitions" => %{fields: %{"posted_at" => :scalar}},
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

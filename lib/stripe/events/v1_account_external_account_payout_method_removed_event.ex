@@ -18,4 +18,17 @@ defmodule Stripe.Events.V1AccountExternalAccountPayoutMethodRemovedEvent do
   ]
 
   def lookup_type, do: "v1.account.external_account.payout_method_removed"
+
+  def __nested_fields__ do
+    %{
+      "changes" => :raw,
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      }
+    }
+  end
 end

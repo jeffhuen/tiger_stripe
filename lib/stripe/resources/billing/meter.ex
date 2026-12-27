@@ -41,35 +41,17 @@ defmodule Stripe.Resources.Billing.Meter do
     :value_settings
   ]
 
-  @object_name "billing.meter"
-  def object_name, do: @object_name
+  def object_name, do: "billing.meter"
 
   def expandable_fields,
     do: ["customer_mapping", "default_aggregation", "status_transitions", "value_settings"]
 
   def __nested_fields__ do
     %{
-      "customer_mapping" => %{
-        fields: %{
-          "event_payload_key" => :scalar,
-          "type" => :scalar
-        }
-      },
-      "default_aggregation" => %{
-        fields: %{
-          "formula" => :scalar
-        }
-      },
-      "status_transitions" => %{
-        fields: %{
-          "deactivated_at" => :scalar
-        }
-      },
-      "value_settings" => %{
-        fields: %{
-          "event_payload_key" => :scalar
-        }
-      }
+      "customer_mapping" => %{fields: %{"event_payload_key" => :scalar, "type" => :scalar}},
+      "default_aggregation" => %{fields: %{"formula" => :scalar}},
+      "status_transitions" => %{fields: %{"deactivated_at" => :scalar}},
+      "value_settings" => %{fields: %{"event_payload_key" => :scalar}}
     }
   end
 end

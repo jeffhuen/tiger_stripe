@@ -11,7 +11,4 @@ defmodule Stripe.Resources.NotificationBannerFeatures do
   @type t :: %__MODULE__{}
 
   defstruct [:disable_stripe_user_authentication, :external_account_collection]
-
-  @object_name "connect_embedded_notification_banner_features"
-  def object_name, do: @object_name
 end

@@ -12,7 +12,4 @@ defmodule Stripe.Resources.DeletedPlan do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_plan"
-  def object_name, do: @object_name
 end

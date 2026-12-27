@@ -39,23 +39,14 @@ defmodule Stripe.Resources.SourceMandateNotification do
     :type
   ]
 
-  @object_name "source_mandate_notification"
-  def object_name, do: @object_name
+  def object_name, do: "source_mandate_notification"
 
   def expandable_fields, do: ["acss_debit", "bacs_debit", "sepa_debit", "source"]
 
   def __nested_fields__ do
     %{
-      "acss_debit" => %{
-        fields: %{
-          "statement_descriptor" => :scalar
-        }
-      },
-      "bacs_debit" => %{
-        fields: %{
-          "last4" => :scalar
-        }
-      },
+      "acss_debit" => %{fields: %{"statement_descriptor" => :scalar}},
+      "bacs_debit" => %{fields: %{"last4" => :scalar}},
       "sepa_debit" => %{
         fields: %{
           "creditor_identifier" => :scalar,

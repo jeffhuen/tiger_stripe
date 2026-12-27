@@ -12,20 +12,9 @@ defmodule Stripe.Resources.Installments do
 
   defstruct [:enabled, :plan]
 
-  @object_name "payment_flows_installment_options"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["plan"]
 
   def __nested_fields__ do
-    %{
-      "plan" => %{
-        fields: %{
-          "count" => :scalar,
-          "interval" => :scalar,
-          "type" => :scalar
-        }
-      }
-    }
+    %{"plan" => %{fields: %{"count" => :scalar, "interval" => :scalar, "type" => :scalar}}}
   end
 end

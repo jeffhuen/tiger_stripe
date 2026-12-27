@@ -18,7 +18,4 @@ defmodule Stripe.Resources.IssuingCardFeatures do
     :cardholder_management,
     :spend_control_management
   ]
-
-  @object_name "connect_embedded_issuing_card_features"
-  def object_name, do: @object_name
 end

@@ -16,7 +16,4 @@ defmodule Stripe.Resources.WechatPayRedirectToAndroidApp do
   @type t :: %__MODULE__{}
 
   defstruct [:app_id, :nonce_str, :package, :partner_id, :prepay_id, :sign, :timestamp]
-
-  @object_name "payment_intent_next_action_wechat_pay_redirect_to_android_app"
-  def object_name, do: @object_name
 end

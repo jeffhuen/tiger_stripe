@@ -9,6 +9,7 @@ defmodule Stripe.Client do
   """
 
   alias Stripe.{Deserializer, Error, Multipart}
+  alias Stripe.V2.DeletedObject
 
   # Resolved at compile time. Wrapped because `System.cmd/3` raises (rather than
   # returning a non-zero status) when `uname` is absent — e.g. on Windows or
@@ -73,7 +74,7 @@ defmodule Stripe.Client do
 
     * `:params` - Request parameters (map)
     * `:base_address` - `:api` | `:connect` | `:files` | `:meter_events` (default `:api`)
-    * `:api_mode` - `:v1` | `:v2` (default `:v1`)
+    * `:api_mode` - `:v1` | `:v2` (default `:v2` for a path under `/v2/`, else `:v1`)
     * `:api_version` - Override API version for this request. Defaults to the client's
       `:api_version` (`Stripe.ApiVersion.current/0` unless set); pass `nil` to omit the
       `Stripe-Version` header and use the account's default version
@@ -88,7 +89,7 @@ defmodule Stripe.Client do
           {:ok, struct() | map()} | {:error, Error.t()}
   def request(%__MODULE__{} = client, method, path, opts \\ []) do
     base_address = Keyword.get(opts, :base_address, :api)
-    api_mode = Keyword.get(opts, :api_mode, :v1)
+    api_mode = api_mode(path, opts)
     {request, params} = build_request(client, method, path, opts)
 
     metadata = %{method: method, path: path, base_address: base_address}
@@ -156,8 +157,7 @@ defmodule Stripe.Client do
   ## Example
 
       Stripe.Client.stream_request(client, :post, "/v2/billing/meter_event_stream",
-        params: %{events: [...]},
-        api_mode: :v2
+        params: %{events: [...]}
       ) do
         fn
           {:data, chunk}, acc -> [chunk | acc]
@@ -229,7 +229,7 @@ defmodule Stripe.Client do
   defp build_request(client, method, path, opts) do
     params = Keyword.get(opts, :params, %{})
     base_address = Keyword.get(opts, :base_address, :api)
-    api_mode = Keyword.get(opts, :api_mode, :v1)
+    api_mode = api_mode(path, opts)
 
     params =
       case Keyword.get(opts, :expand) do
@@ -244,6 +244,9 @@ defmodule Stripe.Client do
 
     {%{method: method, url: url, headers: headers, body: body}, params}
   end
+
+  defp api_mode("/v2/" <> _, opts), do: Keyword.get(opts, :api_mode, :v2)
+  defp api_mode(_path, opts), do: Keyword.get(opts, :api_mode, :v1)
 
   # A path can already hold a query: the url of `subscription.items` does, and so does
   # a V2 `next_page_url`. Params win over it (matches Ruby SDK).
@@ -341,7 +344,7 @@ defmodule Stripe.Client do
   defp execute_with_retries(client, request, attempt, api_mode) do
     case do_request(client, request) do
       {:ok, status, resp_headers, resp_body} when status in 200..299 ->
-        result = decode_success(resp_body, api_mode)
+        result = decode_success(resp_body, request.method, api_mode)
         {result, response_meta(status, resp_headers, attempt)}
 
       {:ok, status, resp_headers, resp_body} ->
@@ -375,10 +378,17 @@ defmodule Stripe.Client do
     %{http_status: http_status, num_retries: num_retries, request_id: request_id}
   end
 
-  defp decode_success(resp_body, api_mode) do
+  defp decode_success(resp_body, method, api_mode) do
     case JSON.decode(resp_body) do
-      {:ok, data} -> {:ok, Deserializer.cast(data, api_mode: api_mode)}
-      {:error, _} -> {:ok, %{"raw" => resp_body}}
+      # Has the object name of the deleted object, so it would be cast to a live one.
+      {:ok, %{"id" => id} = data} when method == :delete and api_mode == :v2 ->
+        {:ok, %DeletedObject{id: id, object: data["object"]}}
+
+      {:ok, data} ->
+        {:ok, Deserializer.cast(data, api_mode: api_mode)}
+
+      {:error, _} ->
+        {:ok, %{"raw" => resp_body}}
     end
   end
 

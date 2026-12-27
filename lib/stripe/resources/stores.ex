@@ -14,9 +14,6 @@ defmodule Stripe.Resources.Stores do
 
   defstruct [:familymart, :lawson, :ministop, :seicomart]
 
-  @object_name "payment_intent_next_action_konbini_stores"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["familymart", "lawson", "ministop", "seicomart"]
 
   def __nested_fields__ do

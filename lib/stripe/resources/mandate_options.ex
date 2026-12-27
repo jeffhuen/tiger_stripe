@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.MandateOptions do
   @moduledoc """
-  setup_intent_payment_method_options_card_mandate_options
+  payment_method_options_card_mandate_options
   """
 
   @typedoc """
@@ -30,7 +30,4 @@ defmodule Stripe.Resources.MandateOptions do
     :start_date,
     :supported_types
   ]
-
-  @object_name "setup_intent_payment_method_options_card_mandate_options"
-  def object_name, do: @object_name
 end

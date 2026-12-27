@@ -67,13 +67,11 @@ defmodule Stripe.Resources.CardPresent do
     :transaction_status_information
   ]
 
-  @object_name "setup_attempt_payment_method_details_card_present"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["generated_card", "offline"]
 
   def __nested_fields__ do
     %{
+      "generated_card" => {:resource, Stripe.Resources.PaymentMethod},
       "offline" => {:resource, Stripe.Resources.Offline}
     }
   end

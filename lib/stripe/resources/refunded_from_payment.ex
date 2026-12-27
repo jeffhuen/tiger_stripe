@@ -11,8 +11,9 @@ defmodule Stripe.Resources.RefundedFromPayment do
 
   defstruct [:refund]
 
-  @object_name "customer_balance_resource_cash_balance_transaction_resource_refunded_from_payment_transaction"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["refund"]
+
+  def __nested_fields__ do
+    %{"refund" => {:resource, Stripe.Resources.Refund}}
+  end
 end

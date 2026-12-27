@@ -11,8 +11,9 @@ defmodule Stripe.Resources.UnappliedFromPayment do
 
   defstruct [:payment_intent]
 
-  @object_name "customer_balance_resource_cash_balance_transaction_resource_unapplied_from_payment_transaction"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["payment_intent"]
+
+  def __nested_fields__ do
+    %{"payment_intent" => {:resource, Stripe.Resources.PaymentIntent}}
+  end
 end

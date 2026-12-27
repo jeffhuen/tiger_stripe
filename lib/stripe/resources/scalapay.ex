@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.Scalapay do
   @moduledoc """
-  payment_method_details_scalapay
+  payment_method_details_payment_record_scalapay
   """
 
   @typedoc """
@@ -10,7 +10,4 @@ defmodule Stripe.Resources.Scalapay do
   @type t :: %__MODULE__{}
 
   defstruct [:transaction_id]
-
-  @object_name "payment_method_details_scalapay"
-  def object_name, do: @object_name
 end

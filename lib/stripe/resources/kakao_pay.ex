@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.KakaoPay do
   @moduledoc """
-  payment_method_details_payment_record_kakao_pay
+  mandate_kakao_pay
   """
 
   @typedoc """
@@ -11,7 +11,4 @@ defmodule Stripe.Resources.KakaoPay do
   @type t :: %__MODULE__{}
 
   defstruct [:buyer_id, :transaction_id]
-
-  @object_name "payment_method_details_payment_record_kakao_pay"
-  def object_name, do: @object_name
 end

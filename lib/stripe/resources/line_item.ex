@@ -41,36 +41,30 @@ defmodule Stripe.Resources.LineItem do
     :taxes
   ]
 
-  @object_name "item"
-  def object_name, do: @object_name
+  def object_name, do: "item"
 
   def expandable_fields, do: ["adjustable_quantity", "discounts", "price", "taxes"]
 
   def __nested_fields__ do
     %{
       "adjustable_quantity" => %{
-        fields: %{
-          "enabled" => :scalar,
-          "maximum" => :scalar,
-          "minimum" => :scalar
-        }
+        fields: %{"enabled" => :scalar, "maximum" => :scalar, "minimum" => :scalar}
       },
-      "discounts" => %{
-        fields: %{
-          "amount" => :scalar,
-          "discount" => {:resource, Stripe.Resources.Discount}
-        }
-      },
-      "taxes" => %{
-        fields: %{
-          "amount" => :scalar,
-          "rate" => {:resource, Stripe.Resources.TaxRate},
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar
-        }
-      },
+      "discounts" =>
+        {:list,
+         %{fields: %{"amount" => :scalar, "discount" => {:resource, Stripe.Resources.Discount}}}},
+      "metadata" => :raw,
       "price" => {:resource, Stripe.Resources.Price},
-      "metadata" => :raw
+      "taxes" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "rate" => {:resource, Stripe.Resources.TaxRate},
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar
+           }
+         }}
     }
   end
 end

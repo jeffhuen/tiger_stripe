@@ -7,7 +7,4 @@ defmodule Stripe.Resources.AmazonPay do
   @type t :: %__MODULE__{}
 
   defstruct []
-
-  @object_name "mandate_amazon_pay"
-  def object_name, do: @object_name
 end

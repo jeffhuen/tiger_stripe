@@ -50,48 +50,30 @@ defmodule Stripe.Resources.Forwarding.Request do
     :url
   ]
 
-  @object_name "forwarding.request"
-  def object_name, do: @object_name
+  def object_name, do: "forwarding.request"
 
   def expandable_fields, do: ["request_context", "request_details", "response_details"]
 
   def __nested_fields__ do
     %{
+      "metadata" => :raw,
       "request_context" => %{
-        fields: %{
-          "destination_duration" => :scalar,
-          "destination_ip_address" => :scalar
-        }
+        fields: %{"destination_duration" => :scalar, "destination_ip_address" => :scalar}
       },
       "request_details" => %{
         fields: %{
           "body" => :scalar,
-          "headers" =>
-            {:list,
-             %{
-               fields: %{
-                 "name" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "headers" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
           "http_method" => :scalar
         }
       },
       "response_details" => %{
         fields: %{
           "body" => :scalar,
-          "headers" =>
-            {:list,
-             %{
-               fields: %{
-                 "name" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "headers" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
           "status" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

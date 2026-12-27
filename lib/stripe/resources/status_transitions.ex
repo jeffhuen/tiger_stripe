@@ -14,7 +14,4 @@ defmodule Stripe.Resources.StatusTransitions do
   @type t :: %__MODULE__{}
 
   defstruct [:canceled_at, :failed_at, :posted_at, :returned_at, :succeeded_at]
-
-  @object_name "treasury_inbound_transfers_resource_inbound_transfer_resource_status_transitions"
-  def object_name, do: @object_name
 end

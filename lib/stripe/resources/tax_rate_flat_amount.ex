@@ -13,7 +13,4 @@ defmodule Stripe.Resources.TaxRateFlatAmount do
   @type t :: %__MODULE__{}
 
   defstruct [:amount, :currency]
-
-  @object_name "tax_rate_flat_amount"
-  def object_name, do: @object_name
 end

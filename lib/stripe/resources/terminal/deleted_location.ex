@@ -12,7 +12,4 @@ defmodule Stripe.Resources.Terminal.DeletedLocation do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_terminal.location"
-  def object_name, do: @object_name
 end

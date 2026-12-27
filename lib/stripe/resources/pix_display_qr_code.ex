@@ -14,7 +14,4 @@ defmodule Stripe.Resources.PixDisplayQrCode do
   @type t :: %__MODULE__{}
 
   defstruct [:data, :expires_at, :hosted_instructions_url, :image_url_png, :image_url_svg]
-
-  @object_name "payment_intent_next_action_pix_display_qr_code"
-  def object_name, do: @object_name
 end

@@ -2,6 +2,7 @@ defmodule Stripe.ClientTest do
   use ExUnit.Case, async: true
 
   alias Stripe.Client
+  alias Stripe.Services.V2.Core.EventDestinationService
 
   describe "encode_form_params/1" do
     test "encodes flat params" do
@@ -136,6 +137,18 @@ defmodule Stripe.ClientTest do
   end
 
   describe "request/4 with stubs" do
+    test "a V2 delete returns a receipt, not a live object" do
+      client =
+        Stripe.client("sk_test_123",
+          transport: fn _request ->
+            {200, [], ~s({"id": "ed_1", "object": "v2.core.event_destination"})}
+          end
+        )
+
+      assert EventDestinationService.delete(client, "ed_1") ==
+               {:ok, %Stripe.V2.DeletedObject{id: "ed_1", object: "v2.core.event_destination"}}
+    end
+
     test "successful GET request" do
       Stripe.Test.stub(fn %{method: :get, url: url} ->
         assert url =~ "/v1/charges/ch_123"

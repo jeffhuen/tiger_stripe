@@ -164,8 +164,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
     :zip
   ]
 
-  @object_name "payment_method_configuration"
-  def object_name, do: @object_name
+  def object_name, do: "payment_method_configuration"
 
   def expandable_fields,
     do: [
@@ -238,11 +237,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -250,11 +245,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -262,11 +253,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -274,11 +261,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -286,11 +269,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -298,11 +277,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -310,11 +285,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -322,11 +293,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -334,11 +301,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -346,11 +309,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -358,11 +317,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -370,11 +325,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -382,11 +333,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -394,11 +341,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -406,11 +349,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -418,11 +357,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -430,11 +365,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -442,11 +373,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -454,11 +381,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -466,11 +389,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -478,11 +397,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -490,11 +405,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -502,11 +413,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -514,11 +421,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -526,11 +429,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -538,11 +437,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -550,11 +445,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -562,11 +453,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -574,11 +461,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -586,11 +469,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -598,11 +477,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -610,11 +485,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -622,11 +493,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -634,11 +501,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -646,11 +509,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -658,11 +517,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -670,11 +525,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -682,11 +533,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -694,11 +541,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -706,11 +549,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -718,11 +557,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -730,11 +565,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -742,11 +573,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -754,11 +581,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -766,11 +589,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -778,11 +597,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -790,11 +605,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -802,11 +613,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -814,11 +621,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -826,11 +629,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -838,11 +637,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -850,11 +645,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -862,11 +653,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -874,11 +661,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -886,11 +669,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -898,11 +677,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -910,11 +685,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -922,11 +693,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -934,11 +701,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -946,11 +709,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       },
@@ -958,11 +717,7 @@ defmodule Stripe.Resources.PaymentMethodConfiguration do
         fields: %{
           "available" => :scalar,
           "display_preference" => %{
-            fields: %{
-              "overridable" => :scalar,
-              "preference" => :scalar,
-              "value" => :scalar
-            }
+            fields: %{"overridable" => :scalar, "preference" => :scalar, "value" => :scalar}
           }
         }
       }

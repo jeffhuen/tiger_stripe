@@ -18,8 +18,7 @@ defmodule Stripe.Resources.FinancialConnections.Authorization do
 
   defstruct [:id, :institution_name, :livemode, :object, :status, :status_details]
 
-  @object_name "financial_connections.authorization"
-  def object_name, do: @object_name
+  def object_name, do: "financial_connections.authorization"
 
   def expandable_fields, do: ["status_details"]
 
@@ -27,17 +26,8 @@ defmodule Stripe.Resources.FinancialConnections.Authorization do
     %{
       "status_details" => %{
         fields: %{
-          "active" => %{
-            fields: %{
-              "action" => :scalar,
-              "expected_deactivation_date" => :scalar
-            }
-          },
-          "inactive" => %{
-            fields: %{
-              "action" => :scalar
-            }
-          }
+          "active" => %{fields: %{"action" => :scalar, "expected_deactivation_date" => :scalar}},
+          "inactive" => %{fields: %{"action" => :scalar}}
         }
       }
     }

@@ -13,7 +13,4 @@ defmodule Stripe.Resources.Giropay do
   @type t :: %__MODULE__{}
 
   defstruct [:bank_code, :bank_name, :bic, :statement_descriptor]
-
-  @object_name "source_type_giropay"
-  def object_name, do: @object_name
 end

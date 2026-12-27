@@ -16,8 +16,11 @@ defmodule Stripe.Resources.ConnectCollectionTransfer do
 
   defstruct [:amount, :currency, :destination, :id, :livemode, :object]
 
-  @object_name "connect_collection_transfer"
-  def object_name, do: @object_name
+  def object_name, do: "connect_collection_transfer"
 
   def expandable_fields, do: ["destination"]
+
+  def __nested_fields__ do
+    %{"destination" => {:resource, Stripe.Resources.Account}}
+  end
 end

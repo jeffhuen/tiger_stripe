@@ -41,59 +41,27 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAccount do
     :type
   ]
 
-  @object_name "v2.money_management.financial_account"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.financial_account"
 
   def __nested_fields__ do
     %{
       "balance" => %{
         fields: %{
-          "available" =>
-            {:map,
-             %{
-               fields: %{
-                 "currency" => :scalar,
-                 "value" => :scalar
-               }
-             }},
-          "inbound_pending" =>
-            {:map,
-             %{
-               fields: %{
-                 "currency" => :scalar,
-                 "value" => :scalar
-               }
-             }},
-          "outbound_pending" =>
-            {:map,
-             %{
-               fields: %{
-                 "currency" => :scalar,
-                 "value" => :scalar
-               }
-             }}
+          "available" => {:map, %{fields: %{"currency" => :scalar, "value" => :scalar}}},
+          "inbound_pending" => {:map, %{fields: %{"currency" => :scalar, "value" => :scalar}}},
+          "outbound_pending" => {:map, %{fields: %{"currency" => :scalar, "value" => :scalar}}}
         }
       },
-      "other" => %{
-        fields: %{
-          "type" => :scalar
-        }
-      },
+      "metadata" => :raw,
+      "other" => %{fields: %{"type" => :scalar}},
       "storage" => %{
         fields: %{
           "deposit_insurance_eligibility" =>
             {:list,
-             %{
-               fields: %{
-                 "bank_name" => :scalar,
-                 "currencies" => {:list, :scalar},
-                 "type" => :scalar
-               }
-             }},
-          "holds_currencies" => {:list, :scalar}
+             %{fields: %{"bank_name" => :scalar, "currencies" => :scalar, "type" => :scalar}}},
+          "holds_currencies" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

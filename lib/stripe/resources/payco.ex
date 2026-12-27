@@ -11,7 +11,4 @@ defmodule Stripe.Resources.Payco do
   @type t :: %__MODULE__{}
 
   defstruct [:buyer_id, :transaction_id]
-
-  @object_name "payment_method_details_payco"
-  def object_name, do: @object_name
 end

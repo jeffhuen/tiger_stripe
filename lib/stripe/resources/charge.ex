@@ -115,8 +115,7 @@ defmodule Stripe.Resources.Charge do
     :transfer_group
   ]
 
-  @object_name "charge"
-  def object_name, do: @object_name
+  def object_name, do: "charge"
 
   def expandable_fields,
     do: [
@@ -145,6 +144,9 @@ defmodule Stripe.Resources.Charge do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
+      "application_fee" => {:resource, Stripe.Resources.ApplicationFee},
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
       "billing_details" => %{
         fields: %{
           "address" => {:resource, Stripe.Resources.Address},
@@ -154,12 +156,10 @@ defmodule Stripe.Resources.Charge do
           "tax_id" => :scalar
         }
       },
-      "fraud_details" => %{
-        fields: %{
-          "stripe_report" => :scalar,
-          "user_report" => :scalar
-        }
-      },
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "failure_balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "fraud_details" => %{fields: %{"stripe_report" => :scalar, "user_report" => :scalar}},
+      "invoice" => {:resource, Stripe.Resources.Invoice},
       "level3" => %{
         fields: %{
           "customer_reference" => :scalar,
@@ -181,6 +181,8 @@ defmodule Stripe.Resources.Charge do
           "shipping_from_zip" => :scalar
         }
       },
+      "metadata" => :raw,
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
       "outcome" => %{
         fields: %{
           "advice_code" => :scalar,
@@ -195,6 +197,7 @@ defmodule Stripe.Resources.Charge do
           "type" => :scalar
         }
       },
+      "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
       "payment_method_details" => %{
         fields: %{
           "ach_credit_transfer" => %{
@@ -227,18 +230,9 @@ defmodule Stripe.Resources.Charge do
             }
           },
           "affirm" => %{
-            fields: %{
-              "location" => :scalar,
-              "reader" => :scalar,
-              "transaction_id" => :scalar
-            }
+            fields: %{"location" => :scalar, "reader" => :scalar, "transaction_id" => :scalar}
           },
-          "afterpay_clearpay" => %{
-            fields: %{
-              "order_id" => :scalar,
-              "reference" => :scalar
-            }
-          },
+          "afterpay_clearpay" => %{fields: %{"order_id" => :scalar, "reference" => :scalar}},
           "alipay" => %{
             fields: %{
               "buyer_id" => :scalar,
@@ -248,11 +242,7 @@ defmodule Stripe.Resources.Charge do
           },
           "alma" => %{
             fields: %{
-              "installments" => %{
-                fields: %{
-                  "count" => :scalar
-                }
-              },
+              "installments" => %{fields: %{"count" => :scalar}},
               "transaction_id" => :scalar
             }
           },
@@ -306,27 +296,10 @@ defmodule Stripe.Resources.Charge do
               "verified_name" => :scalar
             }
           },
-          "billie" => %{
-            fields: %{
-              "transaction_id" => :scalar
-            }
-          },
-          "bizum" => %{
-            fields: %{
-              "buyer_id" => :scalar,
-              "transaction_id" => :scalar
-            }
-          },
-          "blik" => %{
-            fields: %{
-              "buyer_id" => :scalar
-            }
-          },
-          "boleto" => %{
-            fields: %{
-              "tax_id" => :scalar
-            }
-          },
+          "billie" => %{fields: %{"transaction_id" => :scalar}},
+          "bizum" => %{fields: %{"buyer_id" => :scalar, "transaction_id" => :scalar}},
+          "blik" => %{fields: %{"buyer_id" => :scalar}},
+          "boleto" => %{fields: %{"tax_id" => :scalar}},
           "card" => %{
             fields: %{
               "amount_authorized" => :scalar,
@@ -345,27 +318,15 @@ defmodule Stripe.Resources.Charge do
               "electronic_commerce_indicator" => :scalar,
               "exp_month" => :scalar,
               "exp_year" => :scalar,
-              "extended_authorization" => %{
-                fields: %{
-                  "status" => :scalar
-                }
-              },
+              "extended_authorization" => %{fields: %{"status" => :scalar}},
               "fingerprint" => :scalar,
               "funding" => :scalar,
               "iin" => :scalar,
-              "incremental_authorization" => %{
-                fields: %{
-                  "status" => :scalar
-                }
-              },
+              "incremental_authorization" => %{fields: %{"status" => :scalar}},
               "installments" => %{
                 fields: %{
                   "plan" => %{
-                    fields: %{
-                      "count" => :scalar,
-                      "interval" => :scalar,
-                      "type" => :scalar
-                    }
+                    fields: %{"count" => :scalar, "interval" => :scalar, "type" => :scalar}
                   }
                 }
               },
@@ -373,23 +334,12 @@ defmodule Stripe.Resources.Charge do
               "last4" => :scalar,
               "mandate" => {:resource, Stripe.Resources.Mandate},
               "moto" => :scalar,
-              "multicapture" => %{
-                fields: %{
-                  "status" => :scalar
-                }
-              },
+              "multicapture" => %{fields: %{"status" => :scalar}},
               "network" => :scalar,
-              "network_token" => %{
-                fields: %{
-                  "used" => :scalar
-                }
-              },
+              "network_token" => %{fields: %{"used" => :scalar}},
               "network_transaction_id" => :scalar,
               "overcapture" => %{
-                fields: %{
-                  "maximum_amount_capturable" => :scalar,
-                  "status" => :scalar
-                }
+                fields: %{"maximum_amount_capturable" => :scalar, "status" => :scalar}
               },
               "regulated_status" => :scalar,
               "setup_credential_usage" => :scalar,
@@ -443,11 +393,7 @@ defmodule Stripe.Resources.Charge do
                                  "issuer" => :scalar,
                                  "last4" => :scalar,
                                  "network" => :scalar,
-                                 "network_token" => %{
-                                   fields: %{
-                                     "used" => :scalar
-                                   }
-                                 },
+                                 "network_token" => %{fields: %{"used" => :scalar}},
                                  "network_transaction_id" => :scalar,
                                  "regulated_status" => :scalar,
                                  "three_d_secure" => %{
@@ -516,7 +462,7 @@ defmodule Stripe.Resources.Charge do
               "network_transaction_id" => :scalar,
               "offline" => {:resource, Stripe.Resources.Offline},
               "overcapture_supported" => :scalar,
-              "preferred_locales" => {:list, :scalar},
+              "preferred_locales" => :scalar,
               "read_method" => :scalar,
               "reader" => :scalar,
               "receipt" => %{
@@ -532,28 +478,15 @@ defmodule Stripe.Resources.Charge do
                   "transaction_status_information" => :scalar
                 }
               },
-              "wallet" => %{
-                fields: %{
-                  "type" => :scalar
-                }
-              }
+              "wallet" => %{fields: %{"type" => :scalar}}
             }
           },
           "cashapp" => %{
-            fields: %{
-              "buyer_id" => :scalar,
-              "cashtag" => :scalar,
-              "transaction_id" => :scalar
-            }
+            fields: %{"buyer_id" => :scalar, "cashtag" => :scalar, "transaction_id" => :scalar}
           },
           "crypto" => {:resource, Stripe.Resources.Crypto},
           "customer_balance" => :raw,
-          "eps" => %{
-            fields: %{
-              "bank" => :scalar,
-              "verified_name" => :scalar
-            }
-          },
+          "eps" => %{fields: %{"bank" => :scalar, "verified_name" => :scalar}},
           "fpx" => %{
             fields: %{
               "account_holder_type" => :scalar,
@@ -569,11 +502,7 @@ defmodule Stripe.Resources.Charge do
               "verified_name" => :scalar
             }
           },
-          "grabpay" => %{
-            fields: %{
-              "transaction_id" => :scalar
-            }
-          },
+          "grabpay" => %{fields: %{"transaction_id" => :scalar}},
           "ideal" => %{
             fields: %{
               "bank" => :scalar,
@@ -603,7 +532,7 @@ defmodule Stripe.Resources.Charge do
               "location" => :scalar,
               "network" => :scalar,
               "network_transaction_id" => :scalar,
-              "preferred_locales" => {:list, :scalar},
+              "preferred_locales" => :scalar,
               "read_method" => :scalar,
               "reader" => :scalar,
               "receipt" => {:resource, Stripe.Resources.Receipt}
@@ -613,29 +542,13 @@ defmodule Stripe.Resources.Charge do
           "klarna" => %{
             fields: %{
               "location" => :scalar,
-              "payer_details" => %{
-                fields: %{
-                  "address" => %{
-                    fields: %{
-                      "country" => :scalar
-                    }
-                  }
-                }
-              },
+              "payer_details" => %{fields: %{"address" => %{fields: %{"country" => :scalar}}}},
               "payment_method_category" => :scalar,
               "preferred_locale" => :scalar,
               "reader" => :scalar
             }
           },
-          "konbini" => %{
-            fields: %{
-              "store" => %{
-                fields: %{
-                  "chain" => :scalar
-                }
-              }
-            }
-          },
+          "konbini" => %{fields: %{"store" => %{fields: %{"chain" => :scalar}}}},
           "kr_card" => {:resource, Stripe.Resources.KrCard},
           "link" => %{
             fields: %{
@@ -668,11 +581,7 @@ defmodule Stripe.Resources.Charge do
                          "issuer" => :scalar,
                          "last4" => :scalar,
                          "network" => :scalar,
-                         "network_token" => %{
-                           fields: %{
-                             "used" => :scalar
-                           }
-                         },
+                         "network_token" => %{fields: %{"used" => :scalar}},
                          "network_transaction_id" => :scalar,
                          "regulated_status" => :scalar,
                          "three_d_secure" => %{
@@ -709,12 +618,7 @@ defmodule Stripe.Resources.Charge do
               }
             }
           },
-          "multibanco" => %{
-            fields: %{
-              "entity" => :scalar,
-              "reference" => :scalar
-            }
-          },
+          "multibanco" => %{fields: %{"entity" => :scalar, "reference" => :scalar}},
           "naver_pay" => {:resource, Stripe.Resources.NaverPay},
           "nz_bank_account" => %{
             fields: %{
@@ -727,26 +631,14 @@ defmodule Stripe.Resources.Charge do
               "suffix" => :scalar
             }
           },
-          "oxxo" => %{
-            fields: %{
-              "number" => :scalar
-            }
-          },
+          "oxxo" => %{fields: %{"number" => :scalar}},
           "p24" => %{
-            fields: %{
-              "bank" => :scalar,
-              "reference" => :scalar,
-              "verified_name" => :scalar
-            }
+            fields: %{"bank" => :scalar, "reference" => :scalar, "verified_name" => :scalar}
           },
           "pay_by_bank" => :raw,
           "payco" => {:resource, Stripe.Resources.Payco},
           "paynow" => %{
-            fields: %{
-              "location" => :scalar,
-              "reader" => :scalar,
-              "reference" => :scalar
-            }
+            fields: %{"location" => :scalar, "reader" => :scalar, "reference" => :scalar}
           },
           "paypal" => %{
             fields: %{
@@ -755,19 +647,12 @@ defmodule Stripe.Resources.Charge do
               "payer_id" => :scalar,
               "payer_name" => :scalar,
               "seller_protection" => %{
-                fields: %{
-                  "dispute_categories" => {:list, :scalar},
-                  "status" => :scalar
-                }
+                fields: %{"dispute_categories" => :scalar, "status" => :scalar}
               },
               "transaction_id" => :scalar
             }
           },
-          "paypay" => %{
-            fields: %{
-              "fingerprint" => :scalar
-            }
-          },
+          "paypay" => %{fields: %{"fingerprint" => :scalar}},
           "payto" => %{
             fields: %{
               "bsb_number" => :scalar,
@@ -783,11 +668,7 @@ defmodule Stripe.Resources.Charge do
               "mandate" => :scalar
             }
           },
-          "promptpay" => %{
-            fields: %{
-              "reference" => :scalar
-            }
-          },
+          "promptpay" => %{fields: %{"reference" => :scalar}},
           "revolut_pay" => %{
             fields: %{
               "funding" => %{
@@ -809,18 +690,10 @@ defmodule Stripe.Resources.Charge do
             }
           },
           "samsung_pay" => {:resource, Stripe.Resources.SamsungPay},
-          "satispay" => %{
-            fields: %{
-              "transaction_id" => :scalar
-            }
-          },
+          "satispay" => %{fields: %{"transaction_id" => :scalar}},
           "scalapay" => {:resource, Stripe.Resources.Scalapay},
           "sepa_credit_transfer" => %{
-            fields: %{
-              "bank_name" => :scalar,
-              "bic" => :scalar,
-              "iban" => :scalar
-            }
+            fields: %{"bank_name" => :scalar, "bic" => :scalar, "iban" => :scalar}
           },
           "sepa_debit" => %{
             fields: %{
@@ -848,11 +721,7 @@ defmodule Stripe.Resources.Charge do
             }
           },
           "stripe_account" => :raw,
-          "sunbit" => %{
-            fields: %{
-              "transaction_id" => :scalar
-            }
-          },
+          "sunbit" => %{fields: %{"transaction_id" => :scalar}},
           "swish" => %{
             fields: %{
               "fingerprint" => :scalar,
@@ -860,17 +729,9 @@ defmodule Stripe.Resources.Charge do
               "verified_phone_last4" => :scalar
             }
           },
-          "twint" => %{
-            fields: %{
-              "mandate" => :scalar
-            }
-          },
+          "twint" => %{fields: %{"mandate" => :scalar}},
           "type" => :scalar,
-          "upi" => %{
-            fields: %{
-              "vpa" => :scalar
-            }
-          },
+          "upi" => %{fields: %{"vpa" => :scalar}},
           "us_bank_account" => %{
             fields: %{
               "account_holder_type" => :scalar,
@@ -898,16 +759,9 @@ defmodule Stripe.Resources.Charge do
         }
       },
       "presentment_details" => %{
-        fields: %{
-          "presentment_amount" => :scalar,
-          "presentment_currency" => :scalar
-        }
+        fields: %{"presentment_amount" => :scalar, "presentment_currency" => :scalar}
       },
-      "radar_options" => %{
-        fields: %{
-          "session" => :scalar
-        }
-      },
+      "radar_options" => %{fields: %{"session" => :scalar}},
       "refunds" => %{
         fields: %{
           "data" => {:list, {:resource, Stripe.Resources.Refund}},
@@ -916,14 +770,13 @@ defmodule Stripe.Resources.Charge do
           "url" => :scalar
         }
       },
-      "transfer_data" => %{
-        fields: %{
-          "amount" => :scalar,
-          "destination" => {:resource, Stripe.Resources.Account}
-        }
-      },
+      "review" => {:resource, Stripe.Resources.Review},
       "shipping" => {:resource, Stripe.Resources.ShippingDetails},
-      "metadata" => :raw
+      "source_transfer" => {:resource, Stripe.Resources.Transfer},
+      "transfer" => {:resource, Stripe.Resources.Transfer},
+      "transfer_data" => %{
+        fields: %{"amount" => :scalar, "destination" => {:resource, Stripe.Resources.Account}}
+      }
     }
   end
 end

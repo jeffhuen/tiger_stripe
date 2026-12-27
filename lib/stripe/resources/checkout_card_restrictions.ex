@@ -11,7 +11,4 @@ defmodule Stripe.Resources.CheckoutCardRestrictions do
   @type t :: %__MODULE__{}
 
   defstruct [:brands_blocked, :funding_types_blocked]
-
-  @object_name "payment_pages_private_card_payment_method_options_resource_restrictions"
-  def object_name, do: @object_name
 end

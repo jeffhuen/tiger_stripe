@@ -138,8 +138,7 @@ defmodule Stripe.Resources.PaymentIntent do
     :transfer_group
   ]
 
-  @object_name "payment_intent"
-  def object_name, do: @object_name
+  def object_name, do: "payment_intent"
 
   def expandable_fields,
     do: [
@@ -171,12 +170,7 @@ defmodule Stripe.Resources.PaymentIntent do
       "amount_details" => %{
         fields: %{
           "discount_amount" => :scalar,
-          "error" => %{
-            fields: %{
-              "code" => :scalar,
-              "message" => :scalar
-            }
-          },
+          "error" => %{fields: %{"code" => :scalar, "message" => :scalar}},
           "line_items" => %{
             fields: %{
               "data" => {:list, {:resource, Stripe.Resources.PaymentIntentAmountDetailsLineItem}},
@@ -192,42 +186,22 @@ defmodule Stripe.Resources.PaymentIntent do
               "to_postal_code" => :scalar
             }
           },
-          "tax" => %{
-            fields: %{
-              "total_tax_amount" => :scalar
-            }
-          },
-          "tip" => %{
-            fields: %{
-              "amount" => :scalar
-            }
-          }
+          "tax" => %{fields: %{"total_tax_amount" => :scalar}},
+          "tip" => %{fields: %{"amount" => :scalar}}
         }
       },
+      "application" => {:resource, Stripe.Resources.Application},
       "automatic_payment_methods" => %{
-        fields: %{
-          "allow_redirects" => :scalar,
-          "enabled" => :scalar
-        }
+        fields: %{"allow_redirects" => :scalar, "enabled" => :scalar}
       },
+      "customer" => {:resource, Stripe.Resources.Customer},
       "hooks" => %{
-        fields: %{
-          "inputs" => %{
-            fields: %{
-              "tax" => %{
-                fields: %{
-                  "calculation" => :scalar
-                }
-              }
-            }
-          }
-        }
+        fields: %{"inputs" => %{fields: %{"tax" => %{fields: %{"calculation" => :scalar}}}}}
       },
-      "managed_payments" => %{
-        fields: %{
-          "enabled" => :scalar
-        }
-      },
+      "last_payment_error" => {:resource, Stripe.Resources.StripeError},
+      "latest_charge" => {:resource, Stripe.Resources.Charge},
+      "managed_payments" => %{fields: %{"enabled" => :scalar}},
+      "metadata" => :raw,
       "next_action" => %{
         fields: %{
           "alipay_handle_redirect" =>
@@ -271,38 +245,25 @@ defmodule Stripe.Resources.PaymentIntent do
             {:resource, Stripe.Resources.WechatPayRedirectToIosApp}
         }
       },
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
       "payment_details" => %{
         fields: %{
           "car_rental_data" =>
             {:list,
              %{
                fields: %{
-                 "affiliate" => %{
-                   fields: %{
-                     "code" => :scalar,
-                     "name" => :scalar
-                   }
-                 },
+                 "affiliate" => %{fields: %{"code" => :scalar, "name" => :scalar}},
                  "booking_number" => :scalar,
                  "carrier_name" => :scalar,
                  "customer_service_phone_number" => :scalar,
                  "days_rented" => :scalar,
-                 "distance" => %{
-                   fields: %{
-                     "amount" => :scalar,
-                     "unit" => :scalar
-                   }
-                 },
+                 "distance" => %{fields: %{"amount" => :scalar, "unit" => :scalar}},
                  "drivers" =>
                    {:list,
                     %{
                       fields: %{
                         "date_of_birth" => %{
-                          fields: %{
-                            "day" => :scalar,
-                            "month" => :scalar,
-                            "year" => :scalar
-                          }
+                          fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}
                         },
                         "driver_identification_number" => :scalar,
                         "driver_tax_number" => :scalar,
@@ -347,13 +308,7 @@ defmodule Stripe.Resources.PaymentIntent do
                        }
                      },
                      "extra_charges" =>
-                       {:list,
-                        %{
-                          fields: %{
-                            "amount" => :scalar,
-                            "type" => :scalar
-                          }
-                        }},
+                       {:list, %{fields: %{"amount" => :scalar, "type" => :scalar}}},
                      "rate_per_unit" => :scalar,
                      "rate_unit" => :scalar,
                      "tax" => %{
@@ -362,11 +317,7 @@ defmodule Stripe.Resources.PaymentIntent do
                          "tax_items" =>
                            {:list,
                             %{
-                              fields: %{
-                                "amount" => :scalar,
-                                "rate" => :scalar,
-                                "type" => :scalar
-                              }
+                              fields: %{"amount" => :scalar, "rate" => :scalar, "type" => :scalar}
                             }}
                        }
                      }
@@ -400,24 +351,13 @@ defmodule Stripe.Resources.PaymentIntent do
                      "smoking_indicator" => :scalar
                    }
                  },
-                 "affiliate" => %{
-                   fields: %{
-                     "code" => :scalar,
-                     "name" => :scalar
-                   }
-                 },
+                 "affiliate" => %{fields: %{"code" => :scalar, "name" => :scalar}},
                  "booking_number" => :scalar,
                  "checkin_at" => :scalar,
                  "checkout_at" => :scalar,
                  "customer_service_phone_number" => :scalar,
                  "fire_safety_act_compliance_indicator" => :scalar,
-                 "guests" =>
-                   {:list,
-                    %{
-                      fields: %{
-                        "name" => :scalar
-                      }
-                    }},
+                 "guests" => {:list, %{fields: %{"name" => :scalar}}},
                  "host" => %{
                    fields: %{
                      "address" => {:resource, Stripe.Resources.Address},
@@ -449,19 +389,10 @@ defmodule Stripe.Resources.PaymentIntent do
                      "cash_advances" => :scalar,
                      "currency" => :scalar,
                      "discounts" => %{
-                       fields: %{
-                         "corporate_client_code" => :scalar,
-                         "coupon" => :scalar
-                       }
+                       fields: %{"corporate_client_code" => :scalar, "coupon" => :scalar}
                      },
                      "extra_charges" =>
-                       {:list,
-                        %{
-                          fields: %{
-                            "amount" => :scalar,
-                            "type" => :scalar
-                          }
-                        }},
+                       {:list, %{fields: %{"amount" => :scalar, "type" => :scalar}}},
                      "prepaid_amount" => :scalar,
                      "tax" => %{
                        fields: %{
@@ -469,11 +400,7 @@ defmodule Stripe.Resources.PaymentIntent do
                          "tax_items" =>
                            {:list,
                             %{
-                              fields: %{
-                                "amount" => :scalar,
-                                "rate" => :scalar,
-                                "type" => :scalar
-                              }
+                              fields: %{"amount" => :scalar, "rate" => :scalar, "type" => :scalar}
                             }}
                        }
                      }
@@ -484,12 +411,8 @@ defmodule Stripe.Resources.PaymentIntent do
           "order_reference" => :scalar
         }
       },
-      "payment_method_configuration_details" => %{
-        fields: %{
-          "id" => :scalar,
-          "parent" => :scalar
-        }
-      },
+      "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
+      "payment_method_configuration_details" => %{fields: %{"id" => :scalar, "parent" => :scalar}},
       "payment_method_options" => %{
         fields: %{
           "acss_debit" => %{
@@ -521,27 +444,13 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "alipay" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "alma" => %{
-            fields: %{
-              "capture_method" => :scalar
-            }
-          },
+          "alipay" => %{fields: %{"setup_future_usage" => :scalar}},
+          "alma" => %{fields: %{"capture_method" => :scalar}},
           "amazon_pay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}
           },
           "au_becs_debit" => %{
-            fields: %{
-              "setup_future_usage" => :scalar,
-              "target_date" => :scalar
-            }
+            fields: %{"setup_future_usage" => :scalar, "target_date" => :scalar}
           },
           "bacs_debit" => %{
             fields: %{
@@ -551,10 +460,7 @@ defmodule Stripe.Resources.PaymentIntent do
             }
           },
           "bancontact" => %{
-            fields: %{
-              "preferred_language" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"preferred_language" => :scalar, "setup_future_usage" => :scalar}
           },
           "billie" => %{
             fields: %{
@@ -583,20 +489,12 @@ defmodule Stripe.Resources.PaymentIntent do
           "bizum" => :raw,
           "blik" => %{
             fields: %{
-              "mandate_options" => %{
-                fields: %{
-                  "expires_at" => :scalar,
-                  "type" => :scalar
-                }
-              },
+              "mandate_options" => %{fields: %{"expires_at" => :scalar, "type" => :scalar}},
               "setup_future_usage" => :scalar
             }
           },
           "boleto" => %{
-            fields: %{
-              "expires_after_days" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"expires_after_days" => :scalar, "setup_future_usage" => :scalar}
           },
           "card" => %{
             fields: %{
@@ -605,20 +503,10 @@ defmodule Stripe.Resources.PaymentIntent do
                 fields: %{
                   "available_plans" =>
                     {:list,
-                     %{
-                       fields: %{
-                         "count" => :scalar,
-                         "interval" => :scalar,
-                         "type" => :scalar
-                       }
-                     }},
+                     %{fields: %{"count" => :scalar, "interval" => :scalar, "type" => :scalar}}},
                   "enabled" => :scalar,
                   "plan" => %{
-                    fields: %{
-                      "count" => :scalar,
-                      "interval" => :scalar,
-                      "type" => :scalar
-                    }
+                    fields: %{"count" => :scalar, "interval" => :scalar, "type" => :scalar}
                   }
                 }
               },
@@ -645,27 +533,14 @@ defmodule Stripe.Resources.PaymentIntent do
               "routing" => {:resource, Stripe.Resources.Routing}
             }
           },
-          "cashapp" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
-          "crypto" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "cashapp" => %{fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}},
+          "crypto" => %{fields: %{"setup_future_usage" => :scalar}},
           "customer_balance" => %{
             fields: %{
               "bank_transfer" => %{
                 fields: %{
-                  "eu_bank_transfer" => %{
-                    fields: %{
-                      "country" => :scalar
-                    }
-                  },
-                  "requested_address_types" => {:list, :scalar},
+                  "eu_bank_transfer" => %{fields: %{"country" => :scalar}},
+                  "requested_address_types" => :scalar,
                   "type" => :scalar
                 }
               },
@@ -673,37 +548,14 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "eps" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "fpx" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "giropay" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "grabpay" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "ideal" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "eps" => %{fields: %{"setup_future_usage" => :scalar}},
+          "fpx" => %{fields: %{"setup_future_usage" => :scalar}},
+          "giropay" => %{fields: %{"setup_future_usage" => :scalar}},
+          "grabpay" => %{fields: %{"setup_future_usage" => :scalar}},
+          "ideal" => %{fields: %{"setup_future_usage" => :scalar}},
           "interac_present" => :raw,
           "kakao_pay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}
           },
           "klarna" => %{
             fields: %{
@@ -721,12 +573,7 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "kr_card" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
+          "kr_card" => %{fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}},
           "link" => %{
             fields: %{
               "capture_method" => :scalar,
@@ -734,57 +581,22 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "mb_way" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "mb_way" => %{fields: %{"setup_future_usage" => :scalar}},
           "mobilepay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}
           },
-          "multibanco" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "multibanco" => %{fields: %{"setup_future_usage" => :scalar}},
           "naver_pay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}
           },
           "nz_bank_account" => %{
-            fields: %{
-              "setup_future_usage" => :scalar,
-              "target_date" => :scalar
-            }
+            fields: %{"setup_future_usage" => :scalar, "target_date" => :scalar}
           },
-          "oxxo" => %{
-            fields: %{
-              "expires_after_days" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
-          "p24" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "oxxo" => %{fields: %{"expires_after_days" => :scalar, "setup_future_usage" => :scalar}},
+          "p24" => %{fields: %{"setup_future_usage" => :scalar}},
           "pay_by_bank" => :raw,
-          "payco" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
-          "paynow" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "payco" => %{fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}},
+          "paynow" => %{fields: %{"setup_future_usage" => :scalar}},
           "paypal" => %{
             fields: %{
               "capture_method" => :scalar,
@@ -829,34 +641,15 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "promptpay" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "promptpay" => %{fields: %{"setup_future_usage" => :scalar}},
           "revolut_pay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}
           },
           "samsung_pay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}
           },
-          "satispay" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
-          "scalapay" => %{
-            fields: %{
-              "capture_method" => :scalar
-            }
-          },
+          "satispay" => %{fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}},
+          "scalapay" => %{fields: %{"capture_method" => :scalar}},
           "sepa_debit" => %{
             fields: %{
               "mandate_options" => {:resource, Stripe.Resources.SepaDebitMandateOptions},
@@ -864,59 +657,25 @@ defmodule Stripe.Resources.PaymentIntent do
               "target_date" => :scalar
             }
           },
-          "sequra" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
+          "sequra" => %{fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}},
           "sofort" => %{
-            fields: %{
-              "preferred_language" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"preferred_language" => :scalar, "setup_future_usage" => :scalar}
           },
-          "sunbit" => %{
-            fields: %{
-              "capture_method" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
-          "swish" => %{
-            fields: %{
-              "reference" => :scalar,
-              "setup_future_usage" => :scalar
-            }
-          },
-          "twint" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "upi" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
+          "sunbit" => %{fields: %{"capture_method" => :scalar, "setup_future_usage" => :scalar}},
+          "swish" => %{fields: %{"reference" => :scalar, "setup_future_usage" => :scalar}},
+          "twint" => %{fields: %{"setup_future_usage" => :scalar}},
+          "upi" => %{fields: %{"setup_future_usage" => :scalar}},
           "us_bank_account" => %{
             fields: %{
               "financial_connections" => %{
                 fields: %{
-                  "filters" => %{
-                    fields: %{
-                      "account_subcategories" => {:list, :scalar}
-                    }
-                  },
-                  "permissions" => {:list, :scalar},
-                  "prefetch" => {:list, :scalar},
+                  "filters" => %{fields: %{"account_subcategories" => :scalar}},
+                  "permissions" => :scalar,
+                  "prefetch" => :scalar,
                   "return_url" => :scalar
                 }
               },
-              "mandate_options" => %{
-                fields: %{
-                  "collection_method" => :scalar
-                }
-              },
+              "mandate_options" => %{fields: %{"collection_method" => :scalar}},
               "setup_future_usage" => :scalar,
               "target_date" => :scalar,
               "transaction_purpose" => :scalar,
@@ -924,53 +683,30 @@ defmodule Stripe.Resources.PaymentIntent do
             }
           },
           "wechat_pay" => %{
-            fields: %{
-              "app_id" => :scalar,
-              "client" => :scalar,
-              "setup_future_usage" => :scalar
-            }
+            fields: %{"app_id" => :scalar, "client" => :scalar, "setup_future_usage" => :scalar}
           },
-          "wero" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          },
-          "zip" => %{
-            fields: %{
-              "setup_future_usage" => :scalar
-            }
-          }
+          "wero" => %{fields: %{"setup_future_usage" => :scalar}},
+          "zip" => %{fields: %{"setup_future_usage" => :scalar}}
         }
       },
+      "payment_record" => {:resource, Stripe.Resources.PaymentRecord},
       "presentment_details" => %{
-        fields: %{
-          "presentment_amount" => :scalar,
-          "presentment_currency" => :scalar
-        }
+        fields: %{"presentment_amount" => :scalar, "presentment_currency" => :scalar}
       },
       "processing" => %{
-        fields: %{
-          "card" => {:resource, Stripe.Resources.Card},
-          "type" => :scalar
-        }
+        fields: %{"card" => {:resource, Stripe.Resources.Card}, "type" => :scalar}
       },
+      "review" => {:resource, Stripe.Resources.Review},
+      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
       "transfer_data" => %{
         fields: %{
           "amount" => :scalar,
           "description" => :scalar,
           "destination" => {:resource, Stripe.Resources.Account},
           "metadata" => :raw,
-          "payment_data" => %{
-            fields: %{
-              "description" => :scalar,
-              "metadata" => :raw
-            }
-          }
+          "payment_data" => %{fields: %{"description" => :scalar, "metadata" => :raw}}
         }
-      },
-      "last_payment_error" => {:resource, Stripe.Resources.StripeError},
-      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
-      "metadata" => :raw
+      }
     }
   end
 end

@@ -20,7 +20,7 @@ defmodule Stripe.Services.V2.MoneyManagement.RecipientVerificationService do
       client,
       :post,
       "/v2/money_management/recipient_verifications/#{id}/acknowledge",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -37,7 +37,7 @@ defmodule Stripe.Services.V2.MoneyManagement.RecipientVerificationService do
       client,
       :post,
       "/v2/money_management/recipient_verifications",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -54,7 +54,7 @@ defmodule Stripe.Services.V2.MoneyManagement.RecipientVerificationService do
       client,
       :get,
       "/v2/money_management/recipient_verifications/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

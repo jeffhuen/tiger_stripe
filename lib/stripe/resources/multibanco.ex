@@ -30,7 +30,4 @@ defmodule Stripe.Resources.Multibanco do
     :refund_account_holder_name,
     :refund_iban
   ]
-
-  @object_name "source_type_multibanco"
-  def object_name, do: @object_name
 end

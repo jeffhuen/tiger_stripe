@@ -12,7 +12,4 @@ defmodule Stripe.Resources.Wechat do
   @type t :: %__MODULE__{}
 
   defstruct [:prepay_id, :qr_code_url, :statement_descriptor]
-
-  @object_name "source_type_wechat"
-  def object_name, do: @object_name
 end

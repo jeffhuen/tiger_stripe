@@ -17,7 +17,7 @@ defmodule Stripe.Services.V2.Billing.MeterEventStreamService do
       client,
       :post,
       "/v2/billing/meter_event_stream",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.Payto do
   @moduledoc """
-  mandate_payto
+  mandate_options_payto
   """
 
   @typedoc """
@@ -24,7 +24,4 @@ defmodule Stripe.Resources.Payto do
     :purpose,
     :start_date
   ]
-
-  @object_name "mandate_payto"
-  def object_name, do: @object_name
 end

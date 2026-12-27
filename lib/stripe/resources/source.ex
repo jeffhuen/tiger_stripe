@@ -98,20 +98,28 @@ defmodule Stripe.Resources.Source do
     :wechat
   ]
 
-  @object_name "source"
-  def object_name, do: @object_name
+  def object_name, do: "source"
 
   def expandable_fields,
     do: ["code_verification", "owner", "receiver", "redirect", "source_order"]
 
   def __nested_fields__ do
     %{
-      "code_verification" => %{
-        fields: %{
-          "attempts_remaining" => :scalar,
-          "status" => :scalar
-        }
-      },
+      "ach_credit_transfer" => {:resource, Stripe.Resources.AchCreditTransfer},
+      "ach_debit" => {:resource, Stripe.Resources.AchDebit},
+      "acss_debit" => {:resource, Stripe.Resources.AcssDebit},
+      "alipay" => {:resource, Stripe.Resources.Alipay},
+      "au_becs_debit" => {:resource, Stripe.Resources.AuBecsDebit},
+      "bancontact" => {:resource, Stripe.Resources.Bancontact},
+      "card" => {:resource, Stripe.Resources.Card},
+      "card_present" => {:resource, Stripe.Resources.CardPresent},
+      "code_verification" => %{fields: %{"attempts_remaining" => :scalar, "status" => :scalar}},
+      "eps" => {:resource, Stripe.Resources.Eps},
+      "giropay" => {:resource, Stripe.Resources.Giropay},
+      "ideal" => {:resource, Stripe.Resources.Ideal},
+      "klarna" => {:resource, Stripe.Resources.Klarna},
+      "metadata" => :raw,
+      "multibanco" => {:resource, Stripe.Resources.Multibanco},
       "owner" => %{
         fields: %{
           "address" => {:resource, Stripe.Resources.Address},
@@ -124,6 +132,7 @@ defmodule Stripe.Resources.Source do
           "verified_phone" => :scalar
         }
       },
+      "p24" => {:resource, Stripe.Resources.P24},
       "receiver" => %{
         fields: %{
           "address" => :scalar,
@@ -142,6 +151,9 @@ defmodule Stripe.Resources.Source do
           "url" => :scalar
         }
       },
+      "sepa_credit_transfer" => {:resource, Stripe.Resources.SepaCreditTransfer},
+      "sepa_debit" => {:resource, Stripe.Resources.SepaDebit},
+      "sofort" => {:resource, Stripe.Resources.Sofort},
       "source_order" => %{
         fields: %{
           "amount" => :scalar,
@@ -162,26 +174,8 @@ defmodule Stripe.Resources.Source do
           "shipping" => {:resource, Stripe.Resources.ShippingDetails}
         }
       },
-      "ach_credit_transfer" => {:resource, Stripe.Resources.AchCreditTransfer},
-      "ach_debit" => {:resource, Stripe.Resources.AchDebit},
-      "acss_debit" => {:resource, Stripe.Resources.AcssDebit},
-      "alipay" => {:resource, Stripe.Resources.Alipay},
-      "au_becs_debit" => {:resource, Stripe.Resources.AuBecsDebit},
-      "bancontact" => {:resource, Stripe.Resources.Bancontact},
-      "card" => {:resource, Stripe.Resources.Card},
-      "card_present" => {:resource, Stripe.Resources.CardPresent},
-      "eps" => {:resource, Stripe.Resources.Eps},
-      "giropay" => {:resource, Stripe.Resources.Giropay},
-      "ideal" => {:resource, Stripe.Resources.Ideal},
-      "klarna" => {:resource, Stripe.Resources.Klarna},
-      "multibanco" => {:resource, Stripe.Resources.Multibanco},
-      "p24" => {:resource, Stripe.Resources.P24},
-      "sepa_credit_transfer" => {:resource, Stripe.Resources.SepaCreditTransfer},
-      "sepa_debit" => {:resource, Stripe.Resources.SepaDebit},
-      "sofort" => {:resource, Stripe.Resources.Sofort},
       "three_d_secure" => {:resource, Stripe.Resources.ThreeDSecure},
-      "wechat" => {:resource, Stripe.Resources.Wechat},
-      "metadata" => :raw
+      "wechat" => {:resource, Stripe.Resources.Wechat}
     }
   end
 end

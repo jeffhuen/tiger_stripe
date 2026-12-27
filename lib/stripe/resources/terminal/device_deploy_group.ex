@@ -37,21 +37,16 @@ defmodule Stripe.Resources.Terminal.DeviceDeployGroup do
     :total_device_count
   ]
 
-  @object_name "terminal.device_deploy_group"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.device_deploy_group"
 
   def expandable_fields, do: ["current_device_asset_versions", "preferred_device_assets"]
 
   def __nested_fields__ do
     %{
+      "current_device_asset_versions" =>
+        {:list, {:resource, Stripe.Resources.Terminal.DeviceAssetVersion}},
       "preferred_device_assets" => %{
-        fields: %{
-          "android_apk" => %{
-            fields: %{
-              "default_launch_app" => :scalar
-            }
-          }
-        }
+        fields: %{"android_apk" => %{fields: %{"default_launch_app" => :scalar}}}
       }
     }
   end

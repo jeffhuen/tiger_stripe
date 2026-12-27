@@ -13,14 +13,9 @@ defmodule Stripe.Resources.CashappHandleRedirectOrDisplayQrCode do
 
   defstruct [:hosted_instructions_url, :mobile_auth_url, :qr_code]
 
-  @object_name "payment_intent_next_action_cashapp_handle_redirect_or_display_qr_code"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["qr_code"]
 
   def __nested_fields__ do
-    %{
-      "qr_code" => {:resource, Stripe.Resources.CashappQrCode}
-    }
+    %{"qr_code" => {:resource, Stripe.Resources.CashappQrCode}}
   end
 end

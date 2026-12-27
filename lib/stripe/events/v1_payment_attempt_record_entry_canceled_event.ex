@@ -18,4 +18,17 @@ defmodule Stripe.Events.V1PaymentAttemptRecordEntryCanceledEvent do
   ]
 
   def lookup_type, do: "v1.payment_attempt_record_entry.canceled"
+
+  def __nested_fields__ do
+    %{
+      "changes" => :raw,
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      }
+    }
+  end
 end

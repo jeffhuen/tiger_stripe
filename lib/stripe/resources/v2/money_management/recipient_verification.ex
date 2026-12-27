@@ -41,17 +41,11 @@ defmodule Stripe.Resources.V2.MoneyManagement.RecipientVerification do
     :verification_type
   ]
 
-  @object_name "v2.money_management.recipient_verification"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.recipient_verification"
 
   def __nested_fields__ do
     %{
-      "consumed_by" => %{
-        fields: %{
-          "outbound_payment" => :scalar,
-          "type" => :scalar
-        }
-      },
+      "consumed_by" => %{fields: %{"outbound_payment" => :scalar, "type" => :scalar}},
       "match_result_details" => %{
         fields: %{
           "matched_business_type" => :scalar,
@@ -61,12 +55,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.RecipientVerification do
           "provided_name" => :scalar
         }
       },
-      "status_transitions" => %{
-        fields: %{
-          "acknowledged_at" => :scalar,
-          "consumed_at" => :scalar
-        }
-      }
+      "status_transitions" => %{fields: %{"acknowledged_at" => :scalar, "consumed_at" => :scalar}}
     }
   end
 end

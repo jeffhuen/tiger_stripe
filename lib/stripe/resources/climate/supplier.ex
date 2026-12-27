@@ -19,22 +19,23 @@ defmodule Stripe.Resources.Climate.Supplier do
 
   defstruct [:id, :info_url, :livemode, :locations, :name, :object, :removal_pathway]
 
-  @object_name "climate.supplier"
-  def object_name, do: @object_name
+  def object_name, do: "climate.supplier"
 
   def expandable_fields, do: ["locations"]
 
   def __nested_fields__ do
     %{
-      "locations" => %{
-        fields: %{
-          "city" => :scalar,
-          "country" => :scalar,
-          "latitude" => :scalar,
-          "longitude" => :scalar,
-          "region" => :scalar
-        }
-      }
+      "locations" =>
+        {:list,
+         %{
+           fields: %{
+             "city" => :scalar,
+             "country" => :scalar,
+             "latitude" => :scalar,
+             "longitude" => :scalar,
+             "region" => :scalar
+           }
+         }}
     }
   end
 end

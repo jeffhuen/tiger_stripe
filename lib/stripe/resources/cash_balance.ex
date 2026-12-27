@@ -18,20 +18,16 @@ defmodule Stripe.Resources.CashBalance do
 
   defstruct [:available, :customer, :customer_account, :livemode, :object, :settings]
 
-  @object_name "cash_balance"
-  def object_name, do: @object_name
+  def object_name, do: "cash_balance"
 
   def expandable_fields, do: ["settings"]
 
   def __nested_fields__ do
     %{
+      "available" => :raw,
       "settings" => %{
-        fields: %{
-          "reconciliation_mode" => :scalar,
-          "using_merchant_default" => :scalar
-        }
-      },
-      "available" => :raw
+        fields: %{"reconciliation_mode" => :scalar, "using_merchant_default" => :scalar}
+      }
     }
   end
 end

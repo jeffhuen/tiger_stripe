@@ -41,8 +41,7 @@ defmodule Stripe.Resources.File do
     :url
   ]
 
-  @object_name "file"
-  def object_name, do: @object_name
+  def object_name, do: "file"
 
   def expandable_fields, do: ["links"]
 

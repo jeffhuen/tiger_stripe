@@ -12,7 +12,4 @@ defmodule Stripe.Resources.DeletedSubscriptionItem do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_subscription_item"
-  def object_name, do: @object_name
 end

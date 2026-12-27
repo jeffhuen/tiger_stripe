@@ -33,8 +33,7 @@ defmodule Stripe.Resources.Billing.CreditBalanceTransaction do
     :type
   ]
 
-  @object_name "billing.credit_balance_transaction"
-  def object_name, do: @object_name
+  def object_name, do: "billing.credit_balance_transaction"
 
   def expandable_fields, do: ["credit", "credit_grant", "debit", "test_clock"]
 
@@ -44,12 +43,7 @@ defmodule Stripe.Resources.Billing.CreditBalanceTransaction do
         fields: %{
           "amount" => %{
             fields: %{
-              "monetary" => %{
-                fields: %{
-                  "currency" => :scalar,
-                  "value" => :scalar
-                }
-              },
+              "monetary" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
               "type" => :scalar
             }
           },
@@ -62,16 +56,12 @@ defmodule Stripe.Resources.Billing.CreditBalanceTransaction do
           "type" => :scalar
         }
       },
+      "credit_grant" => {:resource, Stripe.Resources.Billing.CreditGrant},
       "debit" => %{
         fields: %{
           "amount" => %{
             fields: %{
-              "monetary" => %{
-                fields: %{
-                  "currency" => :scalar,
-                  "value" => :scalar
-                }
-              },
+              "monetary" => %{fields: %{"currency" => :scalar, "value" => :scalar}},
               "type" => :scalar
             }
           },
@@ -83,7 +73,8 @@ defmodule Stripe.Resources.Billing.CreditBalanceTransaction do
           },
           "type" => :scalar
         }
-      }
+      },
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock}
     }
   end
 end

@@ -62,20 +62,16 @@ defmodule Stripe.Resources.Product do
     :url
   ]
 
-  @object_name "product"
-  def object_name, do: @object_name
+  def object_name, do: "product"
 
   def expandable_fields,
     do: ["default_price", "marketing_features", "package_dimensions", "tax_code", "tax_details"]
 
   def __nested_fields__ do
     %{
-      "marketing_features" => %{
-        fields: %{
-          "loss_message" => :scalar,
-          "name" => :scalar
-        }
-      },
+      "default_price" => {:resource, Stripe.Resources.Price},
+      "marketing_features" => {:list, %{fields: %{"loss_message" => :scalar, "name" => :scalar}}},
+      "metadata" => :raw,
       "package_dimensions" => %{
         fields: %{
           "height" => :scalar,
@@ -84,13 +80,8 @@ defmodule Stripe.Resources.Product do
           "width" => :scalar
         }
       },
-      "tax_details" => %{
-        fields: %{
-          "performance_location" => :scalar,
-          "tax_code" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "tax_code" => {:resource, Stripe.Resources.TaxCode},
+      "tax_details" => %{fields: %{"performance_location" => :scalar, "tax_code" => :scalar}}
     }
   end
 end

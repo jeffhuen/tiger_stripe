@@ -59,8 +59,7 @@ defmodule Stripe.Resources.Treasury.OutboundTransfer do
     :transaction
   ]
 
-  @object_name "treasury.outbound_transfer"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.outbound_transfer"
 
   def expandable_fields,
     do: [
@@ -73,28 +72,21 @@ defmodule Stripe.Resources.Treasury.OutboundTransfer do
 
   def __nested_fields__ do
     %{
+      "destination_payment_method_details" =>
+        {:resource, Stripe.Resources.DestinationPaymentMethodDetails},
+      "metadata" => :raw,
+      "returned_details" => {:resource, Stripe.Resources.ReturnedDetails},
+      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
       "tracking_details" => %{
         fields: %{
-          "ach" => %{
-            fields: %{
-              "trace_id" => :scalar
-            }
-          },
+          "ach" => %{fields: %{"trace_id" => :scalar}},
           "type" => :scalar,
           "us_domestic_wire" => %{
-            fields: %{
-              "chips" => :scalar,
-              "imad" => :scalar,
-              "omad" => :scalar
-            }
+            fields: %{"chips" => :scalar, "imad" => :scalar, "omad" => :scalar}
           }
         }
       },
-      "destination_payment_method_details" =>
-        {:resource, Stripe.Resources.DestinationPaymentMethodDetails},
-      "returned_details" => {:resource, Stripe.Resources.ReturnedDetails},
-      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
-      "metadata" => :raw
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

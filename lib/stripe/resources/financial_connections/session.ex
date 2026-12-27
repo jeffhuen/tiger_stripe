@@ -39,8 +39,7 @@ defmodule Stripe.Resources.FinancialConnections.Session do
     :return_url
   ]
 
-  @object_name "financial_connections.session"
-  def object_name, do: @object_name
+  def object_name, do: "financial_connections.session"
 
   def expandable_fields,
     do: ["account_holder", "accounts", "bank_account_token", "filters", "limits", "manual_entry"]
@@ -63,24 +62,16 @@ defmodule Stripe.Resources.FinancialConnections.Session do
           "url" => :scalar
         }
       },
+      "bank_account_token" => {:resource, Stripe.Resources.Token},
       "filters" => %{
         fields: %{
-          "account_subcategories" => {:list, :scalar},
+          "account_subcategories" => :scalar,
           "country" => :scalar,
           "require_payment_method_support" => :scalar
         }
       },
-      "limits" => %{
-        fields: %{
-          "accounts" => :scalar
-        }
-      },
-      "manual_entry" => %{
-        fields: %{
-          "mode" => :scalar
-        }
-      },
-      "bank_account_token" => {:resource, Stripe.Resources.Token}
+      "limits" => %{fields: %{"accounts" => :scalar}},
+      "manual_entry" => %{fields: %{"mode" => :scalar}}
     }
   end
 end

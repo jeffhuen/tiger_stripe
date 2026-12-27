@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.Signals.AccountEvaluationService do
       client,
       :post,
       "/v2/signals/account_evaluations",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -35,7 +35,7 @@ defmodule Stripe.Services.V2.Signals.AccountEvaluationService do
       client,
       :get,
       "/v2/signals/account_evaluations/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

@@ -20,7 +20,21 @@ defmodule Stripe.Events.V1SourceCanceledEvent do
 
   def lookup_type, do: "v1.source.canceled"
 
-  def fetch_related_object(%__MODULE__{related_object: %{"url" => url}} = event, client) do
+  def __nested_fields__ do
+    %{
+      "changes" => %{fields: %{"after" => :raw, "before" => :raw}},
+      "data" => :raw,
+      "reason" => %{
+        fields: %{
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
+        }
+      },
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
+    }
+  end
+
+  def fetch_related_object(%__MODULE__{related_object: %{url: url}} = event, client) do
     opts =
       case Map.get(event, :context) do
         nil -> []

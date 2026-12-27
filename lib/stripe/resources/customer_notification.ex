@@ -11,7 +11,4 @@ defmodule Stripe.Resources.CustomerNotification do
   @type t :: %__MODULE__{}
 
   defstruct [:approval_requested, :completes_at]
-
-  @object_name "payment_intent_processing_customer_notification"
-  def object_name, do: @object_name
 end

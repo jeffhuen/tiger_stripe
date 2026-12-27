@@ -17,8 +17,11 @@ defmodule Stripe.Resources.Entitlements.ActiveEntitlement do
 
   defstruct [:feature, :id, :livemode, :lookup_key, :object]
 
-  @object_name "entitlements.active_entitlement"
-  def object_name, do: @object_name
+  def object_name, do: "entitlements.active_entitlement"
 
   def expandable_fields, do: ["feature"]
+
+  def __nested_fields__ do
+    %{"feature" => {:resource, Stripe.Resources.Entitlements.Feature}}
+  end
 end

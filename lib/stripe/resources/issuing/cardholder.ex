@@ -48,44 +48,25 @@ defmodule Stripe.Resources.Issuing.Cardholder do
     :type
   ]
 
-  @object_name "issuing.cardholder"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.cardholder"
 
   def expandable_fields,
     do: ["billing", "company", "individual", "requirements", "spending_controls"]
 
   def __nested_fields__ do
     %{
-      "billing" => %{
-        fields: %{
-          "address" => {:resource, Stripe.Resources.Address}
-        }
-      },
-      "company" => %{
-        fields: %{
-          "tax_id_provided" => :scalar
-        }
-      },
+      "billing" => %{fields: %{"address" => {:resource, Stripe.Resources.Address}}},
+      "company" => %{fields: %{"tax_id_provided" => :scalar}},
       "individual" => %{
         fields: %{
           "card_issuing" => %{
             fields: %{
               "user_terms_acceptance" => %{
-                fields: %{
-                  "date" => :scalar,
-                  "ip" => :scalar,
-                  "user_agent" => :scalar
-                }
+                fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}
               }
             }
           },
-          "dob" => %{
-            fields: %{
-              "day" => :scalar,
-              "month" => :scalar,
-              "year" => :scalar
-            }
-          },
+          "dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
           "first_name" => :scalar,
           "last_name" => :scalar,
           "verification" => %{
@@ -100,33 +81,22 @@ defmodule Stripe.Resources.Issuing.Cardholder do
           }
         }
       },
-      "requirements" => %{
-        fields: %{
-          "disabled_reason" => :scalar,
-          "past_due" => {:list, :scalar}
-        }
-      },
+      "metadata" => :raw,
+      "requirements" => %{fields: %{"disabled_reason" => :scalar, "past_due" => :scalar}},
       "spending_controls" => %{
         fields: %{
-          "allowed_card_presences" => {:list, :scalar},
-          "allowed_categories" => {:list, :scalar},
-          "allowed_merchant_countries" => {:list, :scalar},
-          "blocked_card_presences" => {:list, :scalar},
-          "blocked_categories" => {:list, :scalar},
-          "blocked_merchant_countries" => {:list, :scalar},
+          "allowed_card_presences" => :scalar,
+          "allowed_categories" => :scalar,
+          "allowed_merchant_countries" => :scalar,
+          "blocked_card_presences" => :scalar,
+          "blocked_categories" => :scalar,
+          "blocked_merchant_countries" => :scalar,
           "spending_limits" =>
             {:list,
-             %{
-               fields: %{
-                 "amount" => :scalar,
-                 "categories" => {:list, :scalar},
-                 "interval" => :scalar
-               }
-             }},
+             %{fields: %{"amount" => :scalar, "categories" => :scalar, "interval" => :scalar}}},
           "spending_limits_currency" => :scalar
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

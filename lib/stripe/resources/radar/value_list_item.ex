@@ -22,6 +22,5 @@ defmodule Stripe.Resources.Radar.ValueListItem do
 
   defstruct [:created, :created_by, :deleted, :id, :livemode, :object, :value, :value_list]
 
-  @object_name "radar.value_list_item"
-  def object_name, do: @object_name
+  def object_name, do: "radar.value_list_item"
 end

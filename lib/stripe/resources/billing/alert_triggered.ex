@@ -16,14 +16,11 @@ defmodule Stripe.Resources.Billing.AlertTriggered do
 
   defstruct [:alert, :created, :customer, :livemode, :object, :value]
 
-  @object_name "billing.alert_triggered"
-  def object_name, do: @object_name
+  def object_name, do: "billing.alert_triggered"
 
   def expandable_fields, do: ["alert"]
 
   def __nested_fields__ do
-    %{
-      "alert" => {:resource, Stripe.Resources.Billing.Alert}
-    }
+    %{"alert" => {:resource, Stripe.Resources.Billing.Alert}}
   end
 end

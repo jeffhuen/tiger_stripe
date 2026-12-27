@@ -15,7 +15,4 @@ defmodule Stripe.Resources.AchDebit do
   @type t :: %__MODULE__{}
 
   defstruct [:bank_name, :country, :fingerprint, :last4, :routing_number, :type]
-
-  @object_name "source_type_ach_debit"
-  def object_name, do: @object_name
 end

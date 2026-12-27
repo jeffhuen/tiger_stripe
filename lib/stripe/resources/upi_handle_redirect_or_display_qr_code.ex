@@ -12,14 +12,9 @@ defmodule Stripe.Resources.UPIHandleRedirectOrDisplayQrCode do
 
   defstruct [:hosted_instructions_url, :qr_code]
 
-  @object_name "payment_intent_next_action_upi_handle_redirect_or_display_qr_code"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["qr_code"]
 
   def __nested_fields__ do
-    %{
-      "qr_code" => {:resource, Stripe.Resources.UPIQRCode}
-    }
+    %{"qr_code" => {:resource, Stripe.Resources.UPIQRCode}}
   end
 end

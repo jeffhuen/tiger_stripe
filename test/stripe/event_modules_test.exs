@@ -2,7 +2,6 @@ defmodule Stripe.EventModulesTest do
   use ExUnit.Case, async: true
 
   alias Stripe.Events.{
-    UnknownEventNotification,
     V1BillingMeterErrorReportTriggeredEvent,
     V1BillingMeterNoMeterFoundEvent,
     V2CoreAccountCreatedEvent,
@@ -12,8 +11,9 @@ defmodule Stripe.EventModulesTest do
 
   describe "per-event module count" do
     test "event module files match Ruby's count" do
+      # An event of an unknown type is a Stripe.Resources.V2.Core.Event here.
       ruby_events =
-        Path.wildcard("priv/stripe-ruby-master/lib/stripe/events/*.rb") |> Enum.count()
+        Path.wildcard("priv/stripe-ruby-master/lib/stripe/events/*_event.rb") |> Enum.count()
 
       elixir_events = Path.wildcard("lib/stripe/events/*.ex") |> Enum.count()
       assert ruby_events > 0, "Ruby SDK not synced — no event files found"
@@ -62,11 +62,6 @@ defmodule Stripe.EventModulesTest do
       assert Map.has_key?(event, :data)
       assert Map.has_key?(event, :related_object)
     end
-
-    test "unknown event notification has related_object" do
-      event = %UnknownEventNotification{}
-      assert Map.has_key?(event, :related_object)
-    end
   end
 
   describe "nested data types" do
@@ -94,27 +89,16 @@ defmodule Stripe.EventModulesTest do
       assert Map.has_key?(reason, "error_count")
       assert Map.has_key?(reason, "error_types")
 
-      assert %{fields: error_type} = reason["error_types"]
+      assert {:list, %{fields: error_type}} = reason["error_types"]
       assert Map.has_key?(error_type, "code")
       assert Map.has_key?(error_type, "sample_errors")
 
-      assert %{fields: sample_error} = error_type["sample_errors"]
+      assert {:list, %{fields: sample_error}} = error_type["sample_errors"]
       assert Map.has_key?(sample_error, "error_message")
       assert Map.has_key?(sample_error, "request")
 
       assert %{fields: request} = sample_error["request"]
       assert Map.has_key?(request, "identifier")
-    end
-
-    test "nested_fields wired correctly for nested data" do
-      alias V1BillingMeterErrorReportTriggeredEvent, as: E
-
-      assert %{"data" => %{fields: data}} = E.__nested_fields__()
-      assert %{fields: reason} = data["reason"]
-      assert %{fields: error_types} = reason["error_types"]
-      assert %{fields: sample_errors} = error_types["sample_errors"]
-      assert %{fields: request} = sample_errors["request"]
-      assert request["identifier"] == :scalar
     end
   end
 
@@ -134,12 +118,29 @@ defmodule Stripe.EventModulesTest do
   end
 
   describe "fetch_related_object/2" do
-    test "V2 event with related_object calls Client.request" do
-      assert function_exported?(V2CoreAccountCreatedEvent, :fetch_related_object, 2)
-    end
+    test "returns the related object as its struct, in the context of the event" do
+      test_pid = self()
 
-    test "unknown event notification has fetch_related_object" do
-      assert function_exported?(UnknownEventNotification, :fetch_related_object, 2)
+      client =
+        Stripe.client("sk_test_123",
+          transport: fn request ->
+            send(test_pid, {:request, request})
+            {200, [], ~s({"object": "v2.core.account", "id": "acct_1"})}
+          end
+        )
+
+      event = %V2CoreAccountCreatedEvent{
+        context: "acct_platform",
+        related_object: %{id: "acct_1", type: "v2.core.account", url: "/v2/core/accounts/acct_1"}
+      }
+
+      assert {:ok, %Stripe.Resources.V2.Core.Account{id: "acct_1"}} =
+               V2CoreAccountCreatedEvent.fetch_related_object(event, client)
+
+      assert_received {:request,
+                       %{url: "https://api.stripe.com/v2/core/accounts/acct_1"} = request}
+
+      assert {"stripe-context", "acct_platform"} in request.headers
     end
   end
 
@@ -157,10 +158,9 @@ defmodule Stripe.EventModulesTest do
                V1BillingMeterErrorReportTriggeredEvent
     end
 
-    test "registry has one entry per event module (except UnknownEventNotification)" do
+    test "registry has one entry per event module" do
       event_modules = Path.wildcard("lib/stripe/events/*.ex") |> Enum.count()
-      # UnknownEventNotification is the catch-all fallback, not in the registry
-      assert map_size(Stripe.EventTypes.event_type_to_module()) == event_modules - 1
+      assert map_size(Stripe.EventTypes.event_type_to_module()) == event_modules
     end
   end
 

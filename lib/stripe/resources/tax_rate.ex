@@ -53,15 +53,11 @@ defmodule Stripe.Resources.TaxRate do
     :tax_type
   ]
 
-  @object_name "tax_rate"
-  def object_name, do: @object_name
+  def object_name, do: "tax_rate"
 
   def expandable_fields, do: ["flat_amount"]
 
   def __nested_fields__ do
-    %{
-      "flat_amount" => {:resource, Stripe.Resources.TaxRateFlatAmount},
-      "metadata" => :raw
-    }
+    %{"flat_amount" => {:resource, Stripe.Resources.TaxRateFlatAmount}, "metadata" => :raw}
   end
 end

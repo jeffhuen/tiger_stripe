@@ -18,14 +18,11 @@ defmodule Stripe.Resources.Tax.Location do
 
   defstruct [:address, :description, :id, :livemode, :object, :type]
 
-  @object_name "tax.location"
-  def object_name, do: @object_name
+  def object_name, do: "tax.location"
 
   def expandable_fields, do: ["address"]
 
   def __nested_fields__ do
-    %{
-      "address" => {:resource, Stripe.Resources.Address}
-    }
+    %{"address" => {:resource, Stripe.Resources.Address}}
   end
 end

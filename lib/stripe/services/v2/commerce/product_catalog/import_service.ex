@@ -18,7 +18,7 @@ defmodule Stripe.Services.V2.Commerce.ProductCatalog.ImportService do
       client,
       :post,
       "/v2/commerce/product_catalog/imports",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -34,7 +34,7 @@ defmodule Stripe.Services.V2.Commerce.ProductCatalog.ImportService do
       client,
       :get,
       "/v2/commerce/product_catalog/imports",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -51,7 +51,7 @@ defmodule Stripe.Services.V2.Commerce.ProductCatalog.ImportService do
       client,
       :get,
       "/v2/commerce/product_catalog/imports/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

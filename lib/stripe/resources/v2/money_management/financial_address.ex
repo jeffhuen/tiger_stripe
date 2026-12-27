@@ -31,8 +31,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAddress do
     :type
   ]
 
-  @object_name "v2.money_management.financial_address"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.financial_address"
 
   def __nested_fields__ do
     %{
@@ -60,11 +59,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAddress do
           "country" => :scalar,
           "currency" => :scalar,
           "iban" => %{
-            fields: %{
-              "account_holder_name" => :scalar,
-              "bank_name" => :scalar,
-              "iban" => :scalar
-            }
+            fields: %{"account_holder_name" => :scalar, "bank_name" => :scalar, "iban" => :scalar}
           },
           "sort_code" => %{
             fields: %{

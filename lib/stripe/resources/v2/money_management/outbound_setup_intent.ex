@@ -19,12 +19,9 @@ defmodule Stripe.Resources.V2.MoneyManagement.OutboundSetupIntent do
 
   defstruct [:created, :id, :livemode, :object, :payout_method, :status, :usage_intent]
 
-  @object_name "v2.money_management.outbound_setup_intent"
-  def object_name, do: @object_name
+  def object_name, do: "v2.money_management.outbound_setup_intent"
 
   def __nested_fields__ do
-    %{
-      "payout_method" => {:resource, Stripe.Resources.V2.MoneyManagement.PayoutMethod}
-    }
+    %{"payout_method" => {:resource, Stripe.Resources.V2.MoneyManagement.PayoutMethod}}
   end
 end

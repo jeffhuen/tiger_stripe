@@ -7,7 +7,4 @@ defmodule Stripe.Resources.BalanceTransactionSource do
   @type t :: %__MODULE__{}
 
   defstruct []
-
-  @object_name "balance_transaction_source"
-  def object_name, do: @object_name
 end

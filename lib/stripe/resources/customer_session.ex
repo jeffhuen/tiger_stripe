@@ -36,8 +36,7 @@ defmodule Stripe.Resources.CustomerSession do
     :object
   ]
 
-  @object_name "customer_session"
-  def object_name, do: @object_name
+  def object_name, do: "customer_session"
 
   def expandable_fields, do: ["components", "customer"]
 
@@ -45,27 +44,15 @@ defmodule Stripe.Resources.CustomerSession do
     %{
       "components" => %{
         fields: %{
-          "active_entitlements" => %{
-            fields: %{
-              "enabled" => :scalar
-            }
-          },
-          "buy_button" => %{
-            fields: %{
-              "enabled" => :scalar
-            }
-          },
-          "customer_portal" => %{
-            fields: %{
-              "enabled" => :scalar
-            }
-          },
+          "active_entitlements" => %{fields: %{"enabled" => :scalar}},
+          "buy_button" => %{fields: %{"enabled" => :scalar}},
+          "customer_portal" => %{fields: %{"enabled" => :scalar}},
           "customer_sheet" => %{
             fields: %{
               "enabled" => :scalar,
               "features" => %{
                 fields: %{
-                  "payment_method_allow_redisplay_filters" => {:list, :scalar},
+                  "payment_method_allow_redisplay_filters" => :scalar,
                   "payment_method_remove" => :scalar
                 }
               }
@@ -76,7 +63,7 @@ defmodule Stripe.Resources.CustomerSession do
               "enabled" => :scalar,
               "features" => %{
                 fields: %{
-                  "payment_method_allow_redisplay_filters" => {:list, :scalar},
+                  "payment_method_allow_redisplay_filters" => :scalar,
                   "payment_method_redisplay" => :scalar,
                   "payment_method_remove" => :scalar,
                   "payment_method_save" => :scalar,
@@ -90,7 +77,7 @@ defmodule Stripe.Resources.CustomerSession do
               "enabled" => :scalar,
               "features" => %{
                 fields: %{
-                  "payment_method_allow_redisplay_filters" => {:list, :scalar},
+                  "payment_method_allow_redisplay_filters" => :scalar,
                   "payment_method_redisplay" => :scalar,
                   "payment_method_redisplay_limit" => :scalar,
                   "payment_method_remove" => :scalar,
@@ -100,13 +87,10 @@ defmodule Stripe.Resources.CustomerSession do
               }
             }
           },
-          "pricing_table" => %{
-            fields: %{
-              "enabled" => :scalar
-            }
-          }
+          "pricing_table" => %{fields: %{"enabled" => :scalar}}
         }
-      }
+      },
+      "customer" => {:resource, Stripe.Resources.Customer}
     }
   end
 end

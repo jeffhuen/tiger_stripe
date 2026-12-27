@@ -16,8 +16,7 @@ defmodule Stripe.Resources.FinancialConnections.AccountOwnership do
 
   defstruct [:created, :id, :object, :owners]
 
-  @object_name "financial_connections.account_ownership"
-  def object_name, do: @object_name
+  def object_name, do: "financial_connections.account_ownership"
 
   def expandable_fields, do: ["owners"]
 

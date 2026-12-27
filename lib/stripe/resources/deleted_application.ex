@@ -13,7 +13,4 @@ defmodule Stripe.Resources.DeletedApplication do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :name, :object]
-
-  @object_name "deleted_application"
-  def object_name, do: @object_name
 end

@@ -125,8 +125,7 @@ defmodule Stripe.Resources.Subscription do
     :trial_start
   ]
 
-  @object_name "subscription"
-  def object_name, do: @object_name
+  def object_name, do: "subscription"
 
   def expandable_fields,
     do: [
@@ -163,15 +162,13 @@ defmodule Stripe.Resources.Subscription do
 
   def __nested_fields__ do
     %{
+      "application" => {:resource, Stripe.Resources.Application},
       "automatic_tax" => %{
         fields: %{
           "disabled_reason" => :scalar,
           "enabled" => :scalar,
           "liability" => %{
-            fields: %{
-              "account" => {:resource, Stripe.Resources.Account},
-              "type" => :scalar
-            }
+            fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
           }
         }
       },
@@ -186,46 +183,31 @@ defmodule Stripe.Resources.Subscription do
       },
       "billing_mode" => %{
         fields: %{
-          "flexible" => %{
-            fields: %{
-              "proration_discounts" => :scalar
-            }
-          },
+          "flexible" => %{fields: %{"proration_discounts" => :scalar}},
           "type" => :scalar,
           "updated_at" => :scalar
         }
       },
-      "billing_schedules" => %{
-        fields: %{
-          "applies_to" =>
-            {:list,
-             %{
+      "billing_schedules" =>
+        {:list,
+         %{
+           fields: %{
+             "applies_to" =>
+               {:list,
+                %{fields: %{"price" => {:resource, Stripe.Resources.Price}, "type" => :scalar}}},
+             "bill_until" => %{
                fields: %{
-                 "price" => {:resource, Stripe.Resources.Price},
+                 "computed_timestamp" => :scalar,
+                 "duration" => %{fields: %{"interval" => :scalar, "interval_count" => :scalar}},
+                 "timestamp" => :scalar,
                  "type" => :scalar
                }
-             }},
-          "bill_until" => %{
-            fields: %{
-              "computed_timestamp" => :scalar,
-              "duration" => %{
-                fields: %{
-                  "interval" => :scalar,
-                  "interval_count" => :scalar
-                }
-              },
-              "timestamp" => :scalar,
-              "type" => :scalar
-            }
-          },
-          "key" => :scalar
-        }
-      },
+             },
+             "key" => :scalar
+           }
+         }},
       "billing_thresholds" => %{
-        fields: %{
-          "amount_gte" => :scalar,
-          "reset_billing_cycle_anchor" => :scalar
-        }
+        fields: %{"amount_gte" => :scalar, "reset_billing_cycle_anchor" => :scalar}
       },
       "cancellation_details" => %{
         fields: %{
@@ -250,24 +232,18 @@ defmodule Stripe.Resources.Subscription do
           }
         }
       },
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "default_payment_method" => {:resource, Stripe.Resources.PaymentMethod},
+      "default_tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}},
+      "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
       "invoice_settings" => %{
         fields: %{
           "account_tax_ids" => {:list, {:resource, Stripe.Resources.TaxId}},
-          "custom_fields" =>
-            {:list,
-             %{
-               fields: %{
-                 "name" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "custom_fields" => {:list, %{fields: %{"name" => :scalar, "value" => :scalar}}},
           "description" => :scalar,
           "footer" => :scalar,
           "issuer" => %{
-            fields: %{
-              "account" => {:resource, Stripe.Resources.Account},
-              "type" => :scalar
-            }
+            fields: %{"account" => {:resource, Stripe.Resources.Account}, "type" => :scalar}
           }
         }
       },
@@ -279,36 +255,22 @@ defmodule Stripe.Resources.Subscription do
           "url" => :scalar
         }
       },
-      "managed_payments" => %{
-        fields: %{
-          "enabled" => :scalar
-        }
-      },
-      "pause_collection" => %{
-        fields: %{
-          "behavior" => :scalar,
-          "resumes_at" => :scalar
-        }
-      },
+      "latest_invoice" => {:resource, Stripe.Resources.Invoice},
+      "managed_payments" => %{fields: %{"enabled" => :scalar}},
+      "metadata" => :raw,
+      "on_behalf_of" => {:resource, Stripe.Resources.Account},
+      "pause_collection" => %{fields: %{"behavior" => :scalar, "resumes_at" => :scalar}},
       "payment_settings" => %{
         fields: %{
           "payment_method_options" => %{
             fields: %{
               "acss_debit" => %{
                 fields: %{
-                  "mandate_options" => %{
-                    fields: %{
-                      "transaction_type" => :scalar
-                    }
-                  },
+                  "mandate_options" => %{fields: %{"transaction_type" => :scalar}},
                   "verification_method" => :scalar
                 }
               },
-              "bancontact" => %{
-                fields: %{
-                  "preferred_language" => :scalar
-                }
-              },
+              "bancontact" => %{fields: %{"preferred_language" => :scalar}},
               "billie" => %{
                 fields: %{
                   "company_details" => %{
@@ -331,15 +293,7 @@ defmodule Stripe.Resources.Subscription do
                   }
                 }
               },
-              "blik" => %{
-                fields: %{
-                  "mandate_options" => %{
-                    fields: %{
-                      "expires_at" => :scalar
-                    }
-                  }
-                }
-              },
+              "blik" => %{fields: %{"mandate_options" => %{fields: %{"expires_at" => :scalar}}}},
               "card" => %{
                 fields: %{
                   "mandate_options" => %{
@@ -357,11 +311,7 @@ defmodule Stripe.Resources.Subscription do
                 fields: %{
                   "bank_transfer" => %{
                     fields: %{
-                      "eu_bank_transfer" => %{
-                        fields: %{
-                          "country" => :scalar
-                        }
-                      },
+                      "eu_bank_transfer" => %{fields: %{"country" => :scalar}},
                       "type" => :scalar
                     }
                   },
@@ -372,11 +322,7 @@ defmodule Stripe.Resources.Subscription do
               "payto" => %{
                 fields: %{
                   "mandate_options" => %{
-                    fields: %{
-                      "amount" => :scalar,
-                      "amount_type" => :scalar,
-                      "purpose" => :scalar
-                    }
+                    fields: %{"amount" => :scalar, "amount_type" => :scalar, "purpose" => :scalar}
                   }
                 }
               },
@@ -410,13 +356,9 @@ defmodule Stripe.Resources.Subscription do
                 fields: %{
                   "financial_connections" => %{
                     fields: %{
-                      "filters" => %{
-                        fields: %{
-                          "account_subcategories" => {:list, :scalar}
-                        }
-                      },
-                      "permissions" => {:list, :scalar},
-                      "prefetch" => {:list, :scalar}
+                      "filters" => %{fields: %{"account_subcategories" => :scalar}},
+                      "permissions" => :scalar,
+                      "prefetch" => :scalar
                     }
                   },
                   "verification_method" => :scalar
@@ -424,16 +366,14 @@ defmodule Stripe.Resources.Subscription do
               }
             }
           },
-          "payment_method_types" => {:list, :scalar},
+          "payment_method_types" => :scalar,
           "save_default_payment_method" => :scalar
         }
       },
       "pending_invoice_item_interval" => %{
-        fields: %{
-          "interval" => :scalar,
-          "interval_count" => :scalar
-        }
+        fields: %{"interval" => :scalar, "interval_count" => :scalar}
       },
+      "pending_setup_intent" => {:resource, Stripe.Resources.SetupIntent},
       "pending_update" => %{
         fields: %{
           "billing_cycle_anchor" => :scalar,
@@ -447,26 +387,20 @@ defmodule Stripe.Resources.Subscription do
           "trial_from_plan" => :scalar
         }
       },
-      "presentment_details" => %{
-        fields: %{
-          "presentment_currency" => :scalar
-        }
-      },
+      "presentment_details" => %{fields: %{"presentment_currency" => :scalar}},
+      "schedule" => {:resource, Stripe.Resources.SubscriptionSchedule},
       "status_details" => %{
         fields: %{
           "paused" => %{
             fields: %{
-              "subscription" => %{
-                fields: %{
-                  "type" => :scalar
-                }
-              },
+              "subscription" => %{fields: %{"type" => :scalar}},
               "transitioned_at" => :scalar,
               "type" => :scalar
             }
           }
         }
       },
+      "test_clock" => {:resource, Stripe.Resources.TestHelpers.TestClock},
       "transfer_data" => %{
         fields: %{
           "amount_percent" => :scalar,
@@ -476,14 +410,10 @@ defmodule Stripe.Resources.Subscription do
       "trial_settings" => %{
         fields: %{
           "end_behavior" => %{
-            fields: %{
-              "billing_cycle_anchor" => :scalar,
-              "missing_payment_method" => :scalar
-            }
+            fields: %{"billing_cycle_anchor" => :scalar, "missing_payment_method" => :scalar}
           }
         }
-      },
-      "metadata" => :raw
+      }
     }
   end
 end

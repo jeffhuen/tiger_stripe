@@ -48,8 +48,7 @@ defmodule Stripe.Resources.CustomerCashBalanceTransaction do
     :unapplied_from_payment
   ]
 
-  @object_name "customer_cash_balance_transaction"
-  def object_name, do: @object_name
+  def object_name, do: "customer_cash_balance_transaction"
 
   def expandable_fields,
     do: [
@@ -64,21 +63,17 @@ defmodule Stripe.Resources.CustomerCashBalanceTransaction do
 
   def __nested_fields__ do
     %{
+      "adjusted_for_overdraft" => {:resource, Stripe.Resources.AdjustedForOverdraft},
       "applied_to_payment" => %{
-        fields: %{
-          "payment_intent" => {:resource, Stripe.Resources.PaymentIntent}
-        }
+        fields: %{"payment_intent" => {:resource, Stripe.Resources.PaymentIntent}}
       },
+      "customer" => {:resource, Stripe.Resources.Customer},
       "funded" => %{
         fields: %{
           "bank_transfer" => %{
             fields: %{
               "eu_bank_transfer" => %{
-                fields: %{
-                  "bic" => :scalar,
-                  "iban_last4" => :scalar,
-                  "sender_name" => :scalar
-                }
+                fields: %{"bic" => :scalar, "iban_last4" => :scalar, "sender_name" => :scalar}
               },
               "gb_bank_transfer" => %{
                 fields: %{
@@ -96,17 +91,11 @@ defmodule Stripe.Resources.CustomerCashBalanceTransaction do
               },
               "reference" => :scalar,
               "type" => :scalar,
-              "us_bank_transfer" => %{
-                fields: %{
-                  "network" => :scalar,
-                  "sender_name" => :scalar
-                }
-              }
+              "us_bank_transfer" => %{fields: %{"network" => :scalar, "sender_name" => :scalar}}
             }
           }
         }
       },
-      "adjusted_for_overdraft" => {:resource, Stripe.Resources.AdjustedForOverdraft},
       "refunded_from_payment" => {:resource, Stripe.Resources.RefundedFromPayment},
       "transferred_to_balance" => {:resource, Stripe.Resources.TransferredToBalance},
       "unapplied_from_payment" => {:resource, Stripe.Resources.UnappliedFromPayment}

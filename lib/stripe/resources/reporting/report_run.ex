@@ -45,8 +45,7 @@ defmodule Stripe.Resources.Reporting.ReportRun do
     :succeeded_at
   ]
 
-  @object_name "reporting.report_run"
-  def object_name, do: @object_name
+  def object_name, do: "reporting.report_run"
 
   def expandable_fields, do: ["parameters", "result"]
 
@@ -54,7 +53,7 @@ defmodule Stripe.Resources.Reporting.ReportRun do
     %{
       "parameters" => %{
         fields: %{
-          "columns" => {:list, :scalar},
+          "columns" => :scalar,
           "connected_account" => :scalar,
           "currency" => :scalar,
           "interval_end" => :scalar,

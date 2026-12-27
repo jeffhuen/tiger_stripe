@@ -19,12 +19,9 @@ defmodule Stripe.Resources.Billing.MeterEvent do
 
   defstruct [:created, :event_name, :identifier, :livemode, :object, :payload, :timestamp]
 
-  @object_name "billing.meter_event"
-  def object_name, do: @object_name
+  def object_name, do: "billing.meter_event"
 
   def __nested_fields__ do
-    %{
-      "payload" => :raw
-    }
+    %{"payload" => :raw}
   end
 end

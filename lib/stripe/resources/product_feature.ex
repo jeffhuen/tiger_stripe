@@ -18,14 +18,11 @@ defmodule Stripe.Resources.ProductFeature do
 
   defstruct [:deleted, :entitlement_feature, :id, :livemode, :object]
 
-  @object_name "product_feature"
-  def object_name, do: @object_name
+  def object_name, do: "product_feature"
 
   def expandable_fields, do: ["entitlement_feature"]
 
   def __nested_fields__ do
-    %{
-      "entitlement_feature" => {:resource, Stripe.Resources.Entitlements.Feature}
-    }
+    %{"entitlement_feature" => {:resource, Stripe.Resources.Entitlements.Feature}}
   end
 end

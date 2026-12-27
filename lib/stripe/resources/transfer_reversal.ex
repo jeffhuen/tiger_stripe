@@ -45,15 +45,18 @@ defmodule Stripe.Resources.TransferReversal do
     :transfer
   ]
 
-  @object_name "transfer_reversal"
-  def object_name, do: @object_name
+  def object_name, do: "transfer_reversal"
 
   def expandable_fields,
     do: ["balance_transaction", "destination_payment_refund", "source_refund", "transfer"]
 
   def __nested_fields__ do
     %{
-      "metadata" => :raw
+      "balance_transaction" => {:resource, Stripe.Resources.BalanceTransaction},
+      "destination_payment_refund" => {:resource, Stripe.Resources.Refund},
+      "metadata" => :raw,
+      "source_refund" => {:resource, Stripe.Resources.Refund},
+      "transfer" => {:resource, Stripe.Resources.Transfer}
     }
   end
 end

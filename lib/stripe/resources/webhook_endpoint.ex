@@ -45,12 +45,9 @@ defmodule Stripe.Resources.WebhookEndpoint do
     :url
   ]
 
-  @object_name "webhook_endpoint"
-  def object_name, do: @object_name
+  def object_name, do: "webhook_endpoint"
 
   def __nested_fields__ do
-    %{
-      "metadata" => :raw
-    }
+    %{"metadata" => :raw}
   end
 end

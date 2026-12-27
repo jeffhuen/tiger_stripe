@@ -13,7 +13,4 @@ defmodule Stripe.Resources.DeletedBankAccount do
   @type t :: %__MODULE__{}
 
   defstruct [:currency, :deleted, :id, :object]
-
-  @object_name "deleted_bank_account"
-  def object_name, do: @object_name
 end

@@ -50,7 +50,4 @@ defmodule Stripe.Resources.ThreeDSecure do
     :three_d_secure,
     :tokenization_method
   ]
-
-  @object_name "source_type_three_d_secure"
-  def object_name, do: @object_name
 end

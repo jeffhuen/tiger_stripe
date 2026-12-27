@@ -12,7 +12,4 @@ defmodule Stripe.Resources.Radar.DeletedValueListItem do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_radar.value_list_item"
-  def object_name, do: @object_name
 end

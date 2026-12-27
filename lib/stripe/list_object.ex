@@ -240,8 +240,7 @@ defmodule Stripe.V2.ListObject do
 
   ## Auto-paging
 
-      {:ok, page} = Stripe.Client.request(client, :get, "/v2/core/events",
-        api_mode: :v2)
+      {:ok, page} = Stripe.Client.request(client, :get, "/v2/core/events")
 
       page
       |> Stripe.V2.ListObject.auto_paging_stream(client)
@@ -285,7 +284,6 @@ defmodule Stripe.V2.ListObject do
       page.request_opts
       |> Keyword.delete(:params)
       |> Keyword.merge(opts)
-      |> Keyword.put(:api_mode, :v2)
 
     Pagination.fetch!(client, page, url, opts)
   end

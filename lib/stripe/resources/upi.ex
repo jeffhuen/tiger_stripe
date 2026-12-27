@@ -13,7 +13,4 @@ defmodule Stripe.Resources.UPI do
   @type t :: %__MODULE__{}
 
   defstruct [:amount, :amount_type, :description, :end_date]
-
-  @object_name "mandate_options_upi"
-  def object_name, do: @object_name
 end

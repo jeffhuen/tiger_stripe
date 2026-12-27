@@ -40,13 +40,13 @@ defmodule Stripe.Resources.TaxId do
     :verification
   ]
 
-  @object_name "tax_id"
-  def object_name, do: @object_name
+  def object_name, do: "tax_id"
 
   def expandable_fields, do: ["customer", "owner", "verification"]
 
   def __nested_fields__ do
     %{
+      "customer" => {:resource, Stripe.Resources.Customer},
       "owner" => %{
         fields: %{
           "account" => {:resource, Stripe.Resources.Account},
@@ -57,11 +57,7 @@ defmodule Stripe.Resources.TaxId do
         }
       },
       "verification" => %{
-        fields: %{
-          "status" => :scalar,
-          "verified_address" => :scalar,
-          "verified_name" => :scalar
-        }
+        fields: %{"status" => :scalar, "verified_address" => :scalar, "verified_name" => :scalar}
       }
     }
   end

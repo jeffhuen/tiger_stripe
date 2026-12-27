@@ -39,19 +39,11 @@ defmodule Stripe.Resources.Tax.TransactionLineItem do
     :type
   ]
 
-  @object_name "tax.transaction_line_item"
-  def object_name, do: @object_name
+  def object_name, do: "tax.transaction_line_item"
 
   def expandable_fields, do: ["reversal"]
 
   def __nested_fields__ do
-    %{
-      "reversal" => %{
-        fields: %{
-          "original_line_item" => :scalar
-        }
-      },
-      "metadata" => :raw
-    }
+    %{"metadata" => :raw, "reversal" => %{fields: %{"original_line_item" => :scalar}}}
   end
 end

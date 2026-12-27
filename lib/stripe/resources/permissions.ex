@@ -14,7 +14,4 @@ defmodule Stripe.Resources.Permissions do
   @type t :: %__MODULE__{}
 
   defstruct [:update_shipping_details]
-
-  @object_name "payment_pages_checkout_session_permissions"
-  def object_name, do: @object_name
 end

@@ -17,8 +17,14 @@ defmodule Stripe.Resources.Billing.CreditBalanceSummary do
 
   defstruct [:balances, :customer, :customer_account, :livemode, :object]
 
-  @object_name "billing.credit_balance_summary"
-  def object_name, do: @object_name
+  def object_name, do: "billing.credit_balance_summary"
 
   def expandable_fields, do: ["balances", "customer"]
+
+  def __nested_fields__ do
+    %{
+      "balances" => {:list, {:resource, Stripe.Resources.Billing.CreditBalance}},
+      "customer" => {:resource, Stripe.Resources.Customer}
+    }
+  end
 end

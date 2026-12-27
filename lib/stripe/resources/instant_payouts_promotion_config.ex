@@ -12,14 +12,9 @@ defmodule Stripe.Resources.InstantPayoutsPromotionConfig do
 
   defstruct [:enabled, :features]
 
-  @object_name "connect_embedded_instant_payouts_promotion_config"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["features"]
 
   def __nested_fields__ do
-    %{
-      "features" => {:resource, Stripe.Resources.InstantPayoutsPromotionFeatures}
-    }
+    %{"features" => {:resource, Stripe.Resources.InstantPayoutsPromotionFeatures}}
   end
 end

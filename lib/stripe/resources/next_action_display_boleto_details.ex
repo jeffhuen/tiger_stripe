@@ -13,7 +13,4 @@ defmodule Stripe.Resources.NextActionDisplayBoletoDetails do
   @type t :: %__MODULE__{}
 
   defstruct [:expires_at, :hosted_voucher_url, :number, :pdf]
-
-  @object_name "payment_intent_next_action_boleto"
-  def object_name, do: @object_name
 end

@@ -95,20 +95,17 @@ defmodule Stripe.Resources.Card do
     :tokenization_method
   ]
 
-  @object_name "card"
-  def object_name, do: @object_name
+  def object_name, do: "card"
 
   def expandable_fields, do: ["account", "customer", "networks"]
 
   def __nested_fields__ do
     %{
-      "networks" => %{
-        fields: %{
-          "preferred" => :scalar
-        }
-      },
+      "account" => {:resource, Stripe.Resources.Account},
+      "customer" => {:resource, Stripe.Resources.Customer},
       "customer_notification" => {:resource, Stripe.Resources.CustomerNotification},
-      "metadata" => :raw
+      "metadata" => :raw,
+      "networks" => %{fields: %{"preferred" => :scalar}}
     }
   end
 end

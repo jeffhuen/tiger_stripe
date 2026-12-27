@@ -12,7 +12,4 @@ defmodule Stripe.Resources.DeletedProductFeature do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_product_feature"
-  def object_name, do: @object_name
 end

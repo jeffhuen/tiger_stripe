@@ -13,14 +13,9 @@ defmodule Stripe.Resources.NextActionKonbiniDisplayDetails do
 
   defstruct [:expires_at, :hosted_voucher_url, :stores]
 
-  @object_name "payment_intent_next_action_konbini"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["stores"]
 
   def __nested_fields__ do
-    %{
-      "stores" => {:resource, Stripe.Resources.Stores}
-    }
+    %{"stores" => {:resource, Stripe.Resources.Stores}}
   end
 end

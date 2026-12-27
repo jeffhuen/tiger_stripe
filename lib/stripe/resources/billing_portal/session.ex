@@ -52,37 +52,22 @@ defmodule Stripe.Resources.BillingPortal.Session do
     :url
   ]
 
-  @object_name "billing_portal.session"
-  def object_name, do: @object_name
+  def object_name, do: "billing_portal.session"
 
   def expandable_fields, do: ["after_expiration", "configuration", "flow"]
 
   def __nested_fields__ do
     %{
       "after_expiration" => %{
-        fields: %{
-          "customer_login" => %{
-            fields: %{
-              "expires_at" => :scalar
-            }
-          },
-          "type" => :scalar
-        }
+        fields: %{"customer_login" => %{fields: %{"expires_at" => :scalar}}, "type" => :scalar}
       },
+      "configuration" => {:resource, Stripe.Resources.BillingPortal.Configuration},
       "flow" => %{
         fields: %{
           "after_completion" => %{
             fields: %{
-              "hosted_confirmation" => %{
-                fields: %{
-                  "custom_message" => :scalar
-                }
-              },
-              "redirect" => %{
-                fields: %{
-                  "return_url" => :scalar
-                }
-              },
+              "hosted_confirmation" => %{fields: %{"custom_message" => :scalar}},
+              "redirect" => %{fields: %{"return_url" => :scalar}},
               "type" => :scalar
             }
           },
@@ -90,47 +75,19 @@ defmodule Stripe.Resources.BillingPortal.Session do
           "subscription_cancel" => %{
             fields: %{
               "retention" => %{
-                fields: %{
-                  "coupon_offer" => %{
-                    fields: %{
-                      "coupon" => :scalar
-                    }
-                  },
-                  "type" => :scalar
-                }
+                fields: %{"coupon_offer" => %{fields: %{"coupon" => :scalar}}, "type" => :scalar}
               },
               "subscription" => :scalar
             }
           },
-          "subscription_pause" => %{
-            fields: %{
-              "subscription" => :scalar
-            }
-          },
-          "subscription_update" => %{
-            fields: %{
-              "subscription" => :scalar
-            }
-          },
+          "subscription_pause" => %{fields: %{"subscription" => :scalar}},
+          "subscription_update" => %{fields: %{"subscription" => :scalar}},
           "subscription_update_confirm" => %{
             fields: %{
               "discounts" =>
-                {:list,
-                 %{
-                   fields: %{
-                     "coupon" => :scalar,
-                     "promotion_code" => :scalar
-                   }
-                 }},
+                {:list, %{fields: %{"coupon" => :scalar, "promotion_code" => :scalar}}},
               "items" =>
-                {:list,
-                 %{
-                   fields: %{
-                     "id" => :scalar,
-                     "price" => :scalar,
-                     "quantity" => :scalar
-                   }
-                 }},
+                {:list, %{fields: %{"id" => :scalar, "price" => :scalar, "quantity" => :scalar}}},
               "subscription" => :scalar
             }
           },

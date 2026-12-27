@@ -21,7 +21,7 @@ defmodule Stripe.Services.V2.MoneyManagement.InboundTransferService do
       client,
       :post,
       "/v2/money_management/inbound_transfers",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -37,7 +37,7 @@ defmodule Stripe.Services.V2.MoneyManagement.InboundTransferService do
       client,
       :get,
       "/v2/money_management/inbound_transfers",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -54,7 +54,7 @@ defmodule Stripe.Services.V2.MoneyManagement.InboundTransferService do
       client,
       :get,
       "/v2/money_management/inbound_transfers/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

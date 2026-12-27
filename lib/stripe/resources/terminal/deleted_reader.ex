@@ -14,7 +14,4 @@ defmodule Stripe.Resources.Terminal.DeletedReader do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :device_type, :id, :object, :serial_number]
-
-  @object_name "deleted_terminal.reader"
-  def object_name, do: @object_name
 end

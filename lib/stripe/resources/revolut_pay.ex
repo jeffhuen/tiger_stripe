@@ -7,7 +7,4 @@ defmodule Stripe.Resources.RevolutPay do
   @type t :: %__MODULE__{}
 
   defstruct []
-
-  @object_name "mandate_revolut_pay"
-  def object_name, do: @object_name
 end

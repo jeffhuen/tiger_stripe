@@ -45,24 +45,16 @@ defmodule Stripe.Resources.Treasury.DebitReversal do
     :transaction
   ]
 
-  @object_name "treasury.debit_reversal"
-  def object_name, do: @object_name
+  def object_name, do: "treasury.debit_reversal"
 
   def expandable_fields, do: ["linked_flows", "status_transitions", "transaction"]
 
   def __nested_fields__ do
     %{
-      "linked_flows" => %{
-        fields: %{
-          "issuing_dispute" => :scalar
-        }
-      },
-      "status_transitions" => %{
-        fields: %{
-          "completed_at" => :scalar
-        }
-      },
-      "metadata" => :raw
+      "linked_flows" => %{fields: %{"issuing_dispute" => :scalar}},
+      "metadata" => :raw,
+      "status_transitions" => %{fields: %{"completed_at" => :scalar}},
+      "transaction" => {:resource, Stripe.Resources.Treasury.Transaction}
     }
   end
 end

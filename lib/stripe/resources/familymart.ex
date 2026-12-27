@@ -11,7 +11,4 @@ defmodule Stripe.Resources.Familymart do
   @type t :: %__MODULE__{}
 
   defstruct [:confirmation_number, :payment_code]
-
-  @object_name "payment_intent_next_action_konbini_familymart"
-  def object_name, do: @object_name
 end

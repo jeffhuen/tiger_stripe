@@ -83,8 +83,7 @@ defmodule Stripe.Resources.Person do
     :verification
   ]
 
-  @object_name "person"
-  def object_name, do: @object_name
+  def object_name, do: "person"
 
   def expandable_fields,
     do: [
@@ -105,15 +104,10 @@ defmodule Stripe.Resources.Person do
     %{
       "additional_tos_acceptances" => %{
         fields: %{
-          "account" => %{
-            fields: %{
-              "date" => :scalar,
-              "ip" => :scalar,
-              "user_agent" => :scalar
-            }
-          }
+          "account" => %{fields: %{"date" => :scalar, "ip" => :scalar, "user_agent" => :scalar}}
         }
       },
+      "address" => {:resource, Stripe.Resources.Address},
       "address_kana" => %{
         fields: %{
           "city" => :scalar,
@@ -136,38 +130,23 @@ defmodule Stripe.Resources.Person do
           "town" => :scalar
         }
       },
-      "dob" => %{
-        fields: %{
-          "day" => :scalar,
-          "month" => :scalar,
-          "year" => :scalar
-        }
-      },
+      "dob" => %{fields: %{"day" => :scalar, "month" => :scalar, "year" => :scalar}},
       "future_requirements" => %{
         fields: %{
           "alternatives" =>
             {:list,
-             %{
-               fields: %{
-                 "alternative_fields_due" => {:list, :scalar},
-                 "original_fields_due" => {:list, :scalar}
-               }
-             }},
-          "currently_due" => {:list, :scalar},
+             %{fields: %{"alternative_fields_due" => :scalar, "original_fields_due" => :scalar}}},
+          "currently_due" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "eventually_due" => {:list, :scalar},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "eventually_due" => :scalar,
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       },
+      "metadata" => :raw,
+      "registered_address" => {:resource, Stripe.Resources.Address},
       "relationship" => %{
         fields: %{
           "authorizer" => :scalar,
@@ -184,41 +163,22 @@ defmodule Stripe.Resources.Person do
         fields: %{
           "alternatives" =>
             {:list,
-             %{
-               fields: %{
-                 "alternative_fields_due" => {:list, :scalar},
-                 "original_fields_due" => {:list, :scalar}
-               }
-             }},
-          "currently_due" => {:list, :scalar},
+             %{fields: %{"alternative_fields_due" => :scalar, "original_fields_due" => :scalar}}},
+          "currently_due" => :scalar,
           "errors" =>
             {:list,
-             %{
-               fields: %{
-                 "code" => :scalar,
-                 "reason" => :scalar,
-                 "requirement" => :scalar
-               }
-             }},
-          "eventually_due" => {:list, :scalar},
-          "past_due" => {:list, :scalar},
-          "pending_verification" => {:list, :scalar}
+             %{fields: %{"code" => :scalar, "reason" => :scalar, "requirement" => :scalar}}},
+          "eventually_due" => :scalar,
+          "past_due" => :scalar,
+          "pending_verification" => :scalar
         }
       },
       "us_cfpb_data" => %{
         fields: %{
           "ethnicity_details" => %{
-            fields: %{
-              "ethnicity" => {:list, :scalar},
-              "ethnicity_other" => :scalar
-            }
+            fields: %{"ethnicity" => :scalar, "ethnicity_other" => :scalar}
           },
-          "race_details" => %{
-            fields: %{
-              "race" => {:list, :scalar},
-              "race_other" => :scalar
-            }
-          },
+          "race_details" => %{fields: %{"race" => :scalar, "race_other" => :scalar}},
           "self_identified_gender" => :scalar
         }
       },
@@ -244,10 +204,7 @@ defmodule Stripe.Resources.Person do
           },
           "status" => :scalar
         }
-      },
-      "address" => {:resource, Stripe.Resources.Address},
-      "registered_address" => {:resource, Stripe.Resources.Address},
-      "metadata" => :raw
+      }
     }
   end
 end

@@ -40,8 +40,7 @@ defmodule Stripe.Resources.Balance do
     :refund_and_dispute_prefunding
   ]
 
-  @object_name "balance"
-  def object_name, do: @object_name
+  def object_name, do: "balance"
 
   def expandable_fields,
     do: [
@@ -55,60 +54,52 @@ defmodule Stripe.Resources.Balance do
 
   def __nested_fields__ do
     %{
-      "available" => %{
-        fields: %{
-          "amount" => :scalar,
-          "currency" => :scalar,
-          "source_types" => %{
-            fields: %{
-              "bank_account" => :scalar,
-              "card" => :scalar,
-              "fpx" => :scalar
-            }
-          }
-        }
-      },
-      "connect_reserved" => %{
-        fields: %{
-          "amount" => :scalar,
-          "currency" => :scalar,
-          "source_types" => %{
-            fields: %{
-              "bank_account" => :scalar,
-              "card" => :scalar,
-              "fpx" => :scalar
-            }
-          }
-        }
-      },
-      "instant_available" => %{
-        fields: %{
-          "amount" => :scalar,
-          "currency" => :scalar,
-          "net_available" =>
-            {:list,
-             %{
-               fields: %{
-                 "amount" => :scalar,
-                 "destination" => :scalar,
-                 "source_types" => %{
-                   fields: %{
-                     "bank_account" => :scalar,
-                     "card" => :scalar,
-                     "fpx" => :scalar
-                   }
-                 }
-               }
-             }},
-          "source_types" => %{
-            fields: %{
-              "bank_account" => :scalar,
-              "card" => :scalar,
-              "fpx" => :scalar
-            }
-          }
-        }
-      },
+      "available" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "currency" => :scalar,
+             "source_types" => %{
+               fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
+             }
+           }
+         }},
+      "cash" => :raw,
+      "connect_reserved" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "currency" => :scalar,
+             "source_types" => %{
+               fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
+             }
+           }
+         }},
+      "inbound_pending" => :raw,
+      "instant_available" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "currency" => :scalar,
+             "net_available" =>
+               {:list,
+                %{
+                  fields: %{
+                    "amount" => :scalar,
+                    "destination" => :scalar,
+                    "source_types" => %{
+                      fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
+                    }
+                  }
+                }},
+             "source_types" => %{
+               fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
+             }
+           }
+         }},
       "issuing" => %{
         fields: %{
           "available" =>
@@ -118,29 +109,24 @@ defmodule Stripe.Resources.Balance do
                  "amount" => :scalar,
                  "currency" => :scalar,
                  "source_types" => %{
-                   fields: %{
-                     "bank_account" => :scalar,
-                     "card" => :scalar,
-                     "fpx" => :scalar
-                   }
+                   fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
                  }
                }
              }}
         }
       },
-      "pending" => %{
-        fields: %{
-          "amount" => :scalar,
-          "currency" => :scalar,
-          "source_types" => %{
-            fields: %{
-              "bank_account" => :scalar,
-              "card" => :scalar,
-              "fpx" => :scalar
-            }
-          }
-        }
-      },
+      "outbound_pending" => :raw,
+      "pending" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "currency" => :scalar,
+             "source_types" => %{
+               fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
+             }
+           }
+         }},
       "refund_and_dispute_prefunding" => %{
         fields: %{
           "available" =>
@@ -150,11 +136,7 @@ defmodule Stripe.Resources.Balance do
                  "amount" => :scalar,
                  "currency" => :scalar,
                  "source_types" => %{
-                   fields: %{
-                     "bank_account" => :scalar,
-                     "card" => :scalar,
-                     "fpx" => :scalar
-                   }
+                   fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
                  }
                }
              }},
@@ -165,19 +147,12 @@ defmodule Stripe.Resources.Balance do
                  "amount" => :scalar,
                  "currency" => :scalar,
                  "source_types" => %{
-                   fields: %{
-                     "bank_account" => :scalar,
-                     "card" => :scalar,
-                     "fpx" => :scalar
-                   }
+                   fields: %{"bank_account" => :scalar, "card" => :scalar, "fpx" => :scalar}
                  }
                }
              }}
         }
-      },
-      "cash" => :raw,
-      "inbound_pending" => :raw,
-      "outbound_pending" => :raw
+      }
     }
   end
 end

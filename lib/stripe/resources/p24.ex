@@ -10,7 +10,4 @@ defmodule Stripe.Resources.P24 do
   @type t :: %__MODULE__{}
 
   defstruct [:reference]
-
-  @object_name "source_type_p24"
-  def object_name, do: @object_name
 end

@@ -31,16 +31,11 @@ defmodule Stripe.Resources.V2.Signals.AccountEvaluation do
     :requested_signals
   ]
 
-  @object_name "v2.signals.account_evaluation"
-  def object_name, do: @object_name
+  def object_name, do: "v2.signals.account_evaluation"
 
   def __nested_fields__ do
     %{
-      "account_activity_details" => %{
-        fields: %{
-          "account_activity" => :scalar
-        }
-      },
+      "account_activity_details" => %{fields: %{"account_activity" => :scalar}},
       "account_details" => %{
         fields: %{
           "account" => :scalar,
@@ -60,13 +55,7 @@ defmodule Stripe.Resources.V2.Signals.AccountEvaluation do
                 }
               },
               "identity" => %{
-                fields: %{
-                  "business_details" => %{
-                    fields: %{
-                      "registered_name" => :scalar
-                    }
-                  }
-                }
+                fields: %{"business_details" => %{fields: %{"registered_name" => :scalar}}}
               }
             }
           }
@@ -76,11 +65,7 @@ defmodule Stripe.Resources.V2.Signals.AccountEvaluation do
         fields: %{
           "fraudulent_website" => %{
             fields: %{
-              "additional_details" => %{
-                fields: %{
-                  "explanation" => :scalar
-                }
-              },
+              "additional_details" => %{fields: %{"explanation" => :scalar}},
               "evaluated_at" => :scalar,
               "risk_level" => :scalar,
               "signal" => :scalar

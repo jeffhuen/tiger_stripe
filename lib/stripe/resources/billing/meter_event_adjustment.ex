@@ -18,18 +18,11 @@ defmodule Stripe.Resources.Billing.MeterEventAdjustment do
 
   defstruct [:cancel, :event_name, :livemode, :object, :status, :type]
 
-  @object_name "billing.meter_event_adjustment"
-  def object_name, do: @object_name
+  def object_name, do: "billing.meter_event_adjustment"
 
   def expandable_fields, do: ["cancel"]
 
   def __nested_fields__ do
-    %{
-      "cancel" => %{
-        fields: %{
-          "identifier" => :scalar
-        }
-      }
-    }
+    %{"cancel" => %{fields: %{"identifier" => :scalar}}}
   end
 end

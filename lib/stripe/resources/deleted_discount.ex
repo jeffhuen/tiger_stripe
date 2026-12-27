@@ -37,18 +37,14 @@ defmodule Stripe.Resources.DeletedDiscount do
     :subscription_item
   ]
 
-  @object_name "deleted_discount"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["customer", "promotion_code", "source"]
 
   def __nested_fields__ do
     %{
+      "customer" => {:resource, Stripe.Resources.Customer},
+      "promotion_code" => {:resource, Stripe.Resources.PromotionCode},
       "source" => %{
-        fields: %{
-          "coupon" => {:resource, Stripe.Resources.Coupon},
-          "type" => :scalar
-        }
+        fields: %{"coupon" => {:resource, Stripe.Resources.Coupon}, "type" => :scalar}
       }
     }
   end

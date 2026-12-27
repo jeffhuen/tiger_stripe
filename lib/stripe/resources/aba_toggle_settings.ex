@@ -15,8 +15,9 @@ defmodule Stripe.Resources.AbaToggleSettings do
 
   defstruct [:requested, :status, :status_details]
 
-  @object_name "treasury_financial_accounts_resource_aba_toggle_settings"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["status_details"]
+
+  def __nested_fields__ do
+    %{"status_details" => {:list, {:resource, Stripe.Resources.StatusDetails}}}
+  end
 end

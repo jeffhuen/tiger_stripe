@@ -37,8 +37,7 @@ defmodule Stripe.Resources.V2.Signals.AccountActivity do
     :type
   ]
 
-  @object_name "v2.signals.account_activity"
-  def object_name, do: @object_name
+  def object_name, do: "v2.signals.account_activity"
 
   def __nested_fields__ do
     %{
@@ -69,43 +68,27 @@ defmodule Stripe.Resources.V2.Signals.AccountActivity do
           "client_details" => %{
             fields: %{
               "data" => %{
-                fields: %{
-                  "ip" => :scalar,
-                  "referrer" => :scalar,
-                  "user_agent" => :scalar
-                }
+                fields: %{"ip" => :scalar, "referrer" => :scalar, "user_agent" => :scalar}
               },
               "radar_session" => :scalar
             }
           }
         }
       },
-      "login_decision" => %{
-        fields: %{
-          "status" => :scalar
-        }
-      },
+      "login_decision" => %{fields: %{"status" => :scalar}},
       "registration_attempt" => %{
         fields: %{
           "client_details" => %{
             fields: %{
               "data" => %{
-                fields: %{
-                  "ip" => :scalar,
-                  "referrer" => :scalar,
-                  "user_agent" => :scalar
-                }
+                fields: %{"ip" => :scalar, "referrer" => :scalar, "user_agent" => :scalar}
               },
               "radar_session" => :scalar
             }
           }
         }
       },
-      "registration_decision" => %{
-        fields: %{
-          "status" => :scalar
-        }
-      }
+      "registration_decision" => %{fields: %{"status" => :scalar}}
     }
   end
 end

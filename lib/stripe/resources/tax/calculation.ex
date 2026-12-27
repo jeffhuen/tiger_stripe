@@ -45,8 +45,7 @@ defmodule Stripe.Resources.Tax.Calculation do
     :tax_date
   ]
 
-  @object_name "tax.calculation"
-  def object_name, do: @object_name
+  def object_name, do: "tax.calculation"
 
   def expandable_fields,
     do: ["customer_details", "line_items", "ship_from_details", "shipping_cost", "tax_breakdown"]
@@ -67,14 +66,7 @@ defmodule Stripe.Resources.Tax.Calculation do
           },
           "address_source" => :scalar,
           "ip_address" => :scalar,
-          "tax_ids" =>
-            {:list,
-             %{
-               fields: %{
-                 "type" => :scalar,
-                 "value" => :scalar
-               }
-             }},
+          "tax_ids" => {:list, %{fields: %{"type" => :scalar, "value" => :scalar}}},
           "taxability_override" => :scalar
         }
       },
@@ -134,24 +126,26 @@ defmodule Stripe.Resources.Tax.Calculation do
           "tax_code" => :scalar
         }
       },
-      "tax_breakdown" => %{
-        fields: %{
-          "amount" => :scalar,
-          "inclusive" => :scalar,
-          "tax_rate_details" => %{
-            fields: %{
-              "country" => :scalar,
-              "flat_amount" => {:resource, Stripe.Resources.TaxRateFlatAmount},
-              "percentage_decimal" => :scalar,
-              "rate_type" => :scalar,
-              "state" => :scalar,
-              "tax_type" => :scalar
-            }
-          },
-          "taxability_reason" => :scalar,
-          "taxable_amount" => :scalar
-        }
-      }
+      "tax_breakdown" =>
+        {:list,
+         %{
+           fields: %{
+             "amount" => :scalar,
+             "inclusive" => :scalar,
+             "tax_rate_details" => %{
+               fields: %{
+                 "country" => :scalar,
+                 "flat_amount" => {:resource, Stripe.Resources.TaxRateFlatAmount},
+                 "percentage_decimal" => :scalar,
+                 "rate_type" => :scalar,
+                 "state" => :scalar,
+                 "tax_type" => :scalar
+               }
+             },
+             "taxability_reason" => :scalar,
+             "taxable_amount" => :scalar
+           }
+         }}
     }
   end
 end

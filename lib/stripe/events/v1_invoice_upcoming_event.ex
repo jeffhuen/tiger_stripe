@@ -31,10 +31,12 @@ defmodule Stripe.Events.V1InvoiceUpcomingEvent do
 
   def __nested_fields__ do
     %{
-      "data" => %{
+      "changes" => :raw,
+      "data" => %{fields: %{"customer" => :scalar, "subscription" => :scalar}},
+      "reason" => %{
         fields: %{
-          "customer" => :scalar,
-          "subscription" => :scalar
+          "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
+          "type" => :scalar
         }
       }
     }

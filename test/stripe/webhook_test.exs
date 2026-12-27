@@ -54,6 +54,24 @@ defmodule Stripe.WebhookTest do
       assert {:ok, _event} = Webhook.construct_event(@payload, header, @secret, tolerance: 300)
     end
 
+    test "constructs a V2 event as the struct of its type" do
+      payload =
+        JSON.encode!(%{
+          object: "v2.core.event",
+          id: "evt_1",
+          type: "v1.billing.meter.error_report_triggered",
+          related_object: %{id: "mtr_1", type: "billing.meter", url: "/v1/billing/meters/mtr_1"},
+          data: %{reason: %{error_count: 1, error_types: [%{code: "no_meter", error_count: 1}]}}
+        })
+
+      assert {:ok, %Stripe.Events.V1BillingMeterErrorReportTriggeredEvent{} = event} =
+               Webhook.construct_event(payload, generate_header(payload), @secret)
+
+      assert event.id == "evt_1"
+      assert event.related_object.url == "/v1/billing/meters/mtr_1"
+      assert [%{code: "no_meter", error_count: 1}] = event.data.reason.error_types
+    end
+
     test "deserializes event.data.object into typed struct" do
       payload =
         ~s({"id":"evt_1","object":"event","type":"invoice.created","data":{"object":{"id":"inv_1","object":"invoice","amount_due":5000},"previous_attributes":null}})

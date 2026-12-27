@@ -28,7 +28,4 @@ defmodule Stripe.Resources.Receipt do
     :terminal_verification_results,
     :transaction_status_information
   ]
-
-  @object_name "payment_method_details_interac_present_receipt"
-  def object_name, do: @object_name
 end

@@ -14,9 +14,6 @@ defmodule Stripe.Resources.OutboundPayments do
 
   defstruct [:ach, :us_domestic_wire]
 
-  @object_name "treasury_financial_accounts_resource_outbound_payments"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["ach", "us_domestic_wire"]
 
   def __nested_fields__ do

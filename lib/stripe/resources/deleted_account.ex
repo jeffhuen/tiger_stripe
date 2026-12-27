@@ -12,7 +12,4 @@ defmodule Stripe.Resources.DeletedAccount do
   @type t :: %__MODULE__{}
 
   defstruct [:deleted, :id, :object]
-
-  @object_name "deleted_account"
-  def object_name, do: @object_name
 end

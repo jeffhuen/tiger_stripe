@@ -1,7 +1,7 @@
 # File generated from our OpenAPI spec
 defmodule Stripe.Resources.BacsDebitMandateOptions do
   @moduledoc """
-  setup_intent_payment_method_options_mandate_options_bacs_debit
+  checkout_payment_method_options_mandate_options_bacs_debit
   """
 
   @typedoc """
@@ -10,7 +10,4 @@ defmodule Stripe.Resources.BacsDebitMandateOptions do
   @type t :: %__MODULE__{}
 
   defstruct [:reference_prefix]
-
-  @object_name "setup_intent_payment_method_options_mandate_options_bacs_debit"
-  def object_name, do: @object_name
 end

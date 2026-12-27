@@ -43,9 +43,6 @@ defmodule Stripe.Resources.StripeError do
     :type
   ]
 
-  @object_name "api_errors"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["payment_intent", "payment_method", "setup_intent", "source"]
 
   def __nested_fields__ do

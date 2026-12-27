@@ -19,19 +19,14 @@ defmodule Stripe.Resources.Issuing.PhysicalBundle do
 
   defstruct [:features, :id, :livemode, :name, :object, :status, :type]
 
-  @object_name "issuing.physical_bundle"
-  def object_name, do: @object_name
+  def object_name, do: "issuing.physical_bundle"
 
   def expandable_fields, do: ["features"]
 
   def __nested_fields__ do
     %{
       "features" => %{
-        fields: %{
-          "card_logo" => :scalar,
-          "carrier_text" => :scalar,
-          "second_line" => :scalar
-        }
+        fields: %{"card_logo" => :scalar, "carrier_text" => :scalar, "second_line" => :scalar}
       }
     }
   end

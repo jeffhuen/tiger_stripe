@@ -45,27 +45,16 @@ defmodule Stripe.Resources.Reserve.Plan do
     :type
   ]
 
-  @object_name "reserve.plan"
-  def object_name, do: @object_name
+  def object_name, do: "reserve.plan"
 
   def expandable_fields, do: ["fixed_release", "manual_release", "rolling_release"]
 
   def __nested_fields__ do
     %{
-      "fixed_release" => %{
-        fields: %{
-          "release_after" => :scalar,
-          "scheduled_release" => :scalar
-        }
-      },
-      "rolling_release" => %{
-        fields: %{
-          "days_after_charge" => :scalar,
-          "expires_on" => :scalar
-        }
-      },
+      "fixed_release" => %{fields: %{"release_after" => :scalar, "scheduled_release" => :scalar}},
       "manual_release" => :raw,
-      "metadata" => :raw
+      "metadata" => :raw,
+      "rolling_release" => %{fields: %{"days_after_charge" => :scalar, "expires_on" => :scalar}}
     }
   end
 end

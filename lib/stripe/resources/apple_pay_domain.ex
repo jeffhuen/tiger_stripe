@@ -16,6 +16,5 @@ defmodule Stripe.Resources.ApplePayDomain do
 
   defstruct [:created, :deleted, :domain_name, :id, :livemode, :object]
 
-  @object_name "apple_pay_domain"
-  def object_name, do: @object_name
+  def object_name, do: "apple_pay_domain"
 end

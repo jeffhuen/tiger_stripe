@@ -15,14 +15,9 @@ defmodule Stripe.Resources.ShippingDetails do
 
   defstruct [:address, :carrier, :name, :phone, :tracking_number]
 
-  @object_name "shipping"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["address"]
 
   def __nested_fields__ do
-    %{
-      "address" => {:resource, Stripe.Resources.Address}
-    }
+    %{"address" => {:resource, Stripe.Resources.Address}}
   end
 end

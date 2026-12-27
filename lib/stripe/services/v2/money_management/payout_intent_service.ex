@@ -19,7 +19,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :post,
       "/v2/money_management/payout_intents/#{id}/cancel",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -35,7 +35,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :post,
       "/v2/money_management/payout_intents/#{id}/confirm",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -51,7 +51,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :post,
       "/v2/money_management/payout_intents",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -67,7 +67,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :get,
       "/v2/money_management/payout_intents",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -83,7 +83,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :post,
       "/v2/money_management/payout_intents/#{id}/refresh_fx_quote",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -99,7 +99,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :post,
       "/v2/money_management/payout_intents/#{id}/refresh_recipient_verification",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -115,7 +115,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :get,
       "/v2/money_management/payout_intents/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 
@@ -131,7 +131,7 @@ defmodule Stripe.Services.V2.MoneyManagement.PayoutIntentService do
       client,
       :post,
       "/v2/money_management/payout_intents/#{id}",
-      Keyword.merge(opts, params: params, api_mode: :v2)
+      Keyword.merge(opts, params: params)
     )
   end
 end

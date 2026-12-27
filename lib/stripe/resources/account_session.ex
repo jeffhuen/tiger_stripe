@@ -28,14 +28,11 @@ defmodule Stripe.Resources.AccountSession do
 
   defstruct [:account, :client_secret, :components, :expires_at, :livemode, :object]
 
-  @object_name "account_session"
-  def object_name, do: @object_name
+  def object_name, do: "account_session"
 
   def expandable_fields, do: ["components"]
 
   def __nested_fields__ do
-    %{
-      "components" => {:resource, Stripe.Resources.Components}
-    }
+    %{"components" => {:resource, Stripe.Resources.Components}}
   end
 end

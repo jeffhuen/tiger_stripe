@@ -23,65 +23,64 @@ defmodule Stripe.Resources.NextActionDisplayBankTransferInstructions do
     :type
   ]
 
-  @object_name "payment_intent_next_action_display_bank_transfer_instructions"
-  def object_name, do: @object_name
-
   def expandable_fields, do: ["financial_addresses"]
 
   def __nested_fields__ do
     %{
-      "financial_addresses" => %{
-        fields: %{
-          "aba" => {:resource, Stripe.Resources.Aba},
-          "iban" => %{
-            fields: %{
-              "account_holder_address" => {:resource, Stripe.Resources.Address},
-              "account_holder_name" => :scalar,
-              "bank_address" => {:resource, Stripe.Resources.Address},
-              "bic" => :scalar,
-              "country" => :scalar,
-              "iban" => :scalar
-            }
-          },
-          "sort_code" => {:resource, Stripe.Resources.SortCodeRecords},
-          "spei" => %{
-            fields: %{
-              "account_holder_address" => {:resource, Stripe.Resources.Address},
-              "account_holder_name" => :scalar,
-              "bank_address" => {:resource, Stripe.Resources.Address},
-              "bank_code" => :scalar,
-              "bank_name" => :scalar,
-              "clabe" => :scalar
-            }
-          },
-          "supported_networks" => {:list, :scalar},
-          "swift" => %{
-            fields: %{
-              "account_holder_address" => {:resource, Stripe.Resources.Address},
-              "account_holder_name" => :scalar,
-              "account_number" => :scalar,
-              "account_type" => :scalar,
-              "bank_address" => {:resource, Stripe.Resources.Address},
-              "bank_name" => :scalar,
-              "swift_code" => :scalar
-            }
-          },
-          "type" => :scalar,
-          "zengin" => %{
-            fields: %{
-              "account_holder_address" => {:resource, Stripe.Resources.Address},
-              "account_holder_name" => :scalar,
-              "account_number" => :scalar,
-              "account_type" => :scalar,
-              "bank_address" => {:resource, Stripe.Resources.Address},
-              "bank_code" => :scalar,
-              "bank_name" => :scalar,
-              "branch_code" => :scalar,
-              "branch_name" => :scalar
-            }
-          }
-        }
-      }
+      "financial_addresses" =>
+        {:list,
+         %{
+           fields: %{
+             "aba" => {:resource, Stripe.Resources.Aba},
+             "iban" => %{
+               fields: %{
+                 "account_holder_address" => {:resource, Stripe.Resources.Address},
+                 "account_holder_name" => :scalar,
+                 "bank_address" => {:resource, Stripe.Resources.Address},
+                 "bic" => :scalar,
+                 "country" => :scalar,
+                 "iban" => :scalar
+               }
+             },
+             "sort_code" => {:resource, Stripe.Resources.SortCodeRecords},
+             "spei" => %{
+               fields: %{
+                 "account_holder_address" => {:resource, Stripe.Resources.Address},
+                 "account_holder_name" => :scalar,
+                 "bank_address" => {:resource, Stripe.Resources.Address},
+                 "bank_code" => :scalar,
+                 "bank_name" => :scalar,
+                 "clabe" => :scalar
+               }
+             },
+             "supported_networks" => :scalar,
+             "swift" => %{
+               fields: %{
+                 "account_holder_address" => {:resource, Stripe.Resources.Address},
+                 "account_holder_name" => :scalar,
+                 "account_number" => :scalar,
+                 "account_type" => :scalar,
+                 "bank_address" => {:resource, Stripe.Resources.Address},
+                 "bank_name" => :scalar,
+                 "swift_code" => :scalar
+               }
+             },
+             "type" => :scalar,
+             "zengin" => %{
+               fields: %{
+                 "account_holder_address" => {:resource, Stripe.Resources.Address},
+                 "account_holder_name" => :scalar,
+                 "account_number" => :scalar,
+                 "account_type" => :scalar,
+                 "bank_address" => {:resource, Stripe.Resources.Address},
+                 "bank_code" => :scalar,
+                 "bank_name" => :scalar,
+                 "branch_code" => :scalar,
+                 "branch_name" => :scalar
+               }
+             }
+           }
+         }}
     }
   end
 end

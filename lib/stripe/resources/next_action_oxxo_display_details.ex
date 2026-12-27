@@ -12,7 +12,4 @@ defmodule Stripe.Resources.NextActionOxxoDisplayDetails do
   @type t :: %__MODULE__{}
 
   defstruct [:expires_after, :hosted_voucher_url, :number]
-
-  @object_name "payment_intent_next_action_display_oxxo_details"
-  def object_name, do: @object_name
 end

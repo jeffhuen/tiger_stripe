@@ -20,18 +20,11 @@ defmodule Stripe.Resources.Terminal.DeviceAsset do
 
   defstruct [:android_apk, :created, :id, :livemode, :name, :object, :status, :type]
 
-  @object_name "terminal.device_asset"
-  def object_name, do: @object_name
+  def object_name, do: "terminal.device_asset"
 
   def expandable_fields, do: ["android_apk"]
 
   def __nested_fields__ do
-    %{
-      "android_apk" => %{
-        fields: %{
-          "package_name" => :scalar
-        }
-      }
-    }
+    %{"android_apk" => %{fields: %{"package_name" => :scalar}}}
   end
 end

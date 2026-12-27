@@ -7,7 +7,4 @@ defmodule Stripe.Resources.PaymentSource do
   @type t :: %__MODULE__{}
 
   defstruct []
-
-  @object_name "payment_source"
-  def object_name, do: @object_name
 end

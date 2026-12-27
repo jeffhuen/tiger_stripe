@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/).
 
+## [Unreleased]
+
+_If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-to-0.6.md)._
+
+### Changed
+
+- **Breaking:** Use atom keys in the items of lists and dictionaries, such as `balance.available`, `invoice.total_taxes`, and `price.currency_options["eur"]`. Every field that Stripe documents now has an atom key. An expanded object in them is now a struct.
+- **Breaking:** Return each V2 event as the struct of its type, such as `Stripe.Events.V2CoreAccountCreatedEvent`. Previously `Stripe.Webhook.construct_event/4` and `Stripe.WebhookPlug` returned a map with string keys, and `Stripe.Services.V2.Core.EventService` a `Stripe.Resources.V2.Core.Event`.
+- **Breaking:** Return a `Stripe.V2.DeletedObject` from V2 delete calls. Previously they returned the struct of the object with all fields but `id` and `object` empty.
+- Treat a request to a path under `/v2/` as a V2 request without `api_mode: :v2`.
+
+### Removed
+
+- **Breaking:** Remove `Stripe.Events.UnknownEventNotification`. A V2 event of an unknown type is a `Stripe.Resources.V2.Core.Event`, which keeps all its fields.
+- **Breaking:** Remove `object_name/0` from structs that are only a part of an object, such as `Stripe.Resources.Address`. It returned a name that Stripe never sends.
+
+### Fixed
+
+- Return a struct from `fetch_related_object/2` of an event about a V2 object. Previously it returned a map with string keys.
+
 ## [0.5.2] - 2026-12-27
 
 ### Changed
