@@ -345,7 +345,8 @@ defmodule Stripe.Resources.SubscriptionSchedule do
           "trial" => :scalar,
           "trial_end" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

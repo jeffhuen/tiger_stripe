@@ -13,11 +13,14 @@ defmodule Stripe.Resources.Balance do
 
   @typedoc """
   * `available` - Available funds that you can transfer or pay out automatically by Stripe or explicitly through the [Transfers API](https://docs.stripe.com/api#transfers) or [Payouts API](https://docs.stripe.com/api#payouts). You can find the available balance for each currency and payment type in the `source_types` property. Expandable.
+  * `cash` - Funds the user can spend right now.
   * `connect_reserved` - Funds held due to negative balances on connected accounts where [account.controller.requirement_collection](https://docs.stripe.com/api/accounts/object#account_object-controller-requirement_collection) is `application`, which includes Custom accounts. You can find the connect reserve balance for each currency and payment type in the `source_types` property. Expandable.
+  * `inbound_pending` - Funds not spendable yet, but will become available at a later time.
   * `instant_available` - Funds that you can pay out using Instant Payouts. Expandable.
   * `issuing` - Expandable.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `balance`.
+  * `outbound_pending` - Funds in the account, but not spendable because they are being held for pending outbound flows.
   * `pending` - Funds that aren't available in the balance yet. You can find the pending balance for each currency and each payment type in the `source_types` property. Expandable.
   * `refund_and_dispute_prefunding` - Expandable.
   """
@@ -25,11 +28,14 @@ defmodule Stripe.Resources.Balance do
 
   defstruct [
     :available,
+    :cash,
     :connect_reserved,
+    :inbound_pending,
     :instant_available,
     :issuing,
     :livemode,
     :object,
+    :outbound_pending,
     :pending,
     :refund_and_dispute_prefunding
   ]
@@ -168,7 +174,10 @@ defmodule Stripe.Resources.Balance do
                }
              }}
         }
-      }
+      },
+      "cash" => {:map, :scalar},
+      "inbound_pending" => {:map, :scalar},
+      "outbound_pending" => {:map, :scalar}
     }
   end
 end

@@ -490,7 +490,8 @@ defmodule Stripe.Resources.ConfirmationToken do
           "name" => :scalar,
           "phone" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

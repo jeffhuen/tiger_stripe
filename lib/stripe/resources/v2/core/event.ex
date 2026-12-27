@@ -11,10 +11,12 @@ defmodule Stripe.Resources.V2.Core.Event do
   * `changes` - Before and after changes for the primary related object.
   * `context` - Authentication context needed to fetch the event or related object.
   * `created` - Time at which the object was created. Format: date-time.
+  * `data` - Additional data about the event.
   * `id` - Unique identifier for the event.
   * `livemode` - Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.
   * `object` - String representing the object's type. Objects of the same type share the same value of the object field. Possible values: `v2.core.event`.
   * `reason` - Reason for the event.
+  * `related_object` - Object containing the reference to API resource relevant to the event.
   * `snapshot_event` - For thin events with a corresponding snapshot event, this is the snapshot event ID.
   * `type` - The type of the event.
   """
@@ -24,10 +26,12 @@ defmodule Stripe.Resources.V2.Core.Event do
     :changes,
     :context,
     :created,
+    :data,
     :id,
     :livemode,
     :object,
     :reason,
+    :related_object,
     :snapshot_event,
     :type
   ]
@@ -47,7 +51,9 @@ defmodule Stripe.Resources.V2.Core.Event do
           },
           "type" => :scalar
         }
-      }
+      },
+      "data" => {:map, :scalar},
+      "related_object" => {:map, :scalar}
     }
   end
 end

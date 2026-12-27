@@ -217,7 +217,8 @@ defmodule Stripe.Resources.V2.Core.AccountPerson do
             }
           }
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

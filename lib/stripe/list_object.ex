@@ -77,11 +77,12 @@ defmodule Stripe.ListObject do
           data: [struct() | map()] | nil,
           has_more: boolean() | nil,
           url: String.t() | nil,
+          next_page_token: String.t() | nil,
           request_opts: keyword()
         }
 
   @derive {Inspect, except: [:request_opts]}
-  defstruct [:object, :data, :has_more, :url, request_opts: []]
+  defstruct [:object, :data, :has_more, :url, :next_page_token, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all pages.
@@ -229,13 +230,15 @@ defmodule Stripe.V2.ListObject do
   alias Stripe.{Client, Pagination}
 
   @type t :: %__MODULE__{
+          object: String.t() | nil,
           data: [struct() | map()] | nil,
           next_page_url: String.t() | nil,
+          previous_page_url: String.t() | nil,
           request_opts: keyword()
         }
 
   @derive {Inspect, except: [:request_opts]}
-  defstruct [:data, :next_page_url, request_opts: []]
+  defstruct [:object, :data, :next_page_url, :previous_page_url, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all V2 pages.

@@ -969,7 +969,8 @@ defmodule Stripe.Resources.PaymentIntent do
         }
       },
       "last_payment_error" => {:resource, Stripe.Resources.StripeError},
-      "shipping" => {:resource, Stripe.Resources.ShippingDetails}
+      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
+      "metadata" => {:map, :scalar}
     }
   end
 end

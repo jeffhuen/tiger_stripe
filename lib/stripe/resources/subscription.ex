@@ -482,7 +482,8 @@ defmodule Stripe.Resources.Subscription do
             }
           }
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

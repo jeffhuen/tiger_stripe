@@ -785,7 +785,8 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
           "name" => :scalar,
           "phone" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

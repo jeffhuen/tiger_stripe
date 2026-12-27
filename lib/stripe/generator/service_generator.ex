@@ -241,7 +241,9 @@ defmodule Stripe.Generator.ServiceGenerator do
     end
   end
 
-  defp response_module(:v2_list, _object_map), do: "Stripe.V2.ListObject.t()"
+  defp response_module(list, _object_map) when list in [:v2_list, "v2.list"],
+    do: "Stripe.V2.ListObject.t()"
+
   defp response_module("list", _object_map), do: "Stripe.ListObject.t()"
   defp response_module("search_result", _object_map), do: "Stripe.SearchResult.t()"
   defp response_module(nil, _object_map), do: "term()"

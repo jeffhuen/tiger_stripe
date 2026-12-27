@@ -86,7 +86,9 @@ defmodule Stripe.ResourceShapeTest do
 
       # Resource refs still deserialize to top-level structs.
       assert nested["shipping"] == {:resource, Stripe.Resources.ShippingDetails}
-      assert nested["source"] == {:resource, Stripe.Resources.PaymentSource}
+
+      # A union has no struct of its own; the object name in the data decides.
+      refute Map.has_key?(nested, "source")
     end
   end
 

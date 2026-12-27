@@ -13,9 +13,11 @@ defmodule Stripe.Generator.ResourceGenerator do
   def generate(spec) do
     # Map all resource schema IDs to modules so nested-field metadata can cast
     # expanded objects into the same generated structs as top-level responses.
+    # Unions have no module of their own to cast to.
     ref_to_module =
-      spec.resources
-      |> Map.new(fn r -> {r.schema_id, Naming.resource_module(r.class_name, r.package)} end)
+      for r <- spec.resources, not r.is_union, into: %{} do
+        {r.schema_id, Naming.resource_module(r.class_name, r.package)}
+      end
 
     spec.resources
     |> Enum.filter(& &1.is_primary)
@@ -80,8 +82,13 @@ defmodule Stripe.Generator.ResourceGenerator do
   end
 
   defp generate_nested_fields_fn(resource, ref_to_module) do
+    dictionaries = for p <- resource.properties, dictionary?(p.type), do: p.name
+
+    dictionary_entries = Enum.map(dictionaries, &~s(    "#{&1}" => {:map, :scalar}))
+
     entries =
       resource.inner_types
+      |> Map.drop(dictionaries)
       |> Enum.sort_by(fn {name, _} -> name end)
       |> Enum.map(fn {name, inner} ->
         ~s(    "#{name}" => #{nested_shape_metadata(inner, ref_to_module)})
@@ -95,7 +102,7 @@ defmodule Stripe.Generator.ResourceGenerator do
         ~s(    "#{name}" => {:resource, #{inspect(mod)}})
       end)
 
-    all_entries = entries ++ resource_entries
+    all_entries = entries ++ resource_entries ++ dictionary_entries
 
     if all_entries == [] do
       ""
@@ -110,6 +117,13 @@ defmodule Stripe.Generator.ResourceGenerator do
       """
     end
   end
+
+  # `metadata` and `currency_options` have keys that a user or a currency decides. They
+  # are not field names, and an "object" key among them does not name a Stripe type.
+  defp dictionary?({:nullable, type}), do: dictionary?(type)
+  defp dictionary?({:map, {:inner, _name}}), do: true
+  defp dictionary?({:map, type}), do: type in [:string, :integer, :float, :boolean]
+  defp dictionary?(_type), do: false
 
   defp nested_shape_metadata(inner, ref_to_module) do
     children = inner[:inner_types] || inner.inner_types || %{}

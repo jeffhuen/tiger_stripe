@@ -17,6 +17,7 @@ defmodule Stripe.Resources.Coupon do
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `currency` - If `amount_off` has been set, the three-letter [ISO code for the currency](https://stripe.com/docs/currencies) of the amount to take off. Format: ISO 4217 currency code. Nullable.
   * `currency_options` - Coupons defined in each available currency option. Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies). Expandable.
+  * `deleted` - Always true for a deleted object
   * `duration` - One of `forever`, `once`, or `repeating`. Describes how long a customer who applies this coupon will get the discount. Possible values: `forever`, `once`, `repeating`.
   * `duration_in_months` - If `duration` is `repeating`, the number of months the coupon applies. Null if coupon `duration` is `forever` or `once`. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
@@ -38,6 +39,7 @@ defmodule Stripe.Resources.Coupon do
     :created,
     :currency,
     :currency_options,
+    :deleted,
     :duration,
     :duration_in_months,
     :id,
@@ -64,11 +66,8 @@ defmodule Stripe.Resources.Coupon do
           "products" => {:list, :scalar}
         }
       },
-      "currency_options" => %{
-        fields: %{
-          "amount_off" => :scalar
-        }
-      }
+      "currency_options" => {:map, :scalar},
+      "metadata" => {:map, :scalar}
     }
   end
 end

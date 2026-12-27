@@ -72,7 +72,8 @@ defmodule Stripe.Resources.Topup do
           }
         }
       },
-      "source" => {:resource, Stripe.Resources.Source}
+      "source" => {:resource, Stripe.Resources.Source},
+      "metadata" => {:map, :scalar}
     }
   end
 end

@@ -30,6 +30,7 @@ defmodule Stripe.Resources.Account do
   * `country` - The account's country. Max length: 5000.
   * `created` - Time at which the account was connected. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `default_currency` - Three-letter ISO currency code representing the default currency for the account. This must be a currency that [Stripe supports in the account's country](https://stripe.com/docs/payouts). Max length: 5000.
+  * `deleted` - Always true for a deleted object
   * `details_submitted` - Whether account details have been submitted. Accounts with Stripe Dashboard access, which includes Standard accounts, cannot receive payouts before this is true. Accounts where this is false should be directed to [an onboarding flow](https://stripe.com/connect/onboarding) to finish submitting account details.
   * `email` - An email address associated with the account. It's not used for authentication and Stripe doesn't market to this field without explicit approval from the platform. Max length: 5000. Nullable.
   * `external_accounts` - External accounts (bank accounts and debit cards) currently attached to this account. External accounts are only returned for requests where `controller[is_controller]` is true. Expandable.
@@ -57,6 +58,7 @@ defmodule Stripe.Resources.Account do
     :country,
     :created,
     :default_currency,
+    :deleted,
     :details_submitted,
     :email,
     :external_accounts,
@@ -304,7 +306,7 @@ defmodule Stripe.Resources.Account do
       },
       "external_accounts" => %{
         fields: %{
-          "data" => {:list, {:resource, Stripe.Resources.ExternalAccount}},
+          "data" => {:list, :scalar},
           "has_more" => :scalar,
           "object" => :scalar,
           "url" => :scalar
@@ -495,7 +497,8 @@ defmodule Stripe.Resources.Account do
           "user_agent" => :scalar
         }
       },
-      "individual" => {:resource, Stripe.Resources.Person}
+      "individual" => {:resource, Stripe.Resources.Person},
+      "metadata" => {:map, :scalar}
     }
   end
 end

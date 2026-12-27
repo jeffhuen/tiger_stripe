@@ -18,6 +18,7 @@ defmodule Stripe.Resources.Price do
   * `currency` - Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). Format: ISO 4217 currency code.
   * `currency_options` - Prices defined in each available currency option. Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies). Expandable.
   * `custom_unit_amount` - When set, provides configuration for the amount to be adjusted by the customer during Checkout Sessions and Payment Links. Nullable. Expandable.
+  * `deleted` - Always true for a deleted object
   * `id` - Unique identifier for the object. Max length: 5000.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `lookup_key` - A lookup key used to retrieve prices dynamically from a static string. This may be up to 200 characters. Max length: 5000. Nullable.
@@ -43,6 +44,7 @@ defmodule Stripe.Resources.Price do
     :currency,
     :currency_options,
     :custom_unit_amount,
+    :deleted,
     :id,
     :livemode,
     :lookup_key,
@@ -75,31 +77,6 @@ defmodule Stripe.Resources.Price do
 
   def __nested_fields__ do
     %{
-      "currency_options" => %{
-        fields: %{
-          "custom_unit_amount" => %{
-            fields: %{
-              "maximum" => :scalar,
-              "minimum" => :scalar,
-              "preset" => :scalar
-            }
-          },
-          "tax_behavior" => :scalar,
-          "tiers" =>
-            {:list,
-             %{
-               fields: %{
-                 "flat_amount" => :scalar,
-                 "flat_amount_decimal" => :scalar,
-                 "unit_amount" => :scalar,
-                 "unit_amount_decimal" => :scalar,
-                 "up_to" => :scalar
-               }
-             }},
-          "unit_amount" => :scalar,
-          "unit_amount_decimal" => :scalar
-        }
-      },
       "custom_unit_amount" => %{
         fields: %{
           "maximum" => :scalar,
@@ -130,7 +107,9 @@ defmodule Stripe.Resources.Price do
           "divide_by" => :scalar,
           "round" => :scalar
         }
-      }
+      },
+      "currency_options" => {:map, :scalar},
+      "metadata" => {:map, :scalar}
     }
   end
 end

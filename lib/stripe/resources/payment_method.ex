@@ -591,7 +591,8 @@ defmodule Stripe.Resources.PaymentMethod do
       "samsung_pay" => {:resource, Stripe.Resources.SamsungPay},
       "scalapay" => {:resource, Stripe.Resources.Scalapay},
       "sequra" => {:resource, Stripe.Resources.Sequra},
-      "wero" => {:resource, Stripe.Resources.Wero}
+      "wero" => {:resource, Stripe.Resources.Wero},
+      "metadata" => {:map, :scalar}
     }
   end
 end

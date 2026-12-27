@@ -6,6 +6,7 @@ defmodule Stripe.Resources.ApplePayDomain do
 
   @typedoc """
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
+  * `deleted` - Always true for a deleted object
   * `domain_name` - Max length: 5000.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
@@ -13,7 +14,7 @@ defmodule Stripe.Resources.ApplePayDomain do
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:created, :domain_name, :id, :livemode, :object]
+  defstruct [:created, :deleted, :domain_name, :id, :livemode, :object]
 
   @object_name "apple_pay_domain"
   def object_name, do: @object_name

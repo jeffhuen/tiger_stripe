@@ -785,7 +785,8 @@ defmodule Stripe.Resources.PaymentRecord do
           "name" => :scalar,
           "phone" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

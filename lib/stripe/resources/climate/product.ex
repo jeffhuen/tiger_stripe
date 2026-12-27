@@ -41,13 +41,7 @@ defmodule Stripe.Resources.Climate.Product do
 
   def __nested_fields__ do
     %{
-      "current_prices_per_metric_ton" => %{
-        fields: %{
-          "amount_fees" => :scalar,
-          "amount_subtotal" => :scalar,
-          "amount_total" => :scalar
-        }
-      }
+      "current_prices_per_metric_ton" => {:map, :scalar}
     }
   end
 end

@@ -92,7 +92,8 @@ defmodule Stripe.Resources.V2.MoneyManagement.InboundTransfer do
           "id" => :scalar,
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

@@ -10,6 +10,7 @@ defmodule Stripe.Resources.Terminal.Reader do
 
   @typedoc """
   * `action` - The most recent action performed by the reader. Nullable. Expandable.
+  * `deleted` - Always true for a deleted object
   * `deployment_details` - Details about the last deployment for this Reader. Nullable. Expandable.
   * `device_deploy_group` - The DeviceDeployGroup which this reader belongs to. Nullable. Expandable.
   * `device_sw_version` - The current software version of the reader. Max length: 5000. Nullable.
@@ -31,6 +32,7 @@ defmodule Stripe.Resources.Terminal.Reader do
 
   defstruct [
     :action,
+    :deleted,
     :deployment_details,
     :device_deploy_group,
     :device_sw_version,
@@ -256,7 +258,8 @@ defmodule Stripe.Resources.Terminal.Reader do
             {:list, {:resource, Stripe.Resources.Terminal.DeviceAssetVersion}},
           "version" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

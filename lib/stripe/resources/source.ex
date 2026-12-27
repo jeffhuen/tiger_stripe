@@ -180,7 +180,8 @@ defmodule Stripe.Resources.Source do
       "sepa_debit" => {:resource, Stripe.Resources.SepaDebit},
       "sofort" => {:resource, Stripe.Resources.Sofort},
       "three_d_secure" => {:resource, Stripe.Resources.ThreeDSecure},
-      "wechat" => {:resource, Stripe.Resources.Wechat}
+      "wechat" => {:resource, Stripe.Resources.Wechat},
+      "metadata" => {:map, :scalar}
     }
   end
 end

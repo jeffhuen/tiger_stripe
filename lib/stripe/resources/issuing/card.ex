@@ -167,7 +167,8 @@ defmodule Stripe.Resources.Issuing.Card do
           "primary_account_identifier" => :scalar
         }
       },
-      "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder}
+      "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder},
+      "metadata" => {:map, :scalar}
     }
   end
 end

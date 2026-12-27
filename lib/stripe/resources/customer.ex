@@ -18,6 +18,7 @@ defmodule Stripe.Resources.Customer do
   * `default_source` - ID of the default payment source for the customer.
 
   If you use payment methods created through the PaymentMethods API, see the [invoice_settings.default_payment_method](https://docs.stripe.com/api/customers/object#customer_object-invoice_settings-default_payment_method) field instead. Nullable. Expandable.
+  * `deleted` - Always true for a deleted object
   * `delinquent` - Tracks the most recent state change on any invoice belonging to the customer. Paying an invoice or marking it uncollectible via the API will set this field to false. An automatic payment failure or passing the `invoice.due_date` will set this field to `true`.
 
   If an invoice becomes uncollectible by [dunning](https://docs.stripe.com/billing/automatic-collection), `delinquent` doesn't reset to `false`.
@@ -57,6 +58,7 @@ defmodule Stripe.Resources.Customer do
     :currency,
     :customer_account,
     :default_source,
+    :deleted,
     :delinquent,
     :description,
     :discount,
@@ -124,7 +126,7 @@ defmodule Stripe.Resources.Customer do
       },
       "sources" => %{
         fields: %{
-          "data" => {:list, {:resource, Stripe.Resources.PaymentSource}},
+          "data" => {:list, :scalar},
           "has_more" => :scalar,
           "object" => :scalar,
           "url" => :scalar
@@ -163,7 +165,9 @@ defmodule Stripe.Resources.Customer do
       "address" => {:resource, Stripe.Resources.Address},
       "cash_balance" => {:resource, Stripe.Resources.CashBalance},
       "discount" => {:resource, Stripe.Resources.Discount},
-      "shipping" => {:resource, Stripe.Resources.ShippingDetails}
+      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
+      "invoice_credit_balance" => {:map, :scalar},
+      "metadata" => {:map, :scalar}
     }
   end
 end

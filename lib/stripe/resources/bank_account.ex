@@ -23,6 +23,7 @@ defmodule Stripe.Resources.BankAccount do
   * `currency` - Three-letter [ISO code for the currency](https://stripe.com/docs/payouts) paid out to the bank account. Format: ISO 4217 currency code.
   * `customer` - The ID of the customer that the bank account is associated with. Nullable. Expandable.
   * `default_for_currency` - Whether this bank account is the default external account for its currency. Nullable.
+  * `deleted` - Always true for a deleted object
   * `fingerprint` - Uniquely identifies this particular bank account. You can use this attribute to check whether two bank accounts are the same. Max length: 5000. Nullable.
   * `future_requirements` - Information about the [upcoming new requirements for the bank account](https://docs.stripe.com/connect/custom-accounts/future-requirements), including what information needs to be collected, and by when. Nullable. Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
@@ -48,6 +49,7 @@ defmodule Stripe.Resources.BankAccount do
     :currency,
     :customer,
     :default_for_currency,
+    :deleted,
     :fingerprint,
     :future_requirements,
     :id,
@@ -97,7 +99,8 @@ defmodule Stripe.Resources.BankAccount do
           "past_due" => {:list, :scalar},
           "pending_verification" => {:list, :scalar}
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

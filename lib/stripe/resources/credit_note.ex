@@ -168,7 +168,8 @@ defmodule Stripe.Resources.CreditNote do
           "taxable_amount" => :scalar,
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

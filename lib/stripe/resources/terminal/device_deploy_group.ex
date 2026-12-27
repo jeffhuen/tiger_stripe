@@ -11,6 +11,7 @@ defmodule Stripe.Resources.Terminal.DeviceDeployGroup do
   * `connected_devices_last_24_hours_count` - Number of devices served assets from this device deploy group within the last 24 hours.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `current_device_asset_versions` - A list of device asset versions currently in this device deploy group Expandable.
+  * `deleted` - Always true for a deleted object
   * `id` - Unique identifier for the object. Max length: 5000.
   * `is_default` - Whether or not this is the default device deploy group
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
@@ -26,6 +27,7 @@ defmodule Stripe.Resources.Terminal.DeviceDeployGroup do
     :connected_devices_last_24_hours_count,
     :created,
     :current_device_asset_versions,
+    :deleted,
     :id,
     :is_default,
     :livemode,

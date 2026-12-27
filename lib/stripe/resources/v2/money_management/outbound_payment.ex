@@ -155,7 +155,8 @@ defmodule Stripe.Resources.V2.MoneyManagement.OutboundPayment do
           "status" => :scalar,
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

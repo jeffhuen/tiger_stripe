@@ -388,7 +388,8 @@ defmodule Stripe.Resources.PaymentLink do
           "amount" => :scalar,
           "destination" => {:resource, Stripe.Resources.Account}
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

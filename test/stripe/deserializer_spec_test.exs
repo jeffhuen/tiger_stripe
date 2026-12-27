@@ -1,0 +1,227 @@
+defmodule Stripe.DeserializerSpecTest do
+  @moduledoc """
+  Checks the deserializer against the whole OpenAPI spec: every field that the spec
+  describes must be readable on the deserialized result.
+
+  The test starts at the response of every operation and at every schema that names an
+  object. It follows all fields, lists, dictionaries, and union variants from there. At
+  every step it builds a response that holds only that part, casts it, and compares.
+
+  Values are markers, not realistic data. DeserializerTest covers what depends on real
+  values, such as an object name that the SDK does not know.
+  """
+  use ExUnit.Case, async: true
+
+  alias Stripe.{Deserializer, ObjectTypes}
+
+  @spec_path "priv/openapi/spec3.sdk.json"
+
+  setup_all do
+    spec = @spec_path |> File.read!() |> RustyJson.decode!()
+    %{schemas: spec["components"]["schemas"], paths: spec["paths"]}
+  end
+
+  test "every object name in the spec has a struct", %{schemas: schemas} do
+    registered =
+      Map.merge(ObjectTypes.object_name_to_module(), ObjectTypes.v2_object_name_to_module())
+
+    unregistered =
+      for {id, schema} <- schemas,
+          name = object_name(schema),
+          not is_map_key(registered, name),
+          do: {id, name}
+
+    assert unregistered == []
+  end
+
+  test "no response field is dropped", %{schemas: schemas, paths: paths} do
+    {lost, _visited} =
+      walk(operation_roots(paths, schemas) ++ object_roots(schemas), schemas, [], MapSet.new())
+
+    assert lost == [], """
+    #{length(lost)} fields are lost when a response is cast:
+
+    #{lost |> Enum.reverse() |> Enum.take(40) |> Enum.join("\n")}
+    """
+  end
+
+  defp operation_roots(paths, schemas) do
+    for {path, methods} <- Enum.sort(paths),
+        {method, %{"responses" => %{"200" => %{"content" => content}}}} <- methods,
+        response = content["application/json"]["schema"],
+        {schema, []} <- object_variants(response, schemas) do
+      root("#{String.upcase(method)} #{path}", schema, api_mode(path))
+    end
+  end
+
+  defp object_roots(schemas) do
+    v2 = ObjectTypes.v2_object_name_to_module()
+
+    for {id, schema} <- Enum.sort(schemas), name = object_name(schema) do
+      root(id, schema, if(is_map_key(v2, name), do: :v2, else: :v1))
+    end
+  end
+
+  defp root(label, schema, api_mode) do
+    %{schema: schema, wrap: & &1, path: [], label: label, api_mode: api_mode, scope: []}
+  end
+
+  defp api_mode("/v2/" <> _), do: :v2
+  defp api_mode(_path), do: :v1
+
+  # Level by level, so that every combination is reached on its shortest path.
+  defp walk([], _schemas, lost, visited), do: {lost, visited}
+
+  defp walk(nodes, schemas, lost, visited) do
+    {children, {lost, visited}} =
+      Enum.flat_map_reduce(nodes, {lost, visited}, &visit(&1, schemas, &2))
+
+    walk(children, schemas, lost, visited)
+  end
+
+  defp visit(node, schemas, {lost, visited}) do
+    properties = properties(node.schema, schemas)
+    probe = probe(node.schema, properties, schemas)
+    response = Deserializer.cast(node.wrap.(probe), api_mode: node.api_mode)
+
+    case fetch_path(response, node.path) do
+      :error ->
+        {[], {["#{node.label}: not readable in the result" | lost], visited}}
+
+      {:ok, result} ->
+        lost = lost_fields(node, probe, result) ++ lost
+        scope = scope(node, probe, result)
+        key = {node.api_mode, scope, node.schema}
+
+        # A cycle: the same schema was cast the same way before.
+        if key in visited,
+          do: {[], {lost, visited}},
+          else: {children(node, properties, scope, schemas), {lost, MapSet.put(visited, key)}}
+    end
+  end
+
+  # What decides how the fields below are cast: the struct they are in, the path since
+  # that struct, or nothing where the data was left as Stripe sent it.
+  defp scope(_node, _probe, %module{}), do: [module]
+  defp scope(_node, probe, probe), do: [:raw]
+  defp scope(node, _probe, _result), do: node.scope
+
+  defp lost_fields(node, probe, result) do
+    for {name, value} <- probe,
+        fetch_key(result, name) != {:ok, value},
+        do: "#{node.label}.#{name} (cast to #{type_name(result)})"
+  end
+
+  defp children(node, properties, scope, schemas) do
+    for {name, property} <- properties,
+        {schema, steps} <- object_variants(property, schemas),
+        do: child(node, name, schema, steps, scope, properties, schemas)
+  end
+
+  defp child(node, name, schema, steps, scope, properties, schemas) do
+    siblings = probe(node.schema, properties, schemas)
+
+    %{
+      node
+      | schema: schema,
+        wrap: fn inner -> node.wrap.(Map.put(siblings, name, wrap_steps(steps, inner))) end,
+        path: node.path ++ [{:key, name} | steps],
+        label: "#{node.label}.#{name}",
+        scope: scope ++ [name | steps]
+    }
+  end
+
+  # Scalars pass through the deserializer unchanged, so a marker string can stand in for
+  # a value of any type. Lists must be lists: a V2 page is recognized by its `data` list.
+  defp probe(schema, properties, schemas) do
+    marks =
+      Map.new(properties, fn {name, property} ->
+        case deref(property, schemas) do
+          %{"type" => "array"} -> {name, ["probe:#{name}"]}
+          _ -> {name, "probe:#{name}"}
+        end
+      end)
+
+    if name = object_name(schema), do: Map.put(marks, "object", name), else: marks
+  end
+
+  defp object_name(%{"properties" => %{"object" => %{"enum" => [name]}}}), do: name
+  defp object_name(_schema), do: nil
+
+  defp properties(%{"allOf" => parts} = schema, schemas) do
+    Enum.reduce(parts, schema["properties"] || %{}, fn part, acc ->
+      Map.merge(acc, properties(deref(part, schemas), schemas))
+    end)
+  end
+
+  defp properties(schema, _schemas), do: schema["properties"] || %{}
+
+  # Every object schema that a value can have, with the lists and dictionaries around it.
+  defp object_variants(%{"$ref" => _} = ref, schemas) do
+    ref |> deref(schemas) |> object_variants(schemas)
+  end
+
+  defp object_variants(%{"anyOf" => variants}, schemas) do
+    Enum.flat_map(variants, &object_variants(&1, schemas))
+  end
+
+  defp object_variants(%{"oneOf" => variants}, schemas) do
+    Enum.flat_map(variants, &object_variants(&1, schemas))
+  end
+
+  defp object_variants(%{"type" => "array", "items" => items}, schemas) do
+    for {schema, steps} <- object_variants(items, schemas), do: {schema, [:list | steps]}
+  end
+
+  defp object_variants(schema, schemas) do
+    values = with %{} = values <- schema["additionalProperties"], do: values
+    dictionary = if is_map(values), do: object_variants(values, schemas), else: []
+
+    own =
+      if is_map_key(schema, "properties") or is_map_key(schema, "allOf"),
+        do: [{schema, []}],
+        else: []
+
+    own ++ for {schema, steps} <- dictionary, do: {schema, [:map | steps]}
+  end
+
+  defp deref(%{"$ref" => "#/components/schemas/" <> id}, schemas), do: Map.fetch!(schemas, id)
+  defp deref(schema, _schemas), do: schema
+
+  # The object is not alone in its list, so that a list of mixed items is covered too.
+  defp wrap_steps(steps, inner) do
+    List.foldr(steps, inner, fn
+      :list, acc -> ["probe:first", acc]
+      :map, acc -> %{"some_key" => acc}
+    end)
+  end
+
+  defp fetch_path(value, []), do: {:ok, value}
+  defp fetch_path(["probe:first", value], [:list | rest]), do: fetch_path(value, rest)
+
+  # A dictionary must come back with exactly the keys that were sent.
+  defp fetch_path(%{"some_key" => value} = map, [:map | rest]) when map_size(map) == 1 do
+    fetch_path(value, rest)
+  end
+
+  defp fetch_path(value, [{:key, name} | rest]) do
+    with {:ok, value} <- fetch_key(value, name), do: fetch_path(value, rest)
+  end
+
+  defp fetch_path(_value, _steps), do: :error
+
+  # A field is under an atom key, or under a string key where the data was not cast.
+  # Under both, a caller could read the wrong one.
+  defp fetch_key(%{} = map, name) do
+    case {Map.fetch(map, name), Map.fetch(map, String.to_atom(name))} do
+      {found, :error} -> found
+      {:error, found} -> found
+      _both -> :error
+    end
+  end
+
+  defp fetch_key(_value, _name), do: :error
+
+  defp type_name(%module{}), do: inspect(module)
+  defp type_name(_map), do: "a map"
+end

@@ -54,7 +54,8 @@ defmodule Stripe.Resources.Reserve.Release do
           "refund" => {:resource, Stripe.Resources.Refund},
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

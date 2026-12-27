@@ -305,7 +305,8 @@ defmodule Stripe.Resources.Quote do
           "amount_percent" => :scalar,
           "destination" => {:resource, Stripe.Resources.Account}
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

@@ -11,6 +11,7 @@ defmodule Stripe.Resources.Radar.ValueListItem do
   @typedoc """
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `created_by` - The name or email address of the user who added this item to the value list. Max length: 5000.
+  * `deleted` - Always true for a deleted object
   * `id` - Unique identifier for the object. Max length: 5000.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `radar.value_list_item`.
@@ -19,7 +20,7 @@ defmodule Stripe.Resources.Radar.ValueListItem do
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:created, :created_by, :id, :livemode, :object, :value, :value_list]
+  defstruct [:created, :created_by, :deleted, :id, :livemode, :object, :value, :value_list]
 
   @object_name "radar.value_list_item"
   def object_name, do: @object_name

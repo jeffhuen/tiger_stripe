@@ -30,7 +30,8 @@ defmodule Stripe.Deserializer do
       object: data["object"],
       data: items,
       has_more: data["has_more"],
-      url: data["url"]
+      url: data["url"],
+      next_page_token: data["next_page_token"]
     }
   end
 
@@ -53,8 +54,10 @@ defmodule Stripe.Deserializer do
     cast_items = Enum.map(items, &cast(&1, opts))
 
     %Stripe.V2.ListObject{
+      object: data["object"],
       data: cast_items,
-      next_page_url: data["next_page_url"]
+      next_page_url: data["next_page_url"],
+      previous_page_url: data["previous_page_url"]
     }
   end
 

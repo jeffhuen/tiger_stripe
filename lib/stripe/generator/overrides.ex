@@ -218,6 +218,34 @@ defmodule Stripe.Generator.Overrides do
 
   def field_overrides, do: @field_overrides
 
+  # ---------------------------------------------------------------------------
+  # Primary schemas: which schema names the module when several share a class.
+  #
+  # Before 0.5.2 the choice depended on the OTP version that ran the generator. These are
+  # the results that were published. They keep `object_name/0`, the docs, and the keys of
+  # Stripe.ObjectTypes stable. New classes need no entry: the first schema by id wins.
+  # ---------------------------------------------------------------------------
+  @primary_schemas MapSet.new([
+                     "connect_embedded_base_config_claim",
+                     "mandate_payto",
+                     "payment_intent_payment_method_options_mandate_options_sepa_debit",
+                     "payment_method_details_payment_record_kakao_pay",
+                     "payment_method_details_scalapay",
+                     "payment_method_naver_pay",
+                     "payment_method_samsung_pay",
+                     "received_payment_method_details_financial_account",
+                     "setup_intent_next_action_redirect_to_url",
+                     "setup_intent_payment_method_options_card_mandate_options",
+                     "setup_intent_payment_method_options_mandate_options_bacs_debit",
+                     "source_type_acss_debit",
+                     "source_type_bancontact",
+                     "source_type_sepa_debit",
+                     "treasury_financial_accounts_resource_aba_record",
+                     "treasury_shared_resource_initiating_payment_method_details_us_bank_account"
+                   ])
+
+  def primary_schemas, do: @primary_schemas
+
   # Schemas to skip entirely.
   @skip_schemas MapSet.new([])
 

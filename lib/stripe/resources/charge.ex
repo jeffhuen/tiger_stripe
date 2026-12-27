@@ -923,7 +923,7 @@ defmodule Stripe.Resources.Charge do
         }
       },
       "shipping" => {:resource, Stripe.Resources.ShippingDetails},
-      "source" => {:resource, Stripe.Resources.PaymentSource}
+      "metadata" => {:map, :scalar}
     }
   end
 end

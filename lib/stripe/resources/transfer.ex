@@ -77,7 +77,8 @@ defmodule Stripe.Resources.Transfer do
           "object" => :scalar,
           "url" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

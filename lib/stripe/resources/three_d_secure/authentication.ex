@@ -195,7 +195,8 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "postal_code" => :scalar,
           "state" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

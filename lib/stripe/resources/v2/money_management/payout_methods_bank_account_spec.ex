@@ -20,29 +20,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutMethodsBankAccountSpec do
 
   def __nested_fields__ do
     %{
-      "countries" => %{
-        fields: %{
-          "fields" =>
-            {:list,
-             %{
-               fields: %{
-                 "currencies" => {:list, :scalar},
-                 "local_name" => :scalar,
-                 "local_name_human" => %{
-                   fields: %{
-                     "content" => :scalar,
-                     "localization_key" => :scalar
-                   }
-                 },
-                 "max_length" => :scalar,
-                 "min_length" => :scalar,
-                 "placeholder" => :scalar,
-                 "stripe_name" => :scalar,
-                 "validation_regex" => :scalar
-               }
-             }}
-        }
-      }
+      "countries" => {:map, :scalar}
     }
   end
 end

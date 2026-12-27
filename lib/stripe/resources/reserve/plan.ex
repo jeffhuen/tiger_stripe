@@ -63,7 +63,8 @@ defmodule Stripe.Resources.Reserve.Plan do
           "days_after_charge" => :scalar,
           "expires_on" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

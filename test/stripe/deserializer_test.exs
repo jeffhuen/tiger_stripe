@@ -48,6 +48,132 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
+  # DeserializerSpecTest covers every field. These show the cases callers meet.
+  describe "cast/2 objects that several Stripe schemas describe" do
+    test "a union field is cast to the type that the data names" do
+      card = %{"object" => "card", "id" => "card_1", "last4" => "4242"}
+      bank = %{"object" => "bank_account", "id" => "ba_1", "last4" => "6789"}
+
+      charge = Deserializer.cast(%{"object" => "charge", "id" => "ch_1", "source" => card})
+      assert %Stripe.Resources.Card{id: "card_1", last4: "4242"} = charge.source
+
+      list = %{"object" => "list", "data" => [card, bank], "has_more" => false}
+
+      customer = Deserializer.cast(%{"object" => "customer", "id" => "cus_1", "sources" => list})
+
+      assert [%Stripe.Resources.Card{last4: "4242"}, %Stripe.Resources.BankAccount{last4: "6789"}] =
+               customer.sources.data
+
+      account =
+        Deserializer.cast(%{"object" => "account", "id" => "acct_1", "external_accounts" => list})
+
+      assert [%Stripe.Resources.Card{}, %Stripe.Resources.BankAccount{}] =
+               account.external_accounts.data
+    end
+
+    test "a union member that the SDK does not know stays as Stripe sent it" do
+      unknown = %{"object" => "crypto_wallet", "id" => "cw_1", "last4" => "0001"}
+      card = %{"object" => "card", "id" => "card_1"}
+      list = %{"object" => "list", "data" => [card, unknown], "has_more" => false}
+
+      charge = Deserializer.cast(%{"object" => "charge", "id" => "ch_1", "source" => unknown})
+      customer = Deserializer.cast(%{"object" => "customer", "id" => "cus_1", "sources" => list})
+
+      assert charge.source == unknown
+      assert [%Stripe.Resources.Card{}, ^unknown] = customer.sources.data
+    end
+
+    test "keys that a user chose are never read as a Stripe type" do
+      for object <- ["customer", "list", "card"] do
+        chosen = %{"object" => object, "data" => "x", "order_id" => "o_9", "last4" => "1234"}
+
+        customer = Deserializer.cast(%{"object" => "customer", "metadata" => chosen})
+        v1_event = Deserializer.cast(%{"object" => "billing.meter_event", "payload" => chosen})
+
+        v2_event =
+          Deserializer.cast(%{"object" => "v2.billing.meter_event", "payload" => chosen},
+            api_mode: :v2
+          )
+
+        assert customer.metadata == chosen
+        assert v1_event.payload == chosen
+        assert v2_event.payload == chosen
+      end
+    end
+
+    test "a dictionary holds only the keys that Stripe sent" do
+      options = %{"usd" => %{"unit_amount" => 1000}, "eur" => %{"unit_amount" => 900}}
+      price = Deserializer.cast(%{"object" => "price", "currency_options" => options})
+
+      assert price.currency_options == options
+    end
+
+    test "a snapshot event casts the object in its data" do
+      event =
+        Deserializer.cast(%{
+          "object" => "event",
+          "data" => %{
+            "object" => %{"object" => "charge", "id" => "ch_1", "amount" => 100},
+            "previous_attributes" => %{"amount" => 50}
+          }
+        })
+
+      assert %Stripe.Resources.Charge{id: "ch_1", amount: 100} = event.data.object
+      assert event.data.previous_attributes == %{"amount" => 50}
+    end
+
+    test "a deleted object keeps its deleted flag" do
+      deleted = %{"object" => "customer", "id" => "cus_1", "deleted" => true}
+
+      assert %Stripe.Resources.Customer{id: "cus_1", deleted: true} = Deserializer.cast(deleted)
+
+      assert %Stripe.Resources.Customer{deleted: nil} =
+               Deserializer.cast(%{"object" => "customer", "id" => "cus_2"})
+    end
+
+    test "types that share a struct keep all their fields" do
+      mandate =
+        Deserializer.cast(%{
+          "object" => "mandate",
+          "id" => "mandate_1",
+          "payment_method_details" => %{"us_bank_account" => %{"collection_method" => "paper"}}
+        })
+
+      payment =
+        Deserializer.cast(%{
+          "object" => "treasury.outbound_payment",
+          "id" => "obp_1",
+          "destination_payment_method_details" => %{
+            "us_bank_account" => %{"account_type" => "checking", "last4" => "6789"}
+          }
+        })
+
+      assert mandate.payment_method_details.us_bank_account.collection_method == "paper"
+
+      assert %{account_type: "checking", last4: "6789"} =
+               payment.destination_payment_method_details.us_bank_account
+    end
+
+    test "a V2 event keeps data and related_object as Stripe sent them" do
+      data = %{"object" => "billing.meter", "reason" => %{"error_count" => 3}}
+      related = %{"id" => "mtr_1", "type" => "billing.meter", "url" => "/v1/billing/meters/mtr_1"}
+
+      event =
+        Deserializer.cast(
+          %{
+            "object" => "v2.core.event",
+            "id" => "evt_1",
+            "data" => data,
+            "related_object" => related
+          },
+          api_mode: :v2
+        )
+
+      assert %Stripe.Resources.V2.Core.Event{id: "evt_1", data: ^data, related_object: ^related} =
+               event
+    end
+  end
+
   describe "cast/2 list wrappers" do
     test "casts V1 list object with deserialized items" do
       data = %{

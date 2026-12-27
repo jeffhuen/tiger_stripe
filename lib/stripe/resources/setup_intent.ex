@@ -293,7 +293,8 @@ defmodule Stripe.Resources.SetupIntent do
           }
         }
       },
-      "last_setup_error" => {:resource, Stripe.Resources.StripeError}
+      "last_setup_error" => {:resource, Stripe.Resources.StripeError},
+      "metadata" => {:map, :scalar}
     }
   end
 end

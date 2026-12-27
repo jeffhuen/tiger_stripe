@@ -125,7 +125,8 @@ defmodule Stripe.Resources.Issuing.Cardholder do
              }},
           "spending_limits_currency" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

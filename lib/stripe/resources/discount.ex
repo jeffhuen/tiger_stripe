@@ -13,6 +13,7 @@ defmodule Stripe.Resources.Discount do
   * `checkout_session` - The Checkout session that this coupon is applied to, if it is applied to a particular session in payment mode. Not present for subscription mode. Max length: 5000. Nullable.
   * `customer` - The ID of the customer associated with this discount. Nullable. Expandable.
   * `customer_account` - The ID of the account representing the customer associated with this discount. Max length: 5000. Nullable.
+  * `deleted` - Always true for a deleted object
   * `end` - If the coupon has a duration of `repeating`, the date that this discount will end. If the coupon has a duration of `once` or `forever`, this attribute will be null. Format: Unix timestamp. Nullable.
   * `id` - The ID of the discount object. Discounts can't be fetched by ID. Use `expand[]=discounts` in API calls to expand discount IDs in an array. Max length: 5000.
   * `invoice` - The invoice that the discount's coupon was applied to, if it was applied directly to a particular invoice. Max length: 5000. Nullable.
@@ -30,6 +31,7 @@ defmodule Stripe.Resources.Discount do
     :checkout_session,
     :customer,
     :customer_account,
+    :deleted,
     :end,
     :id,
     :invoice,

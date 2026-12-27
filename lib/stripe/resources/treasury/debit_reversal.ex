@@ -61,7 +61,8 @@ defmodule Stripe.Resources.Treasury.DebitReversal do
         fields: %{
           "completed_at" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

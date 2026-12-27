@@ -888,7 +888,8 @@ defmodule Stripe.Resources.Checkout.Session do
         }
       },
       "permissions" => {:resource, Stripe.Resources.Permissions},
-      "shipping_address_collection" => {:resource, Stripe.Resources.ShippingAddressCollection}
+      "shipping_address_collection" => {:resource, Stripe.Resources.ShippingAddressCollection},
+      "metadata" => {:map, :scalar}
     }
   end
 end

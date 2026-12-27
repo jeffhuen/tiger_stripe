@@ -86,7 +86,8 @@ defmodule Stripe.Resources.Climate.Order do
           "registry_url" => :scalar,
           "supplier" => {:resource, Stripe.Resources.Climate.Supplier}
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

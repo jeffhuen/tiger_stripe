@@ -1808,7 +1808,8 @@ defmodule Stripe.Resources.V2.Core.Account do
             }
           }
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

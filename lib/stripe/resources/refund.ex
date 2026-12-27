@@ -253,7 +253,8 @@ defmodule Stripe.Resources.Refund do
           "presentment_amount" => :scalar,
           "presentment_currency" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

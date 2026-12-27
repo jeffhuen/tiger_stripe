@@ -68,7 +68,8 @@ defmodule Stripe.Resources.Tax.CalculationLineItem do
           "taxability_reason" => :scalar,
           "taxable_amount" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

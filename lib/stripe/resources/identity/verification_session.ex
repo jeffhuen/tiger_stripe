@@ -151,7 +151,8 @@ defmodule Stripe.Resources.Identity.VerificationSession do
           "unparsed_place_of_birth" => :scalar,
           "unparsed_sex" => :scalar
         }
-      }
+      },
+      "metadata" => {:map, :scalar}
     }
   end
 end

@@ -8,6 +8,7 @@ defmodule Stripe.Resources.ProductFeature do
   """
 
   @typedoc """
+  * `deleted` - Always true for a deleted object
   * `entitlement_feature` - Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
@@ -15,7 +16,7 @@ defmodule Stripe.Resources.ProductFeature do
   """
   @type t :: %__MODULE__{}
 
-  defstruct [:entitlement_feature, :id, :livemode, :object]
+  defstruct [:deleted, :entitlement_feature, :id, :livemode, :object]
 
   @object_name "product_feature"
   def object_name, do: @object_name

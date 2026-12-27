@@ -145,11 +145,31 @@ as **string-key maps**:
 
 - `metadata` — arbitrary user key-value pairs
 - `previous_attributes` on v1 events
-- `related_object` on thin v2 events
+- `data` and `related_object` on `Stripe.Resources.V2.Core.Event`
+- dictionaries keyed by currency or country, such as `price.currency_options`
+- the items of a list directly on a resource, when they have no `"object"` key, such as
+  `balance.available` and `invoice.total_taxes`
 - unknown keys preserved on nested response maps
+- objects of a type that this SDK version does not know
 
 When in doubt, check the struct definition in `Stripe.Resources.*` — every
 top-level `defstruct` field is an atom key.
+
+## Deleted objects
+
+A deleted customer can still be retrieved: Stripe answers with `{:ok, customer}` that has
+`deleted: true` and almost no other fields, not with an error. Check for it first:
+
+```elixir
+case Stripe.Services.CustomerService.retrieve(client, id) do
+  {:ok, %{deleted: true}} -> :gone
+  {:ok, customer} -> {:ok, customer}
+  {:error, error} -> {:error, error}
+end
+```
+
+The same goes for Terminal configurations, locations, and readers. V1 delete calls also
+answer with `deleted: true`. V2 delete calls only return the `id` and `object`.
 
 ## Common mistakes
 
