@@ -71,7 +71,7 @@ defmodule Stripe.Resources.Treasury.FinancialAccount do
       "features" => {:resource, Stripe.Resources.Treasury.FinancialAccountFeatures},
       "platform_restrictions" => {:resource, Stripe.Resources.PlatformRestriction},
       "status_details" => {:resource, Stripe.Resources.StatusDetails},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

@@ -102,7 +102,11 @@ defmodule Stripe.DeserializerTest do
     end
 
     test "a dictionary holds only the keys that Stripe sent" do
-      options = %{"usd" => %{"unit_amount" => 1000}, "eur" => %{"unit_amount" => 900}}
+      options = %{
+        "usd" => %{"unit_amount" => 1000},
+        "eur" => %{"unit_amount" => 900, "object" => "customer"}
+      }
+
       price = Deserializer.cast(%{"object" => "price", "currency_options" => options})
 
       assert price.currency_options == options
@@ -155,7 +159,11 @@ defmodule Stripe.DeserializerTest do
     end
 
     test "a V2 event keeps data and related_object as Stripe sent them" do
-      data = %{"object" => "billing.meter", "reason" => %{"error_count" => 3}}
+      data = %{
+        "object" => "billing.meter",
+        "reason" => %{"error_count" => 3, "object" => "customer"}
+      }
+
       related = %{"id" => "mtr_1", "type" => "billing.meter", "url" => "/v1/billing/meters/mtr_1"}
 
       event =

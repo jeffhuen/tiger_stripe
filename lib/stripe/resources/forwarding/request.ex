@@ -91,7 +91,7 @@ defmodule Stripe.Resources.Forwarding.Request do
           "status" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

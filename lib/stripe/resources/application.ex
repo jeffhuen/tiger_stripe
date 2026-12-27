@@ -7,7 +7,7 @@ defmodule Stripe.Resources.Application do
   """
 
   @typedoc """
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `name` - The name of the application. Max length: 5000. Nullable.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `application`.

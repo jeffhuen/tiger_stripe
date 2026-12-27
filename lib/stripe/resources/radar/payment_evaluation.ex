@@ -250,7 +250,7 @@ defmodule Stripe.Resources.Radar.PaymentEvaluation do
           }
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

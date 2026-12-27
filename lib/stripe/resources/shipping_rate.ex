@@ -75,7 +75,7 @@ defmodule Stripe.Resources.ShippingRate do
              }}
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

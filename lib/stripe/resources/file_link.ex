@@ -30,7 +30,7 @@ defmodule Stripe.Resources.FileLink do
 
   def __nested_fields__ do
     %{
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

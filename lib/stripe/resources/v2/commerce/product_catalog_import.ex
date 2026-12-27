@@ -96,7 +96,7 @@ defmodule Stripe.Resources.V2.Commerce.ProductCatalogImport do
           }
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

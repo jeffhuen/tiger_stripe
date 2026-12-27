@@ -196,7 +196,7 @@ defmodule Stripe.Resources.ThreeDSecure.Authentication do
           "state" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

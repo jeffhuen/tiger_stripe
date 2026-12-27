@@ -22,7 +22,7 @@ defmodule Stripe.Generator.OpenAPI do
     paths = raw["paths"] || %{}
 
     schema_index = build_schema_index(schemas)
-    properties_by_object = properties_by_object(schemas)
+    properties_by_object = properties_by_object(schemas, schema_index)
 
     resources =
       schemas
@@ -143,43 +143,60 @@ defmodule Stripe.Generator.OpenAPI do
   # A schema such as `payment_source` only lists the types it can be: a card, a bank
   # account, and more. It has no fields, so a response must not be cast to its struct.
   # Without a declared module, the deserializer goes by the object name in the data.
-  defp union?(schema), do: is_list(schema["anyOf"]) and (schema["properties"] || %{}) == %{}
+  defp union?(schema) do
+    is_list(schema["anyOf"] || schema["oneOf"]) and (schema["properties"] || %{}) == %{}
+  end
 
   # Several schemas can describe one object: `customer` and `deleted_customer`, or
   # `v2.core.event` and one schema for each event type. A response only names the
   # object, so its struct needs the fields of all of them.
-  defp properties_by_object(schemas) do
-    for {_id, %{"properties" => %{"object" => %{"enum" => [name]}} = props}} <-
-          Enum.sort_by(schemas, fn {id, _schema} -> id end),
+  #
+  # Returns `%{object_name => %{field => [field_schema]}}`.
+  defp properties_by_object(schemas, schema_index) do
+    for {_id, schema} <- Enum.sort_by(schemas, fn {id, _schema} -> id end),
+        props = resolve_properties(schema, schema_index),
+        %{"object" => %{"enum" => [object_name]}} <- [props],
+        {field, field_schema} <- props,
         reduce: %{} do
-      acc -> Map.update(acc, name, props, &Map.merge(props, &1))
+      acc ->
+        fields =
+          Map.update(acc[object_name] || %{}, field, [field_schema], &(&1 ++ [field_schema]))
+
+        Map.put(acc, object_name, fields)
     end
   end
 
-  # An added object is typed as a dictionary, which the deserializer keeps as Stripe
-  # sent it: the `data` of an event has other fields for each event type.
   defp put_object_properties(resource, properties_by_object, schema_index) do
     known = MapSet.new(resource.properties, & &1.name)
 
     added =
-      for {name, schema} <- Map.get(properties_by_object, resource.object_name, %{}),
+      for {name, [first | _] = field_schemas} <-
+            Map.get(properties_by_object, resource.object_name, %{}),
           name not in known do
-        {type, _inner_types} = resolve_type(name, schema, schema_index)
-        type = if type in [:string, :integer, :float, :boolean], do: type, else: {:map, :string}
-
         %{
           name: name,
-          type: type,
-          description: schema["description"],
-          enum: nil,
+          type: shared_scalar_type(name, field_schemas, schema_index),
+          description: first["description"],
+          enum: field_schemas |> Enum.map(& &1["enum"]) |> Enum.reduce(&merge_enums(&2, &1)),
           format: nil,
-          nullable: schema["nullable"] == true,
+          nullable: Enum.any?(field_schemas, &(&1["nullable"] == true)),
           max_length: nil,
           deprecated: false
         }
       end
 
     %{resource | properties: Enum.sort_by(added ++ resource.properties, & &1.name)}
+  end
+
+  # An object is typed as free-form, so that it stays as Stripe sent it: the `data` of an
+  # event has other fields for each event type.
+  defp shared_scalar_type(name, field_schemas, schema_index) do
+    types = Enum.map(field_schemas, &elem(resolve_type(name, &1, schema_index), 0))
+
+    case Enum.uniq(types) do
+      [type] when type in [:string, :integer, :float, :boolean] -> type
+      _ -> :map
+    end
   end
 
   # Mark primary resources: for each {class_name, package} group, the primary
@@ -212,14 +229,11 @@ defmodule Stripe.Generator.OpenAPI do
     |> Enum.sort_by(& &1.schema_id)
   end
 
+  # expandable_fields/0 stays that of the primary: callers build `expand` params from it,
+  # and a field of another type is not expandable on the primary's endpoints.
   defp merge_resource(primary, other) do
-    primary
-    |> merge_shape(other)
-    |> Map.merge(%{
-      expandable_fields:
-        Enum.sort(Enum.uniq(primary.expandable_fields ++ other.expandable_fields)),
-      resource_inner_refs: Map.merge(other.resource_inner_refs, primary.resource_inner_refs)
-    })
+    refs = Map.merge(other.resource_inner_refs, primary.resource_inner_refs)
+    %{merge_shape(primary, other) | resource_inner_refs: refs}
   end
 
   # Where both shapes have a field, the type and description from `shape` stay.
@@ -237,11 +251,17 @@ defmodule Stripe.Generator.OpenAPI do
     %{shape | properties: properties, inner_types: inner_types}
   end
 
-  # A field without an enum accepts any value, so the merged field has none either.
   defp merge_property(property, other) do
-    enum = if property.enum && other.enum, do: Enum.uniq(property.enum ++ other.enum)
-    %{property | enum: enum, nullable: property.nullable or other.nullable}
+    %{
+      property
+      | description: property.description || other.description,
+        enum: merge_enums(property.enum, other.enum),
+        nullable: property.nullable or other.nullable
+    }
   end
+
+  # A field without an enum accepts any value, so the merged field has none either.
+  defp merge_enums(enum, other), do: if(enum && other, do: Enum.uniq(enum ++ other))
 
   # -- Service Class Resolution -----------------------------------------------
   # Determines the correct service class for each operation based on path analysis.
@@ -555,6 +575,10 @@ defmodule Stripe.Generator.OpenAPI do
         }
 
         {{:inner, inner_name}, %{field_name => inner_type}}
+
+      # A dictionary, or an object that the spec does not describe
+      schema["type"] == "object" ->
+        do_resolve_type(field_name, schema, schema_index)
 
       true ->
         {{:ref, ref_name}, %{}}

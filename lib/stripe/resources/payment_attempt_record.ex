@@ -339,7 +339,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
                     }
                   },
                   "dynamic_last4" => :scalar,
-                  "google_pay" => :scalar,
+                  "google_pay" => :raw,
                   "link" => %{
                     fields: %{
                       "funding_source_group" => :scalar
@@ -411,7 +411,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
               "type" => :scalar
             }
           },
-          "customer_balance" => :scalar,
+          "customer_balance" => :raw,
           "eps" => %{
             fields: %{
               "bank" => :scalar,
@@ -606,7 +606,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
               "verified_name" => :scalar
             }
           },
-          "pay_by_bank" => :scalar,
+          "pay_by_bank" => :raw,
           "payco" => {:resource, Stripe.Resources.Payco},
           "payment_method" => :scalar,
           "paynow" => %{
@@ -714,7 +714,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
               "verified_name" => :scalar
             }
           },
-          "stripe_account" => :scalar,
+          "stripe_account" => :raw,
           "sunbit" => {:resource, Stripe.Resources.Sunbit},
           "swish" => %{
             fields: %{
@@ -747,7 +747,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
               "routing_number" => :scalar
             }
           },
-          "wechat" => :scalar,
+          "wechat" => :raw,
           "wechat_pay" => %{
             fields: %{
               "fingerprint" => :scalar,
@@ -757,7 +757,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
             }
           },
           "wero" => {:resource, Stripe.Resources.Wero},
-          "zip" => :scalar
+          "zip" => :raw
         }
       },
       "processor_details" => %{
@@ -786,7 +786,7 @@ defmodule Stripe.Resources.PaymentAttemptRecord do
           "phone" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

@@ -159,7 +159,7 @@ defmodule Stripe.Resources.InvoiceLineItem do
           "type" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

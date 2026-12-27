@@ -131,7 +131,7 @@ defmodule Stripe.Resources.Issuing.Dispute do
           "received_debit" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

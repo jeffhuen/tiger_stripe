@@ -169,7 +169,7 @@ defmodule Stripe.Resources.CreditNote do
           "type" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

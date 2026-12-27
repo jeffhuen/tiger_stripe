@@ -52,7 +52,7 @@ defmodule Stripe.Resources.Mandate do
       "customer_acceptance" => %{
         fields: %{
           "accepted_at" => :scalar,
-          "offline" => :scalar,
+          "offline" => :raw,
           "online" => %{
             fields: %{
               "ip_address" => :scalar,
@@ -100,10 +100,10 @@ defmodule Stripe.Resources.Mandate do
           },
           "cashapp" => {:resource, Stripe.Resources.Cashapp},
           "kakao_pay" => {:resource, Stripe.Resources.KakaoPay},
-          "klarna" => :scalar,
+          "klarna" => :raw,
           "kr_card" => {:resource, Stripe.Resources.KrCard},
-          "link" => :scalar,
-          "naver_pay" => :scalar,
+          "link" => :raw,
+          "naver_pay" => :raw,
           "nz_bank_account" => {:resource, Stripe.Resources.NzBankAccount},
           "paypal" => %{
             fields: %{

@@ -31,7 +31,7 @@ defmodule Stripe.Resources.FeeRefund do
 
   def __nested_fields__ do
     %{
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

@@ -72,7 +72,7 @@ defmodule Stripe.Resources.PromotionCode do
           "minimum_amount_currency" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

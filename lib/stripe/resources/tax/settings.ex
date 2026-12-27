@@ -41,7 +41,7 @@ defmodule Stripe.Resources.Tax.Settings do
       },
       "status_details" => %{
         fields: %{
-          "active" => :scalar,
+          "active" => :raw,
           "pending" => %{
             fields: %{
               "missing_fields" => {:list, :scalar}

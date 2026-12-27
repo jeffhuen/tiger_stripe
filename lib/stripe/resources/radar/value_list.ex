@@ -12,7 +12,7 @@ defmodule Stripe.Resources.Radar.ValueList do
   * `alias` - The name of the value list for use in rules. Max length: 5000.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `created_by` - The name or email address of the user who created this value list. Max length: 5000.
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `item_type` - The type of items in the value list. One of `card_fingerprint`, `card_bin`, `crypto_fingerprint`, `email`, `ip_address`, `country`, `string`, `case_sensitive_string`, `customer_id`, `account`, `sepa_debit_fingerprint`, or `us_bank_account_fingerprint`. Possible values: `account`, `card_bin`, `card_fingerprint`, `case_sensitive_string`, `country`, `crypto_fingerprint`, `customer_id`, `email`, `ip_address`, `sepa_debit_fingerprint`, `string`, `us_bank_account_fingerprint`.
   * `list_items` - List of items contained within this value list. Expandable.
@@ -52,7 +52,7 @@ defmodule Stripe.Resources.Radar.ValueList do
           "url" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

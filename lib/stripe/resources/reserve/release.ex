@@ -55,7 +55,7 @@ defmodule Stripe.Resources.Reserve.Release do
           "type" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

@@ -144,7 +144,7 @@ defmodule Stripe.Resources.Identity.VerificationReport do
               "require_matching_selfie" => :scalar
             }
           },
-          "id_number" => :scalar
+          "id_number" => :raw
         }
       },
       "phone" => %{

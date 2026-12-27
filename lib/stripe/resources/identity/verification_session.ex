@@ -100,7 +100,7 @@ defmodule Stripe.Resources.Identity.VerificationSession do
               "require_verification" => :scalar
             }
           },
-          "id_number" => :scalar,
+          "id_number" => :raw,
           "matching" => %{
             fields: %{
               "dob" => :scalar,
@@ -152,7 +152,7 @@ defmodule Stripe.Resources.Identity.VerificationSession do
           "unparsed_sex" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

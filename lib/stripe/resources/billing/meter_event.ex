@@ -24,7 +24,7 @@ defmodule Stripe.Resources.Billing.MeterEvent do
 
   def __nested_fields__ do
     %{
-      "payload" => {:map, :scalar}
+      "payload" => :raw
     }
   end
 end

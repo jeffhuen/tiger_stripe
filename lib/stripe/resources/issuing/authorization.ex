@@ -246,7 +246,7 @@ defmodule Stripe.Resources.Issuing.Authorization do
         }
       },
       "card" => {:resource, Stripe.Resources.Issuing.Card},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

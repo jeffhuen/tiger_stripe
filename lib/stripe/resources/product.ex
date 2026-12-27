@@ -17,7 +17,7 @@ defmodule Stripe.Resources.Product do
   * `active` - Whether the product is currently available for purchase.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `default_price` - The ID of the [Price](https://docs.stripe.com/api/prices) object that is the default price for this product. Nullable. Expandable.
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `description` - The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes. Max length: 5000. Nullable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `images` - A list of up to 8 URLs of images for this product, meant to be displayable to the customer.
@@ -90,7 +90,7 @@ defmodule Stripe.Resources.Product do
           "tax_code" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

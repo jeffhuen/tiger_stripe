@@ -200,7 +200,7 @@ defmodule Stripe.Resources.Issuing.Transaction do
           "received_debit" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

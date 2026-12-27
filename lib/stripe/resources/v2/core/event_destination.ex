@@ -89,7 +89,7 @@ defmodule Stripe.Resources.V2.Core.EventDestination do
           "url" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

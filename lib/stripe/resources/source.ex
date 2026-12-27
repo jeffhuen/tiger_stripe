@@ -181,7 +181,7 @@ defmodule Stripe.Resources.Source do
       "sofort" => {:resource, Stripe.Resources.Sofort},
       "three_d_secure" => {:resource, Stripe.Resources.ThreeDSecure},
       "wechat" => {:resource, Stripe.Resources.Wechat},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

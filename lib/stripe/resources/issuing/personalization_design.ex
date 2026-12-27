@@ -67,7 +67,7 @@ defmodule Stripe.Resources.Issuing.PersonalizationDesign do
           "carrier_text" => {:list, :scalar}
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

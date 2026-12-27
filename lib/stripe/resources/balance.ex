@@ -175,9 +175,9 @@ defmodule Stripe.Resources.Balance do
              }}
         }
       },
-      "cash" => {:map, :scalar},
-      "inbound_pending" => {:map, :scalar},
-      "outbound_pending" => {:map, :scalar}
+      "cash" => :raw,
+      "inbound_pending" => :raw,
+      "outbound_pending" => :raw
     }
   end
 end

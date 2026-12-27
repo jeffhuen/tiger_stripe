@@ -96,7 +96,7 @@ defmodule Stripe.Resources.Payout do
           "value" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

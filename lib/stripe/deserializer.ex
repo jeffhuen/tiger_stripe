@@ -144,6 +144,10 @@ defmodule Stripe.Deserializer do
 
   defp cast_with_metadata(_metadata, nil, _opts), do: nil
 
+  # Free-form data, such as `metadata`. Its keys are not field names, and an "object" key
+  # in it does not name a Stripe type.
+  defp cast_with_metadata(:raw, raw, _opts), do: raw
+
   defp cast_with_metadata({:list, metadata}, raw, opts) when is_list(raw) do
     Enum.map(raw, &cast_with_metadata(metadata, &1, opts))
   end

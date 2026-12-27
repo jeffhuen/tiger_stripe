@@ -20,7 +20,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutMethodsBankAccountSpec do
 
   def __nested_fields__ do
     %{
-      "countries" => {:map, :scalar}
+      "countries" => :raw
     }
   end
 end

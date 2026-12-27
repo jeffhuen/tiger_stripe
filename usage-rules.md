@@ -146,11 +146,15 @@ as **string-key maps**:
 - `metadata` — arbitrary user key-value pairs
 - `previous_attributes` on v1 events
 - `data` and `related_object` on `Stripe.Resources.V2.Core.Event`
-- dictionaries keyed by currency or country, such as `price.currency_options`
+- `price.currency_options` and `coupon.currency_options`, at every level
 - the items of a list directly on a resource, when they have no `"object"` key, such as
   `balance.available` and `invoice.total_taxes`
 - unknown keys preserved on nested response maps
-- objects of a type that this SDK version does not know
+- an object of a type that this SDK version does not know, in a field that can hold several
+  types, such as `charge.source`
+
+Dictionaries deeper inside a resource, such as `shipping_rate.fixed_amount.currency_options`,
+have string keys for the currencies and atom keys below them.
 
 When in doubt, check the struct definition in `Stripe.Resources.*` — every
 top-level `defstruct` field is an atom key.
@@ -168,8 +172,9 @@ case Stripe.Services.CustomerService.retrieve(client, id) do
 end
 ```
 
-The same goes for Terminal configurations, locations, and readers. V1 delete calls also
-answer with `deleted: true`. V2 delete calls only return the `id` and `object`.
+The same goes for Terminal configurations, locations, and readers. Most V1 delete calls also
+answer with `deleted: true`. Some return the object itself, such as an ephemeral key. V2
+delete calls only return the `id` and `object`.
 
 ## Common mistakes
 

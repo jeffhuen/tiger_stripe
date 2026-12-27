@@ -6,7 +6,7 @@ defmodule Stripe.Resources.ApplePayDomain do
 
   @typedoc """
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `domain_name` - Max length: 5000.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.

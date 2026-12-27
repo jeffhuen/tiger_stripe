@@ -168,7 +168,7 @@ defmodule Stripe.Resources.Issuing.Card do
         }
       },
       "cardholder" => {:resource, Stripe.Resources.Issuing.Cardholder},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

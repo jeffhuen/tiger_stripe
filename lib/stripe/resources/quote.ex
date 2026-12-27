@@ -266,7 +266,7 @@ defmodule Stripe.Resources.Quote do
           },
           "description" => :scalar,
           "effective_date" => :scalar,
-          "metadata" => {:map, :scalar},
+          "metadata" => :raw,
           "trial_period_days" => :scalar
         }
       },
@@ -306,7 +306,7 @@ defmodule Stripe.Resources.Quote do
           "destination" => {:resource, Stripe.Resources.Account}
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

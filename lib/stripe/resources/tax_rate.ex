@@ -61,7 +61,7 @@ defmodule Stripe.Resources.TaxRate do
   def __nested_fields__ do
     %{
       "flat_amount" => {:resource, Stripe.Resources.TaxRateFlatAmount},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

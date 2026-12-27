@@ -11,7 +11,7 @@ defmodule Stripe.Resources.UsBankAccount do
   * `collection_method` - Mandate collection method Possible values: `paper`.
   * `fingerprint` - Uniquely identifies this particular bank account. You can use this attribute to check whether two bank accounts are the same. Max length: 5000. Nullable.
   * `last4` - The last four digits of the bank account number. Max length: 5000. Nullable.
-  * `mandate` - ID of the mandate used to make this payment. Expandable.
+  * `mandate` - ID of the mandate used to make this payment.
   * `network` - The network rails used. See the [docs](https://docs.stripe.com/treasury/money-movement/timelines) to learn more about money movement timelines for each network type. Possible values: `ach`, `us_domestic_wire`.
   * `routing_number` - The routing number for the bank account. Max length: 5000. Nullable.
   """
@@ -31,6 +31,4 @@ defmodule Stripe.Resources.UsBankAccount do
 
   @object_name "treasury_shared_resource_initiating_payment_method_details_us_bank_account"
   def object_name, do: @object_name
-
-  def expandable_fields, do: ["mandate"]
 end

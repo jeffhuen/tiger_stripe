@@ -370,11 +370,11 @@ defmodule Stripe.Resources.PaymentMethod do
           },
           "wallet" => %{
             fields: %{
-              "amex_express_checkout" => :scalar,
-              "apple_pay" => :scalar,
+              "amex_express_checkout" => :raw,
+              "apple_pay" => :raw,
               "dynamic_last4" => :scalar,
-              "google_pay" => :scalar,
-              "link" => :scalar,
+              "google_pay" => :raw,
+              "link" => :raw,
               "masterpass" => %{
                 fields: %{
                   "billing_address" => {:resource, Stripe.Resources.Address},
@@ -383,7 +383,7 @@ defmodule Stripe.Resources.PaymentMethod do
                   "shipping_address" => {:resource, Stripe.Resources.Address}
                 }
               },
-              "samsung_pay" => :scalar,
+              "samsung_pay" => :raw,
               "type" => :scalar,
               "visa_checkout" => %{
                 fields: %{
@@ -592,7 +592,32 @@ defmodule Stripe.Resources.PaymentMethod do
       "scalapay" => {:resource, Stripe.Resources.Scalapay},
       "sequra" => {:resource, Stripe.Resources.Sequra},
       "wero" => {:resource, Stripe.Resources.Wero},
-      "metadata" => {:map, :scalar}
+      "affirm" => :raw,
+      "afterpay_clearpay" => :raw,
+      "alipay" => :raw,
+      "alma" => :raw,
+      "amazon_pay" => :raw,
+      "bancontact" => :raw,
+      "billie" => :raw,
+      "customer_balance" => :raw,
+      "giropay" => :raw,
+      "grabpay" => :raw,
+      "konbini" => :raw,
+      "metadata" => :raw,
+      "mobilepay" => :raw,
+      "multibanco" => :raw,
+      "oxxo" => :raw,
+      "pay_by_bank" => :raw,
+      "paynow" => :raw,
+      "paypay" => :raw,
+      "promptpay" => :raw,
+      "revolut_pay" => :raw,
+      "satispay" => :raw,
+      "sunbit" => :raw,
+      "swish" => :raw,
+      "twint" => :raw,
+      "wechat_pay" => :raw,
+      "zip" => :raw
     }
   end
 end

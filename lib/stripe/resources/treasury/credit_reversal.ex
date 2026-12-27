@@ -55,7 +55,7 @@ defmodule Stripe.Resources.Treasury.CreditReversal do
           "posted_at" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

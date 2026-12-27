@@ -13,7 +13,7 @@ defmodule Stripe.Resources.Terminal.Location do
   * `address_kana` - Expandable.
   * `address_kanji` - Expandable.
   * `configuration_overrides` - The ID of a configuration that will be used to customize all readers in this location. Max length: 5000.
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `device_deploy_group_details` - A hash with key as device_type, value as ID of a device deploy group.
   * `device_deploy_groups` - An array of device deploy groups.
   * `display_name` - The display name of the location. Max length: 5000.
@@ -84,7 +84,8 @@ defmodule Stripe.Resources.Terminal.Location do
           "town" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "device_deploy_group_details" => :raw,
+      "metadata" => :raw
     }
   end
 end

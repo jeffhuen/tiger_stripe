@@ -228,7 +228,7 @@ defmodule Stripe.Resources.SubscriptionSchedule do
                         "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
                       }
                     }},
-                 "metadata" => {:map, :scalar},
+                 "metadata" => :raw,
                  "period" => %{
                    fields: %{
                      "end" => %{
@@ -325,14 +325,14 @@ defmodule Stripe.Resources.SubscriptionSchedule do
                         "promotion_code" => {:resource, Stripe.Resources.PromotionCode}
                       }
                     }},
-                 "metadata" => {:map, :scalar},
+                 "metadata" => :raw,
                  "plan" => {:resource, Stripe.Resources.Plan},
                  "price" => {:resource, Stripe.Resources.Price},
                  "quantity" => :scalar,
                  "tax_rates" => {:list, {:resource, Stripe.Resources.TaxRate}}
                }
              }},
-          "metadata" => {:map, :scalar},
+          "metadata" => :raw,
           "on_behalf_of" => {:resource, Stripe.Resources.Account},
           "proration_behavior" => :scalar,
           "start_date" => :scalar,
@@ -346,7 +346,7 @@ defmodule Stripe.Resources.SubscriptionSchedule do
           "trial_end" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

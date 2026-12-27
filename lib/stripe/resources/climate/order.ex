@@ -87,7 +87,7 @@ defmodule Stripe.Resources.Climate.Order do
           "supplier" => {:resource, Stripe.Resources.Climate.Supplier}
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

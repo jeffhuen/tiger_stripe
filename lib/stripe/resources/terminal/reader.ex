@@ -10,7 +10,7 @@ defmodule Stripe.Resources.Terminal.Reader do
 
   @typedoc """
   * `action` - The most recent action performed by the reader. Nullable. Expandable.
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `deployment_details` - Details about the last deployment for this Reader. Nullable. Expandable.
   * `device_deploy_group` - The DeviceDeployGroup which this reader belongs to. Nullable. Expandable.
   * `device_sw_version` - The current software version of the reader. Max length: 5000. Nullable.
@@ -131,7 +131,7 @@ defmodule Stripe.Resources.Terminal.Reader do
                      "type" => :scalar
                    }
                  }},
-              "metadata" => {:map, :scalar}
+              "metadata" => :raw
             }
           },
           "collect_payment_method" => %{
@@ -208,7 +208,7 @@ defmodule Stripe.Resources.Terminal.Reader do
             fields: %{
               "amount" => :scalar,
               "charge" => {:resource, Stripe.Resources.Charge},
-              "metadata" => {:map, :scalar},
+              "metadata" => :raw,
               "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
               "reason" => :scalar,
               "refund" => {:resource, Stripe.Resources.Refund},
@@ -259,7 +259,7 @@ defmodule Stripe.Resources.Terminal.Reader do
           "version" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

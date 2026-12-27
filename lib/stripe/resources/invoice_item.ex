@@ -19,7 +19,7 @@ defmodule Stripe.Resources.InvoiceItem do
   * `customer` - The ID of the customer to bill for this invoice item. Expandable.
   * `customer_account` - The ID of the account to bill for this invoice item. Max length: 5000. Nullable.
   * `date` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
-  * `deleted` - Always true for a deleted object
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `description` - An arbitrary string attached to the object. Often useful for displaying to users. Max length: 5000. Nullable.
   * `discountable` - If true, discounts will apply to this invoice item. Always false for prorations.
   * `discounts` - The discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount. Nullable. Expandable.
@@ -149,7 +149,7 @@ defmodule Stripe.Resources.InvoiceItem do
              }}
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

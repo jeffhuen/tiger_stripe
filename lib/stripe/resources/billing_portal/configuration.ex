@@ -155,7 +155,7 @@ defmodule Stripe.Resources.BillingPortal.Configuration do
           "url" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

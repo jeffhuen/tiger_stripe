@@ -7,14 +7,21 @@ defmodule Stripe.DeserializerSpecTest do
   object. It follows all fields, lists, dictionaries, and union variants from there. At
   every step it builds a response that holds only that part, casts it, and compares.
 
-  Values are markers, not realistic data. DeserializerTest covers what depends on real
-  values, such as an object name that the SDK does not know.
+  Values are markers, not realistic data. A field whose keys the spec does not name, such
+  as `metadata`, gets a map that looks like a Stripe object and must come back unchanged.
+  DeserializerTest covers what depends on real values, such as an unknown object name.
   """
   use ExUnit.Case, async: true
 
   alias Stripe.{Deserializer, ObjectTypes}
 
   @spec_path "priv/openapi/spec3.sdk.json"
+
+  @lookalike %{
+    "object" => "customer",
+    "user_key" => "probe",
+    "nested" => %{"object" => "customer", "user_key" => "probe"}
+  }
 
   setup_all do
     spec = @spec_path |> File.read!() |> RustyJson.decode!()
@@ -27,7 +34,7 @@ defmodule Stripe.DeserializerSpecTest do
 
     unregistered =
       for {id, schema} <- schemas,
-          name = object_name(schema),
+          name = object_name(schema, schemas),
           not is_map_key(registered, name),
           do: {id, name}
 
@@ -57,7 +64,7 @@ defmodule Stripe.DeserializerSpecTest do
   defp object_roots(schemas) do
     v2 = ObjectTypes.v2_object_name_to_module()
 
-    for {id, schema} <- Enum.sort(schemas), name = object_name(schema) do
+    for {id, schema} <- Enum.sort(schemas), name = object_name(schema, schemas) do
       root(id, schema, if(is_map_key(v2, name), do: :v2, else: :v1))
     end
   end
@@ -100,15 +107,23 @@ defmodule Stripe.DeserializerSpecTest do
     end
   end
 
-  # What decides how the fields below are cast: the struct they are in, the path since
-  # that struct, or nothing where the data was left as Stripe sent it.
+  # What decides how the fields below are cast: the struct they are in and the path since
+  # that struct. Data that came back unchanged can still have cast fields one level down,
+  # so only two unchanged levels in a row count as raw everywhere below.
   defp scope(_node, _probe, %module{}), do: [module]
-  defp scope(_node, probe, probe), do: [:raw]
+
+  defp scope(node, probe, probe) do
+    if :raw in node.scope, do: [:raw], else: node.scope ++ [:raw]
+  end
+
   defp scope(node, _probe, _result), do: node.scope
+
+  # In data that was cast, every field that the spec names has an atom key.
+  defp lost_fields(_node, probe, probe), do: []
 
   defp lost_fields(node, probe, result) do
     for {name, value} <- probe,
-        fetch_key(result, name) != {:ok, value},
+        Map.fetch(result, String.to_atom(name)) != {:ok, value} or is_map_key(result, name),
         do: "#{node.label}.#{name} (cast to #{type_name(result)})"
   end
 
@@ -134,19 +149,33 @@ defmodule Stripe.DeserializerSpecTest do
   # Scalars pass through the deserializer unchanged, so a marker string can stand in for
   # a value of any type. Lists must be lists: a V2 page is recognized by its `data` list.
   defp probe(schema, properties, schemas) do
+    # The one map without named keys that does hold a Stripe object: `event.data.object`.
+    event_data? = schema == schemas["notification_event_data"]
+
     marks =
       Map.new(properties, fn {name, property} ->
         case deref(property, schemas) do
-          %{"type" => "array"} -> {name, ["probe:#{name}"]}
-          _ -> {name, "probe:#{name}"}
+          %{"type" => "array"} ->
+            {name, ["probe:#{name}"]}
+
+          %{"type" => "object"} = map
+          when not is_map_key(map, "properties") and not (event_data? and name == "object") ->
+            {name, if(object_variants(map, schemas) == [], do: @lookalike, else: "probe:#{name}")}
+
+          _ ->
+            {name, "probe:#{name}"}
         end
       end)
 
-    if name = object_name(schema), do: Map.put(marks, "object", name), else: marks
+    if name = object_name(schema, schemas), do: Map.put(marks, "object", name), else: marks
   end
 
-  defp object_name(%{"properties" => %{"object" => %{"enum" => [name]}}}), do: name
-  defp object_name(_schema), do: nil
+  defp object_name(schema, schemas) do
+    case properties(schema, schemas) do
+      %{"object" => %{"enum" => [name]}} -> name
+      _ -> nil
+    end
+  end
 
   defp properties(%{"allOf" => parts} = schema, schemas) do
     Enum.reduce(parts, schema["properties"] || %{}, fn part, acc ->

@@ -51,7 +51,7 @@ defmodule Stripe.Resources.Tax.TransactionLineItem do
           "original_line_item" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

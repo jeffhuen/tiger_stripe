@@ -52,8 +52,9 @@ defmodule Stripe.Resources.V2.Core.Event do
           "type" => :scalar
         }
       },
-      "data" => {:map, :scalar},
-      "related_object" => {:map, :scalar}
+      "changes" => :raw,
+      "data" => :raw,
+      "related_object" => :raw
     }
   end
 end

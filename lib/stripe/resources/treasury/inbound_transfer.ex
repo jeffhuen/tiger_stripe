@@ -99,7 +99,7 @@ defmodule Stripe.Resources.Treasury.InboundTransfer do
         }
       },
       "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

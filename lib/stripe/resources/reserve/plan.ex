@@ -64,7 +64,8 @@ defmodule Stripe.Resources.Reserve.Plan do
           "expires_on" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "manual_release" => :raw,
+      "metadata" => :raw
     }
   end
 end

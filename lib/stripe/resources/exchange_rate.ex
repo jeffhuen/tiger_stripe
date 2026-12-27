@@ -47,7 +47,7 @@ defmodule Stripe.Resources.ExchangeRate do
 
   def __nested_fields__ do
     %{
-      "rates" => {:map, :scalar}
+      "rates" => :raw
     }
   end
 end

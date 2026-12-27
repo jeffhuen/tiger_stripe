@@ -67,7 +67,7 @@ defmodule Stripe.Resources.Reserve.Hold do
           "scheduled_release" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

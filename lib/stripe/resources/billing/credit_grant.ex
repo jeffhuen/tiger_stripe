@@ -83,7 +83,7 @@ defmodule Stripe.Resources.Billing.CreditGrant do
           }
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

@@ -104,8 +104,8 @@ defmodule Stripe.Resources.Terminal.DeployPlan do
               "mandatory_at" => :scalar
             }
           },
-          "immediate" => {:map, :scalar},
-          "never" => {:map, :scalar},
+          "immediate" => :raw,
+          "never" => :raw,
           "type" => :scalar
         }
       },

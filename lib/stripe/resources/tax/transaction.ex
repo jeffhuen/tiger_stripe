@@ -141,7 +141,7 @@ defmodule Stripe.Resources.Tax.Transaction do
           "tax_code" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

@@ -212,7 +212,7 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
           "recipient" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

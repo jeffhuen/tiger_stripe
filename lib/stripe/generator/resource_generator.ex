@@ -82,13 +82,12 @@ defmodule Stripe.Generator.ResourceGenerator do
   end
 
   defp generate_nested_fields_fn(resource, ref_to_module) do
-    dictionaries = for p <- resource.properties, dictionary?(p.type), do: p.name
-
-    dictionary_entries = Enum.map(dictionaries, &~s(    "#{&1}" => {:map, :scalar}))
+    free_form = for p <- resource.properties, free_form?(p.type), do: p.name
+    free_form_entries = Enum.map(free_form, &~s(    "#{&1}" => :raw))
 
     entries =
       resource.inner_types
-      |> Map.drop(dictionaries)
+      |> Map.drop(free_form)
       |> Enum.sort_by(fn {name, _} -> name end)
       |> Enum.map(fn {name, inner} ->
         ~s(    "#{name}" => #{nested_shape_metadata(inner, ref_to_module)})
@@ -102,7 +101,7 @@ defmodule Stripe.Generator.ResourceGenerator do
         ~s(    "#{name}" => {:resource, #{inspect(mod)}})
       end)
 
-    all_entries = entries ++ resource_entries ++ dictionary_entries
+    all_entries = entries ++ resource_entries ++ free_form_entries
 
     if all_entries == [] do
       ""
@@ -118,12 +117,11 @@ defmodule Stripe.Generator.ResourceGenerator do
     end
   end
 
-  # `metadata` and `currency_options` have keys that a user or a currency decides. They
-  # are not field names, and an "object" key among them does not name a Stripe type.
-  defp dictionary?({:nullable, type}), do: dictionary?(type)
-  defp dictionary?({:map, {:inner, _name}}), do: true
-  defp dictionary?({:map, type}), do: type in [:string, :integer, :float, :boolean]
-  defp dictionary?(_type), do: false
+  # Fields whose keys the spec does not name, such as `metadata` and `currency_options`.
+  # The deserializer must not read these keys as field names, or an "object" key as a type.
+  defp free_form?({:nullable, type}), do: free_form?(type)
+  defp free_form?({:map, _type}), do: true
+  defp free_form?(type), do: type == :map
 
   defp nested_shape_metadata(inner, ref_to_module) do
     children = inner[:inner_types] || inner.inner_types || %{}
@@ -156,8 +154,14 @@ defmodule Stripe.Generator.ResourceGenerator do
   defp field_metadata({:list, inner}, field_name, children, ref_to_module),
     do: "{:list, #{field_metadata(inner, field_name, children, ref_to_module)}}"
 
-  defp field_metadata({:map, inner}, field_name, children, ref_to_module),
-    do: "{:map, #{field_metadata(inner, field_name, children, ref_to_module)}}"
+  defp field_metadata(:map, _field_name, _children, _ref_to_module), do: ":raw"
+
+  defp field_metadata({:map, inner}, field_name, children, ref_to_module) do
+    case field_metadata(inner, field_name, children, ref_to_module) do
+      values when values in [":scalar", ":raw"] -> ":raw"
+      values -> "{:map, #{values}}"
+    end
+  end
 
   defp field_metadata({:ref, ref_name}, _field_name, _children, ref_to_module) do
     case Map.get(ref_to_module, ref_name) do
@@ -177,10 +181,11 @@ defmodule Stripe.Generator.ResourceGenerator do
     types
     |> Enum.map(&field_metadata(&1, field_name, children, ref_to_module))
     |> Enum.reject(&(&1 == ":scalar"))
-    |> List.first()
+    |> Enum.uniq()
     |> case do
-      nil -> ":scalar"
-      meta -> meta
+      [metadata] -> metadata
+      # None or several: the object name in the data decides.
+      _ -> ":scalar"
     end
   end
 

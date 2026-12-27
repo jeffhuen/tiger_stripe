@@ -31,7 +31,7 @@ defmodule Stripe.Resources.CashBalance do
           "using_merchant_default" => :scalar
         }
       },
-      "available" => {:map, :scalar}
+      "available" => :raw
     }
   end
 end

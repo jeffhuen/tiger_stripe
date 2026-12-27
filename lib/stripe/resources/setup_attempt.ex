@@ -70,17 +70,17 @@ defmodule Stripe.Resources.SetupAttempt do
     %{
       "payment_method_details" => %{
         fields: %{
-          "acss_debit" => :scalar,
-          "amazon_pay" => :scalar,
+          "acss_debit" => :raw,
+          "amazon_pay" => :raw,
           "au_becs_debit" => {:resource, Stripe.Resources.AuBecsDebit},
-          "bacs_debit" => :scalar,
+          "bacs_debit" => :raw,
           "bancontact" => {:resource, Stripe.Resources.Bancontact},
           "blik" => %{
             fields: %{
               "buyer_id" => :scalar
             }
           },
-          "boleto" => :scalar,
+          "boleto" => :raw,
           "card" => %{
             fields: %{
               "brand" => :scalar,
@@ -114,15 +114,15 @@ defmodule Stripe.Resources.SetupAttempt do
               },
               "wallet" => %{
                 fields: %{
-                  "apple_pay" => :scalar,
-                  "google_pay" => :scalar,
+                  "apple_pay" => :raw,
+                  "google_pay" => :raw,
                   "type" => :scalar
                 }
               }
             }
           },
           "card_present" => {:resource, Stripe.Resources.CardPresent},
-          "cashapp" => :scalar,
+          "cashapp" => :raw,
           "ideal" => %{
             fields: %{
               "bank" => :scalar,
@@ -133,26 +133,26 @@ defmodule Stripe.Resources.SetupAttempt do
               "verified_name" => :scalar
             }
           },
-          "kakao_pay" => :scalar,
-          "klarna" => :scalar,
-          "kr_card" => :scalar,
-          "link" => :scalar,
+          "kakao_pay" => :raw,
+          "klarna" => :raw,
+          "kr_card" => :raw,
+          "link" => :raw,
           "naver_pay" => %{
             fields: %{
               "buyer_id" => :scalar
             }
           },
           "nz_bank_account" => {:resource, Stripe.Resources.NzBankAccount},
-          "paypal" => :scalar,
-          "payto" => :scalar,
+          "paypal" => :raw,
+          "payto" => :raw,
           "pix" => %{
             fields: %{
               "fingerprint" => :scalar
             }
           },
           "revolut_pay" => {:resource, Stripe.Resources.RevolutPay},
-          "satispay" => :scalar,
-          "sepa_debit" => :scalar,
+          "satispay" => :raw,
+          "sepa_debit" => :raw,
           "sofort" => %{
             fields: %{
               "bank_code" => :scalar,
@@ -165,9 +165,9 @@ defmodule Stripe.Resources.SetupAttempt do
               "verified_name" => :scalar
             }
           },
-          "twint" => :scalar,
+          "twint" => :raw,
           "type" => :scalar,
-          "upi" => :scalar,
+          "upi" => :raw,
           "us_bank_account" => {:resource, Stripe.Resources.UsBankAccount}
         }
       },

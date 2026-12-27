@@ -92,17 +92,17 @@ defmodule Stripe.Resources.Refund do
     %{
       "destination_details" => %{
         fields: %{
-          "affirm" => :scalar,
+          "affirm" => :raw,
           "afterpay_clearpay" => %{
             fields: %{
               "reference" => :scalar,
               "reference_status" => :scalar
             }
           },
-          "alipay" => :scalar,
-          "alma" => :scalar,
-          "amazon_pay" => :scalar,
-          "au_bank_transfer" => :scalar,
+          "alipay" => :raw,
+          "alma" => :raw,
+          "amazon_pay" => :raw,
+          "au_bank_transfer" => :raw,
           "bizum" => %{
             fields: %{
               "reference" => :scalar,
@@ -130,14 +130,14 @@ defmodule Stripe.Resources.Refund do
               "type" => :scalar
             }
           },
-          "cashapp" => :scalar,
+          "cashapp" => :raw,
           "crypto" => %{
             fields: %{
               "reference" => :scalar
             }
           },
-          "customer_cash_balance" => :scalar,
-          "eps" => :scalar,
+          "customer_cash_balance" => :raw,
+          "eps" => :raw,
           "eu_bank_transfer" => %{
             fields: %{
               "reference" => :scalar,
@@ -150,8 +150,8 @@ defmodule Stripe.Resources.Refund do
               "reference_status" => :scalar
             }
           },
-          "giropay" => :scalar,
-          "grabpay" => :scalar,
+          "giropay" => :raw,
+          "grabpay" => :raw,
           "jp_bank_transfer" => %{
             fields: %{
               "reference" => :scalar,
@@ -182,14 +182,14 @@ defmodule Stripe.Resources.Refund do
               "reference_status" => :scalar
             }
           },
-          "nz_bank_transfer" => :scalar,
+          "nz_bank_transfer" => :raw,
           "p24" => %{
             fields: %{
               "reference" => :scalar,
               "reference_status" => :scalar
             }
           },
-          "paynow" => :scalar,
+          "paynow" => :raw,
           "paypal" => %{
             fields: %{
               "network_decline_code" => :scalar,
@@ -197,10 +197,10 @@ defmodule Stripe.Resources.Refund do
               "reference_status" => :scalar
             }
           },
-          "pix" => :scalar,
-          "revolut" => :scalar,
-          "scalapay" => :scalar,
-          "sofort" => :scalar,
+          "pix" => :raw,
+          "revolut" => :raw,
+          "scalapay" => :raw,
+          "sofort" => :raw,
           "swish" => %{
             fields: %{
               "network_decline_code" => :scalar,
@@ -214,7 +214,7 @@ defmodule Stripe.Resources.Refund do
               "reference_status" => :scalar
             }
           },
-          "twint" => :scalar,
+          "twint" => :raw,
           "type" => :scalar,
           "upi" => %{
             fields: %{
@@ -228,8 +228,8 @@ defmodule Stripe.Resources.Refund do
               "reference_status" => :scalar
             }
           },
-          "wechat_pay" => :scalar,
-          "zip" => :scalar
+          "wechat_pay" => :raw,
+          "zip" => :raw
         }
       },
       "next_action" => %{
@@ -254,7 +254,7 @@ defmodule Stripe.Resources.Refund do
           "presentment_currency" => :scalar
         }
       },
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

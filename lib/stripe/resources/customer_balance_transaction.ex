@@ -55,7 +55,7 @@ defmodule Stripe.Resources.CustomerBalanceTransaction do
 
   def __nested_fields__ do
     %{
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end

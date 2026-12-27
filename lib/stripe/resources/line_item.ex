@@ -70,7 +70,7 @@ defmodule Stripe.Resources.LineItem do
         }
       },
       "price" => {:resource, Stripe.Resources.Price},
-      "metadata" => {:map, :scalar}
+      "metadata" => :raw
     }
   end
 end
