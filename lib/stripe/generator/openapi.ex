@@ -38,7 +38,8 @@ defmodule Stripe.Generator.OpenAPI do
 
     path_specs = parse_paths(paths, schemas)
 
-    event_types = parse_event_types(schemas)
+    generic_event = Enum.find(resources, &(&1.schema_id == "v2.core.event"))
+    event_types = parse_event_types(schemas, generic_event)
 
     resource_docs =
       resources
@@ -698,8 +699,7 @@ defmodule Stripe.Generator.OpenAPI do
       path: path,
       path_params: path_params,
       service_class: service_class,
-      service_package: nil,
-      base_address: op["base_address"]
+      service_package: nil
     }
   end
 
@@ -710,6 +710,12 @@ defmodule Stripe.Generator.OpenAPI do
   end
 
   # -- Path Spec Parsing (for params generation) ------------------------------
+
+  # The servers that the spec names for single operations, as :base_address options.
+  @base_addresses %{
+    "https://files.stripe.com/" => :files,
+    "https://meter-events.stripe.com/" => :meter_events
+  }
 
   defp parse_paths(paths, schemas) do
     paths
@@ -730,12 +736,17 @@ defmodule Stripe.Generator.OpenAPI do
            summary: spec["summary"],
            description: spec["description"],
            deprecated: spec["deprecated"] == true,
+           base_address: base_address(spec["servers"]),
            response_object: extract_response_object(spec, schemas)
          }}
       end)
     end)
     |> Map.new()
   end
+
+  # A server that is not in the map must be added to it, and to Stripe.Client.
+  defp base_address(nil), do: nil
+  defp base_address([%{"url" => url}]), do: Map.fetch!(@base_addresses, url)
 
   # Resolves the object name of an operation's 200 response, used to type the
   # generated `@spec`. Returns a Stripe object name (e.g. `"customer"`),
@@ -794,7 +805,9 @@ defmodule Stripe.Generator.OpenAPI do
 
   # -- Event Type Parsing -----------------------------------------------------
 
-  defp parse_event_types(schemas) do
+  # Each event also gets the fields of the generic event, so that one handler can ask every
+  # event for its `related_object`. The spec leaves that field out of some events.
+  defp parse_event_types(schemas, generic_event) do
     schemas
     |> Enum.sort_by(fn {id, _schema} -> id end)
     |> Enum.filter(fn {_k, v} -> is_map(v) && Map.has_key?(v, "x-stripeEvent") end)
@@ -803,13 +816,14 @@ defmodule Stripe.Generator.OpenAPI do
       kind = get_in(v, ["x-stripeEvent", "kind"])
       {properties, inner_types} = extract_properties(v, schemas)
 
-      {event_type,
-       %{
-         kind: kind,
-         description: v["description"],
-         properties: Enum.sort_by(properties, & &1.name),
-         inner_types: inner_types
-       }}
+      event = %{
+        kind: kind,
+        description: v["description"],
+        properties: properties,
+        inner_types: inner_types
+      }
+
+      {event_type, merge_shape(event, generic_event)}
     end)
     |> Enum.filter(fn {type, _} -> type != nil end)
     |> Map.new()

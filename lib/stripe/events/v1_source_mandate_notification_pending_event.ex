@@ -29,7 +29,8 @@ defmodule Stripe.Events.V1SourceMandateNotificationPendingEvent do
           "request" => %{fields: %{"id" => :scalar, "idempotency_key" => :scalar}},
           "type" => :scalar
         }
-      }
+      },
+      "related_object" => %{fields: %{"id" => :scalar, "type" => :scalar, "url" => :scalar}}
     }
   end
 end

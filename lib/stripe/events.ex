@@ -775,12 +775,17 @@ defmodule Stripe.Events do
   The event decides in which account the object is, so the request uses
   `event.context` and leaves out the account and context of the client.
 
-  Raises `FunctionClauseError` if `event.related_object` is `nil`.
+  Raises `FunctionClauseError` if the event is not about an object. Its
+  `related_object` is then `nil`.
   """
   @spec fetch_related_object(struct(), Stripe.Client.t()) ::
           {:ok, struct() | map()} | {:error, Stripe.Error.t()}
-  def fetch_related_object(%{related_object: %{url: "/" <> _ = url}} = event, client) do
-    Stripe.Client.request(client, :get, url,
+  def fetch_related_object(%{related_object: %{url: url}} = event, client)
+      when is_binary(url) do
+    # The url of some events has no leading slash.
+    path = "/" <> String.trim_leading(url, "/")
+
+    Stripe.Client.request(client, :get, path,
       stripe_account: nil,
       stripe_context: event.context
     )

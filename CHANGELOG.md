@@ -11,9 +11,9 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 ### Changed
 
 - **Breaking:** Use atom keys in the items of lists and dictionaries, such as `balance.available`, `invoice.total_taxes`, and `price.currency_options["eur"]`. Every field that Stripe documents now has an atom key. An expanded object in them is now a struct.
-- **Breaking:** Return each V2 event as the struct of its type, such as `Stripe.Events.V2CoreAccountCreatedEvent`. Previously `Stripe.Webhook.construct_event/4` and `Stripe.WebhookPlug` returned a map with string keys, and `Stripe.Services.V2.Core.EventService` a `Stripe.Resources.V2.Core.Event`.
-- **Breaking:** Return a `Stripe.V2.DeletedObject` from V2 delete calls. Previously they returned the struct of the object with all fields but `id` and `object` empty.
-- **Breaking:** Replace `fetch_related_object/2` of each event module with `Stripe.Events.fetch_related_object/2`, which works for every V2 event.
+- **Breaking:** Return each V2 event as the struct of its type, such as `Stripe.Events.V2CoreAccountCreatedEvent`. Previously `Stripe.Webhook.construct_event/4` and `Stripe.WebhookPlug` returned a map with string keys, and `Stripe.Services.V2.Core.EventService` and `EventDestinationService.ping/4` a `Stripe.Resources.V2.Core.Event`.
+- **Breaking:** Return a `Stripe.V2.DeletedObject` from V2 delete calls. It has the `id`, the `object`, and `deleted: true`. Previously they returned the struct of the object with all other fields empty.
+- **Breaking:** Replace `fetch_related_object/2` of each event module with `Stripe.Events.fetch_related_object/2`, which works for every V2 event that is about an object.
 
 ### Removed
 
@@ -24,6 +24,7 @@ _If you are upgrading, see [Migrating from 0.5.x to 0.6.0](guides/migrating-0.5-
 
 ### Fixed
 
+- Send file uploads, quote PDFs, and meter event streams to the servers that Stripe has for them, `files.stripe.com` and `meter-events.stripe.com`. Previously `FileService.create/3`, `QuoteService.pdf/4`, and `MeterEventStreamService.create_stream/3` sent them to `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base` and `:meter_events_base`.
 - Fetch the related object of an event in the account of the event. Previously the request used the `:stripe_account` and `:stripe_context` of the client, so it could return the object of another account.
 - Return a struct for a related object of the V2 API. Previously it was a map with string keys.
 

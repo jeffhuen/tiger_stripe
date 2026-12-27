@@ -484,7 +484,7 @@ defmodule Stripe.Client do
 
   defp resolve_opt(opts, key, client_default), do: Keyword.get(opts, key, client_default)
 
-  defp put_header_if(headers, _name, nil), do: headers
+  defp put_header_if(headers, _name, value) when value in [nil, ""], do: headers
   defp put_header_if(headers, name, value), do: [{name, value} | headers]
 
   # -- User-Agent -------------------------------------------------------------

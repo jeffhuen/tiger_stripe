@@ -138,6 +138,8 @@ A thin event says what happened and to which object, but its `data` and `changes
 `nil`. Fetch what you need:
 
 ```elixir
+require Logger
+
 alias Stripe.Events.V1BillingMeterErrorReportTriggeredEvent
 alias Stripe.Services.V2.Core.EventService
 

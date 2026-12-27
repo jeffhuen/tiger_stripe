@@ -15,6 +15,7 @@ defmodule Stripe.DeserializerSpecTest do
   use ExUnit.Case, async: true
 
   alias Stripe.{Deserializer, EventTypes, ObjectTypes}
+  alias Stripe.Generator.Naming
 
   @spec_path "priv/openapi/spec3.sdk.json"
 
@@ -39,6 +40,7 @@ defmodule Stripe.DeserializerSpecTest do
           do: {id, name}
 
     assert unregistered == []
+    assert for({name, module} <- registered, module.object_name() != name, do: name) == []
   end
 
   test "no response field is dropped", %{schemas: schemas, paths: paths} do
@@ -114,13 +116,25 @@ defmodule Stripe.DeserializerSpecTest do
           ObjectTypes.object_name_to_module()[name]
 
         _ ->
-          nil
+          declared_struct(node.schema)
       end
 
     if expected in [nil, is_struct(result) && result.__struct__],
       do: [],
       else: ["#{node.label} (cast to #{type_name(result)}, not to #{inspect(expected)})"]
   end
+
+  # Part of an object, such as `address`: it has a struct, but no object name.
+  defp declared_struct(%{"x-stripeResource" => %{"class_name" => class_name} = resource}) do
+    package = resource["in_package"] || ""
+
+    Naming.resource_module(
+      class_name,
+      package |> String.split(".") |> Enum.map_join(".", &Macro.camelize/1)
+    )
+  end
+
+  defp declared_struct(_schema), do: nil
 
   # A response without an object name has no struct, so it stays as Stripe sent it.
   defp lost_fields(%{path: []}, probe, probe), do: []

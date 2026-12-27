@@ -165,7 +165,7 @@ end
 
 The same goes for Terminal configurations, locations, and readers. Most V1 delete calls also
 answer with `deleted: true`. Some return the object itself, such as an ephemeral key. V2
-delete calls return a `Stripe.V2.DeletedObject` with the `id` and `object`.
+delete calls return a `Stripe.V2.DeletedObject` with the `id`, `object`, and `deleted: true`.
 
 ## Common mistakes
 

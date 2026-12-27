@@ -14,12 +14,12 @@ defmodule Stripe.WebhookPlugTest do
   @path "/webhook/stripe"
   @payload ~s({"id": "evt_plug", "object": "event", "type": "charge.succeeded"})
 
-  defp signed_conn(secret \\ @secret) do
+  defp signed_conn(secret \\ @secret, payload \\ @payload) do
     timestamp = System.system_time(:second)
-    signature = Webhook.compute_signature(timestamp, @payload, secret)
+    signature = Webhook.compute_signature(timestamp, payload, secret)
     header = "t=#{timestamp},v1=#{signature}"
 
-    conn(:post, @path, @payload)
+    conn(:post, @path, payload)
     |> put_req_header("stripe-signature", header)
     |> put_req_header("content-type", "application/json")
   end
@@ -54,6 +54,15 @@ defmodule Stripe.WebhookPlugTest do
 
       refute conn.halted
       assert conn.assigns.stripe_event.id == "evt_plug"
+    end
+
+    test "assigns a V2 event as the struct of its type" do
+      opts = WebhookPlug.init(secret: @secret, path: @path)
+      payload = ~s({"object": "v2.core.event", "type": "v2.core.account.created"})
+
+      conn = @secret |> signed_conn(payload) |> WebhookPlug.call(opts)
+
+      assert %Stripe.Events.V2CoreAccountCreatedEvent{} = conn.assigns.stripe_event
     end
   end
 

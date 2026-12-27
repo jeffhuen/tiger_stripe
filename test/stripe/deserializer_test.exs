@@ -3,7 +3,7 @@ defmodule Stripe.DeserializerTest do
 
   alias Stripe.Deserializer
 
-  describe "cast/2 basic objects" do
+  describe "cast/1 basic objects" do
     test "casts a known object type to struct" do
       data = %{
         "object" => "charge",
@@ -49,7 +49,7 @@ defmodule Stripe.DeserializerTest do
   end
 
   # DeserializerSpecTest covers every field. These show the cases callers meet.
-  describe "cast/2 objects that several Stripe schemas describe" do
+  describe "cast/1 objects that several Stripe schemas describe" do
     test "a union field is cast to the type that the data names" do
       card = %{"object" => "card", "id" => "card_1", "last4" => "4242"}
       bank = %{"object" => "bank_account", "id" => "ba_1", "last4" => "6789"}
@@ -184,7 +184,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 list wrappers" do
+  describe "cast/1 list wrappers" do
     test "casts V1 list object with deserialized items" do
       data = %{
         "object" => "list",
@@ -245,7 +245,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 nested shapes" do
+  describe "cast/1 nested shapes" do
     test "casts known nested resource shapes to atom-key maps" do
       data = %{
         "object" => "charge",
@@ -290,7 +290,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 deeply nested shapes" do
+  describe "cast/1 deeply nested shapes" do
     test "casts InvoiceLineItem.Parent.SubscriptionItemDetails to atom-key maps" do
       data = %{
         "object" => "line_item",
@@ -331,7 +331,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 expandable fields" do
+  describe "cast/1 expandable fields" do
     test "expandable field as string ID passes through" do
       data = %{
         "object" => "charge",
@@ -361,7 +361,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 expandable field edge cases" do
+  describe "cast/1 expandable field edge cases" do
     test "array of expandable objects with mixed string IDs and expanded objects" do
       data = %{
         "object" => "list",
@@ -457,7 +457,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 event data deserialization" do
+  describe "cast/1 event data deserialization" do
     test "event.data is an EventData struct" do
       data = %{
         "object" => "event",
@@ -553,7 +553,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 V2 objects" do
+  describe "cast/1 V2 objects" do
     test "casts V2 object to struct" do
       data = %{
         "object" => "v2.billing.meter_event",
@@ -588,7 +588,7 @@ defmodule Stripe.DeserializerTest do
     end
   end
 
-  describe "cast/2 passthrough" do
+  describe "cast/1 passthrough" do
     test "nil passes through" do
       assert Deserializer.cast(nil) == nil
     end

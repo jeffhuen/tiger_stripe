@@ -121,30 +121,52 @@ defmodule Stripe.EventModulesTest do
         Stripe.client("sk_test_123",
           stripe_account: "acct_other",
           stripe_context: "ctx_other",
-          transport: fn %{headers: headers} ->
-            send(test_pid, {:headers, Map.new(headers)})
+          transport: fn %{url: url, headers: headers} ->
+            send(test_pid, {:request, url, Map.new(headers)})
             {200, [], ~s({"object": "v2.core.account", "id": "acct_1"})}
           end
         )
 
-      related = %{id: "acct_1", type: "v2.core.account", url: "/v2/core/accounts/acct_1"}
-
-      for context <- ["ctx_event", nil],
-          event <- [%V2CoreAccountCreatedEvent{}, %Stripe.Resources.V2.Core.Event{}] do
-        event = %{event | context: context, related_object: related}
+      for context <- ["ctx_event", nil], type <- ["v2.core.account.created", "v2.core.new"] do
+        event =
+          Stripe.Deserializer.cast(%{
+            "object" => "v2.core.event",
+            "type" => type,
+            "context" => context,
+            "related_object" => %{"id" => "acct_1", "url" => "/v2/core/accounts/acct_1"}
+          })
 
         assert {:ok, %Stripe.Resources.V2.Core.Account{id: "acct_1"}} =
                  Stripe.Events.fetch_related_object(event, client)
 
-        assert_received {:headers, headers}
+        assert_received {:request, "https://api.stripe.com/v2/core/accounts/acct_1", headers}
         assert headers["stripe-context"] == context
         refute is_map_key(headers, "stripe-account")
       end
     end
 
+    test "sends the API key only to the server of the client" do
+      client = Stripe.client("sk_test_123", transport: fn %{url: url} -> {200, [], url} end)
+
+      # The spec has an example without the leading slash.
+      for {url, sent} <- [
+            {"v2/core/accounts/acct_1", "https://api.stripe.com/v2/core/accounts/acct_1"},
+            {"@evil.test/v1/x", "https://api.stripe.com/@evil.test/v1/x"}
+          ] do
+        event = %V2CoreAccountCreatedEvent{related_object: %{url: url}}
+        assert Stripe.Events.fetch_related_object(event, client) == {:ok, %{"raw" => sent}}
+      end
+    end
+
     test "every event can be asked for its related object" do
+      related = %{"id" => "x_1", "type" => "x", "url" => "/v1/x/x_1"}
+
       for {type, module} <- Stripe.EventTypes.event_type_to_module() do
-        assert %{context: nil, related_object: nil} = struct(module)
+        event = %{"object" => "v2.core.event", "type" => type, "related_object" => related}
+
+        assert %{__struct__: ^module, context: nil, related_object: %{url: "/v1/x/x_1"}} =
+                 Stripe.Deserializer.cast(event)
+
         assert module.lookup_type() == type
       end
     end

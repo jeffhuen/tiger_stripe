@@ -49,8 +49,7 @@ defmodule Stripe.Generator.ServiceGenerator do
           path: op.path,
           path_params: op.path_params,
           service_class: op.service_class,
-          package: package,
-          base_address: op.base_address
+          package: package
         }
       end)
     end)
@@ -139,12 +138,12 @@ defmodule Stripe.Generator.ServiceGenerator do
     # Build the path string with interpolation
     path_str = build_path_string(op.path)
 
-    # Build opts for Client.request
-    merge_opts = build_merge_opts(op)
-
     # Look up operation docs from path_specs
     path_key = "#{String.upcase(to_string(op.http_method))} #{op.path}"
     op_spec = Map.get(path_specs, path_key, %{})
+
+    # Build opts for Client.request
+    merge_opts = build_merge_opts(op_spec[:base_address])
 
     # @doc
     doc_content = DocFormatter.operation_doc(op_spec[:summary], op_spec[:description])
@@ -194,11 +193,10 @@ defmodule Stripe.Generator.ServiceGenerator do
     end
   end
 
-  defp build_merge_opts(op) do
-    if op.base_address && op.base_address != "api",
-      do: "Keyword.merge(opts, params: params, base_address: :#{op.base_address})",
-      else: "Keyword.merge(opts, params: params)"
-  end
+  defp build_merge_opts(nil), do: "Keyword.merge(opts, params: params)"
+
+  defp build_merge_opts(base_address),
+    do: "Keyword.merge(opts, params: params, base_address: #{inspect(base_address)})"
 
   # The generated success type is derived from the operation's actual 200
   # response object — not the service's primary resource — so it matches what

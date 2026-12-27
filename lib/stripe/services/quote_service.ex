@@ -86,7 +86,12 @@ defmodule Stripe.Services.QuoteService do
   @spec pdf(Client.t(), String.t(), map(), keyword()) ::
           {:ok, term()} | {:error, Stripe.Error.t()}
   def pdf(client, quote, params \\ %{}, opts \\ []) do
-    Client.request(client, :get, "/v1/quotes/#{quote}/pdf", Keyword.merge(opts, params: params))
+    Client.request(
+      client,
+      :get,
+      "/v1/quotes/#{quote}/pdf",
+      Keyword.merge(opts, params: params, base_address: :files)
+    )
   end
 
   @doc """

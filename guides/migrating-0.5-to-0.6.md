@@ -124,15 +124,18 @@ An event of a type that this version does not know is a `Stripe.Resources.V2.Cor
 It replaces `Stripe.Events.UnknownEventNotification`, which is removed. Its `data` and
 `changes` keep string keys.
 
-To fetch the object that an event is about, call `Stripe.Events.fetch_related_object/2`. It
-works for every V2 event and replaces the function of the same name in each event module:
+`Stripe.Events.fetch_related_object/2` replaces the function of the same name in each event
+module. Some events, such as `v1.billing.meter.no_meter_found`, are not about an object.
+Their `related_object` is `nil`, and the function raises.
 
 ```elixir
 # 0.5
-Stripe.Events.V2CoreAccountCreatedEvent.fetch_related_object(event, client)
+{:ok, account} = Stripe.Events.V2CoreAccountCreatedEvent.fetch_related_object(event, client)
+account["display_name"]
 
 # 0.6
-Stripe.Events.fetch_related_object(event, client)
+{:ok, account} = Stripe.Events.fetch_related_object(event, client)
+account.display_name
 ```
 
 The request now uses only the context of the event. It leaves out the `:stripe_account` and
@@ -142,8 +145,16 @@ A V1 event stays a `Stripe.Resources.Event`.
 
 ## Expect a receipt from V2 delete calls
 
-V2 delete calls return a `Stripe.V2.DeletedObject` with the fields `id` and `object`.
-Before, they returned the struct of the object with all other fields `nil`.
+V2 delete calls return a `Stripe.V2.DeletedObject` with the fields `id`, `object`, and
+`deleted: true`. Before, they returned the struct of the object with all fields but `id` and
+`object` set to `nil`.
+
+## Set all base URLs if you use a proxy or a mock
+
+`FileService.create/3`, `QuoteService.pdf/4`, and `MeterEventStreamService.create_stream/3`
+now send their requests to `files.stripe.com` and `meter-events.stripe.com`. Before, they
+used `api.stripe.com`. If you set `:api_base` on the client, also set `:uploads_base` and
+`:meter_events_base`.
 
 ## Remove what the compiler no longer finds
 
@@ -155,8 +166,9 @@ These changes give a compiler error or warning if your code is affected:
   such as `%Stripe.Resources.Customer{deleted: true}`.
 - `object_name/0` is removed from structs that are only a part of an object, such as
   `Stripe.Resources.Address`. It returned a name that Stripe never sends.
-- `Stripe.Deserializer.cast/1` and `from_json/1` no longer take options. They recognize a V2
-  object without `api_mode: :v2`.
+- `Stripe.Deserializer.cast/1` and `from_json/1` no longer take options. They return the
+  struct of a V2 object without `api_mode: :v2`. As in 0.5, a struct leaves out fields that
+  it does not know.
 
 The `:api_mode` option of `Stripe.Client` is gone too. A path that starts with `/v2/` is a
 V2 request. The client ignores the option, so you can remove it at any time.

@@ -57,12 +57,17 @@ defmodule Stripe.Generator.EventGenerator do
       The event decides in which account the object is, so the request uses
       `event.context` and leaves out the account and context of the client.
 
-      Raises `FunctionClauseError` if `event.related_object` is `nil`.
+      Raises `FunctionClauseError` if the event is not about an object. Its
+      `related_object` is then `nil`.
       \"\"\"
       @spec fetch_related_object(struct(), Stripe.Client.t()) ::
               {:ok, struct() | map()} | {:error, Stripe.Error.t()}
-      def fetch_related_object(%{related_object: %{url: "/" <> _ = url}} = event, client) do
-        Stripe.Client.request(client, :get, url,
+      def fetch_related_object(%{related_object: %{url: url}} = event, client)
+          when is_binary(url) do
+        # The url of some events has no leading slash.
+        path = "/" <> String.trim_leading(url, "/")
+
+        Stripe.Client.request(client, :get, path,
           stripe_account: nil,
           stripe_context: event.context
         )
@@ -80,12 +85,7 @@ defmodule Stripe.Generator.EventGenerator do
     file_path = Naming.module_to_path(module)
     module_name = inspect(module)
 
-    # Not every event is about an object, but a handler for all events can ask each one.
-    fields =
-      ["related_object" | Enum.map(event.properties, & &1.name)]
-      |> Enum.uniq()
-      |> Enum.sort()
-      |> Enum.map_join(", ", &":#{&1}")
+    fields = Enum.map_join(event.properties, ", ", &":#{&1.name}")
 
     data_shape = event.inner_types["data"]
     data_type_code = if data_shape, do: render_data_types(data_shape, ["data"]), else: ""

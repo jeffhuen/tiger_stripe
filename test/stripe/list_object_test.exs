@@ -1,6 +1,7 @@
 defmodule Stripe.ListObjectTest do
   use ExUnit.Case, async: true
 
+  alias Stripe.Events.V2CoreAccountCreatedEvent
   alias Stripe.{ListObject, SearchResult}
   alias Stripe.Services.{ProductService, SubscriptionService}
   alias Stripe.V2
@@ -651,9 +652,8 @@ defmodule Stripe.ListObjectTest do
     end
 
     test "follows next_page_url when params overrode the query of the first path" do
-      page = fn id, next ->
-        json(%{data: [%{object: "v2.core.event", id: id}], next_page_url: next})
-      end
+      event = %{object: "v2.core.event", type: "v2.core.account.created"}
+      page = fn id, next -> json(%{data: [Map.put(event, :id, id)], next_page_url: next}) end
 
       path = "/v2/x?page=two"
       client = stub_responses([page.("id_1", path), page.("id_2", nil)])
@@ -661,9 +661,8 @@ defmodule Stripe.ListObjectTest do
       {:ok, first} =
         Stripe.Client.request(client, :get, path, params: %{page: "one"})
 
-      items = first |> V2.ListObject.auto_paging_stream(client) |> Enum.map(& &1.id)
-
-      assert items == ["id_1", "id_2"]
+      assert [%V2CoreAccountCreatedEvent{id: "id_1"}, %V2CoreAccountCreatedEvent{id: "id_2"}] =
+               first |> V2.ListObject.auto_paging_stream(client) |> Enum.to_list()
     end
 
     test "never sends the API key to another host" do
