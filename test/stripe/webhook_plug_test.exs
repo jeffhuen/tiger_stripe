@@ -119,6 +119,17 @@ defmodule Stripe.WebhookPlugTest do
       end
     end
 
+    test "verifies every spelling of the path that a router would match" do
+      opts = WebhookPlug.init(secret: @secret, path: @path)
+
+      for path <- ["/webhook/stripe/", "/webhook//stripe", "/webhook/%73tripe"] do
+        conn = conn(:post, path, @payload) |> WebhookPlug.call(opts)
+
+        assert conn.halted
+        assert conn.status == 400
+      end
+    end
+
     test "passes through non-matching paths" do
       opts = WebhookPlug.init(secret: @secret, path: @path)
 
@@ -128,6 +139,8 @@ defmodule Stripe.WebhookPlugTest do
 
       refute conn.halted
       refute Map.has_key?(conn.assigns, :stripe_event)
+
+      refute WebhookPlug.call(conn(:get, "/webhook/%zz"), opts).halted
     end
   end
 

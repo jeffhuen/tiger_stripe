@@ -48,13 +48,22 @@ if Code.ensure_loaded?(Plug.Conn) do
     end
 
     @impl true
-    def call(%Plug.Conn{request_path: path} = conn, opts) do
-      if path == Keyword.fetch!(opts, :path) do
+    def call(conn, opts) do
+      if webhook_path?(conn, Keyword.fetch!(opts, :path)) do
         verify_and_assign(conn, opts)
       else
         conn
       end
     end
+
+    # Routers match decoded segments, so "/webhook/stripe/" and "/webhook/%73tripe" reach
+    # the controller too. Comparing `request_path` would let them skip verification.
+    defp webhook_path?(conn, path) do
+      decode_segments(conn.script_name ++ conn.path_info) ==
+        path |> String.split("/", trim: true) |> decode_segments()
+    end
+
+    defp decode_segments(segments), do: Enum.map(segments, &URI.decode/1)
 
     defp verify_and_assign(conn, opts) do
       secret = resolve_secret(opts)

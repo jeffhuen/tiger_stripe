@@ -196,7 +196,8 @@ defmodule Stripe.ClientTest do
       end)
 
       client = Stripe.Test.client("sk_test_123")
-      path = "/v1/charges?limit=1&customer=cus_1&expand[]=data.customer&expand[]=data.invoice"
+      path =
+        "/v1/charges?limit=1&customer=cus_1&expand[]=data.customer&expand[]=data.invoice&a=1&a=2"
 
       assert {:ok, _} = Client.request(client, :get, path)
       assert {:ok, _} = Client.request(client, :get, path, params: %{limit: 5})
@@ -205,7 +206,9 @@ defmodule Stripe.ClientTest do
         "limit" => "1",
         "customer" => "cus_1",
         "expand[0]" => "data.customer",
-        "expand[1]" => "data.invoice"
+        "expand[1]" => "data.invoice",
+        "a[0]" => "1",
+        "a[1]" => "2"
       }
 
       assert_received {:query, ^expected}

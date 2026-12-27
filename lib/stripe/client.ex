@@ -228,7 +228,7 @@ defmodule Stripe.Client do
         fields -> Map.put(params, "expand", fields)
       end
 
-    {path, params} = take_query(method, path, params)
+    {path, params} = take_query(method, path, params, api_mode)
     url = base_url(client, base_address) <> path
     headers = build_headers(client, method, api_mode, opts)
     {url, headers, body} = encode_request(method, url, headers, params, api_mode)
@@ -238,24 +238,25 @@ defmodule Stripe.Client do
 
   # A path can already hold a query: the url of `subscription.items` does, and so does
   # a V2 `next_page_url`. Params win over it (matches Ruby SDK).
-  defp take_query(method, path, params) when method in [:get, :head, :delete] do
+  defp take_query(method, path, params, api_mode) when method in [:get, :head, :delete] do
     case String.split(path, "?", parts: 2) do
+      # Nothing to merge, so follow a `next_page_url` exactly as Stripe sent it.
+      [_path, _query] when api_mode == :v2 and params == %{} -> {path, params}
       [path, query] -> {path, merge_params(decode_query(query), params)}
       [path] -> {path, params}
     end
   end
 
-  defp take_query(_method, path, params), do: {path, params}
+  defp take_query(_method, path, params, _api_mode), do: {path, params}
 
-  # "a[]=1&a[]=2" is a list; decoding it to a plain map would keep only the last value.
+  # "a[]=1&a[]=2" and "a=1&a=2" are lists; a plain map would keep only the last value.
   defp decode_query(query) do
     query
     |> URI.query_decoder()
-    |> Enum.reduce(%{}, fn {key, value}, acc ->
-      case String.split_at(key, -2) do
-        {name, "[]"} -> Map.update(acc, name, [value], &(&1 ++ [value]))
-        _ -> Map.put(acc, key, value)
-      end
+    |> Enum.group_by(fn {key, _value} -> String.replace_suffix(key, "[]", "") end)
+    |> Map.new(fn
+      {key, [{key, value}]} -> {key, value}
+      {name, pairs} -> {name, Enum.map(pairs, &elem(&1, 1))}
     end)
   end
 

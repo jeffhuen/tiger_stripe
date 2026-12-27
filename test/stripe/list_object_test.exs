@@ -575,12 +575,31 @@ defmodule Stripe.ListObjectTest do
       assert error.type == :authentication_error
     end
 
-    test "later pages repeat the request options but take the params from next_page_url" do
+    test "never sends the API key to another host" do
+      client = stub_responses([])
+
+      for url <- ["https://api.stripe.com.evil.test/v2/x?page=2", "https://evil.test/v2/x"] do
+        page = %V2.ListObject{data: [%{id: "id_1"}], next_page_url: url}
+
+        {items, error} = page |> V2.ListObject.auto_paging_stream(client) |> collect_until_raise()
+
+        assert items == ["id_1"]
+        assert error.message =~ "is not on https://api.stripe.com"
+      end
+
+      refute_received {:query, _}
+    end
+
+    test "later pages repeat the request options and follow next_page_url unchanged" do
       test = self()
 
+      next_page_url =
+        "/v2/core/accounts?page=2&limit=1" <>
+          "&applied_configurations=customer&applied_configurations=merchant"
+
       Stripe.Test.stub(fn %{url: url, headers: headers} ->
-        send(test, {:request, URI.decode_query(URI.parse(url).query), Map.new(headers)})
-        next = if url =~ "page=2", do: nil, else: "/v2/core/accounts?limit=1&page=2"
+        send(test, {:request, url, Map.new(headers)})
+        next = if url =~ "page=2", do: nil, else: next_page_url
         json(%{data: [%{id: "acct_1"}], next_page_url: next})
       end)
 
@@ -589,7 +608,7 @@ defmodule Stripe.ListObjectTest do
       {:ok, page} =
         Stripe.Client.request(client, :get, "/v2/core/accounts",
           api_mode: :v2,
-          params: %{limit: 1, applied_configurations: ["merchant"]},
+          params: %{limit: 1, applied_configurations: ["customer", "merchant"]},
           stripe_context: "ctx_1"
         )
 
@@ -597,7 +616,7 @@ defmodule Stripe.ListObjectTest do
 
       assert_received {:request, _first, _headers}
       assert_received {:request, second, %{"stripe-context" => "ctx_1"}}
-      assert second == %{"limit" => "1", "page" => "2"}
+      assert second == "https://api.stripe.com" <> next_page_url
     end
 
     test "three-page V2 iteration" do

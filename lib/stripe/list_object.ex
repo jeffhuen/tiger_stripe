@@ -27,7 +27,9 @@ defmodule Stripe.Pagination do
   end
 
   @spec fetch!(Client.t(), module(), String.t(), keyword()) :: struct()
-  def fetch!(client, module, path, opts) do
+  def fetch!(client, module, url, opts) do
+    path = path!(client, url)
+
     case Client.request(client, :get, path, opts) do
       {:ok, %{__struct__: ^module} = page} -> page
       {:ok, _other} -> raise page_error("GET #{path} did not return a #{inspect(module)}")
@@ -37,6 +39,17 @@ defmodule Stripe.Pagination do
 
   @spec page_error(String.t()) :: Error.t()
   def page_error(message), do: %Error{type: :api_error, message: message}
+
+  # The request carries the API key, so it must never follow a url to another host.
+  defp path!(_client, "/" <> _ = path), do: path
+
+  defp path!(client, url) do
+    base = String.trim_trailing(client.api_base, "/")
+
+    if String.starts_with?(url, base <> "/"),
+      do: String.replace_prefix(url, base, ""),
+      else: raise(page_error("Page url #{inspect(url)} is not on #{base}"))
+  end
 end
 
 defmodule Stripe.ListObject do
@@ -75,7 +88,8 @@ defmodule Stripe.ListObject do
 
   Later pages repeat the first request: its params (filters, `limit`,
   `expand`) and its options, such as `:stripe_account`. Only the cursor moves.
-  `opts` are merged over them, and `opts[:params]` over the params.
+  `opts` are merged over them, and `opts[:params]` over the params. Pass the
+  client that made the first request.
 
   Also accepts a list nested in another object, such as `subscription.items`.
   Such a list does not know its request, so pass options like `:stripe_account`
@@ -168,7 +182,8 @@ defmodule Stripe.SearchResult do
 
   Later pages repeat the first request: its params, including `query`, and its
   options, such as `:stripe_account`. Only the `page` token changes. `opts` are
-  merged over them, and `opts[:params]` over the params.
+  merged over them, and `opts[:params]` over the params. Pass the client that
+  made the first request.
 
   Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
   if a page cannot be fetched, after yielding the items before it.
@@ -227,7 +242,8 @@ defmodule Stripe.V2.ListObject do
 
   Follows `next_page_url`, which already holds the params of the first request.
   Later pages also repeat the options of that request, such as
-  `:stripe_context`. `opts` are merged over them.
+  `:stripe_context`. `opts` are merged over them. Pass the client that made the
+  first request.
 
   Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
   if a page cannot be fetched, after yielding the items before it.
@@ -240,14 +256,12 @@ defmodule Stripe.V2.ListObject do
   defp next_page(%__MODULE__{next_page_url: nil}, _client, _opts), do: nil
 
   defp next_page(%__MODULE__{next_page_url: url} = page, client, opts) do
-    path = String.replace_prefix(url, client.api_base, "")
-
     opts =
       page.request_opts
       |> Keyword.delete(:params)
       |> Keyword.merge(opts)
       |> Keyword.put(:api_mode, :v2)
 
-    Pagination.fetch!(client, __MODULE__, path, opts)
+    Pagination.fetch!(client, __MODULE__, url, opts)
   end
 end

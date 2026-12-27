@@ -26,6 +26,8 @@ The format is based on [Common Changelog](https://common-changelog.org/).
 - Generate an idempotency key for V1 POST and DELETE requests when `:max_retries` is above 0, and reuse it on each retry, matching stripe-ruby. Previously a V1 POST that timed out was sent again without a key and could create a second object.
 - Walk a list requested with `ending_before` backwards when auto-paging, matching stripe-ruby.
 - Name the helper module `MyApp.Stripe` in `mix tiger_stripe.install`, as the guide says. The installer created `MyApp.Application.Stripe`.
+- Verify webhooks in `Stripe.WebhookPlug` for every spelling of the path that a router matches, such as `/webhook/stripe/` and `/webhook/%73tripe`. Previously such a request skipped verification and still reached the controller, without `conn.assigns.stripe_event`.
+- Raise instead of sending the API key when a page URL points to a host other than the client's `:api_base`.
 - Hide the API key when a `Stripe.Client` is inspected.
 - Respond with 408, 413, or 400 in `Stripe.WebhookPlug` when the request body cannot be read, instead of raising `WithClauseError`.
 - Return false from `Stripe.Error.retryable?/1` for errors without an HTTP status, such as a webhook signature mismatch.
