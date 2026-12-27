@@ -146,7 +146,7 @@ defmodule Stripe.Resources.SetupIntent do
           "type" => :scalar,
           "upi_handle_redirect_or_display_qr_code" =>
             {:resource, Stripe.Resources.UPIHandleRedirectOrDisplayQrCode},
-          "use_stripe_sdk" => {:map, :scalar},
+          "use_stripe_sdk" => :raw,
           "verify_with_microdeposits" => %{
             fields: %{
               "arrival_date" => :scalar,
@@ -179,13 +179,13 @@ defmodule Stripe.Resources.SetupIntent do
               "verification_method" => :scalar
             }
           },
-          "amazon_pay" => :scalar,
+          "amazon_pay" => :raw,
           "bacs_debit" => %{
             fields: %{
               "mandate_options" => {:resource, Stripe.Resources.BacsDebitMandateOptions}
             }
           },
-          "bizum" => :scalar,
+          "bizum" => :raw,
           "blik" => %{
             fields: %{
               "mandate_options" => %{
@@ -204,7 +204,7 @@ defmodule Stripe.Resources.SetupIntent do
               "setup_credential_usage" => :scalar
             }
           },
-          "card_present" => :scalar,
+          "card_present" => :raw,
           "klarna" => %{
             fields: %{
               "currency" => :scalar,
@@ -293,7 +293,8 @@ defmodule Stripe.Resources.SetupIntent do
           }
         }
       },
-      "last_setup_error" => {:resource, Stripe.Resources.StripeError}
+      "last_setup_error" => {:resource, Stripe.Resources.StripeError},
+      "metadata" => :raw
     }
   end
 end

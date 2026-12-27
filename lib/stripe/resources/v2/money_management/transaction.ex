@@ -117,7 +117,8 @@ defmodule Stripe.Resources.V2.MoneyManagement.Transaction do
           "posted_at" => :scalar,
           "void_at" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

@@ -18,7 +18,7 @@ defmodule Stripe.Services.V2.Signals.AccountSignalService do
   Set latest_per_type to false to include matching historical signals. Filtering and latest-per-type selection occur before pagination.
   """
   @spec list(Client.t(), map(), keyword()) ::
-          {:ok, term()} | {:error, Stripe.Error.t()}
+          {:ok, Stripe.V2.ListObject.t()} | {:error, Stripe.Error.t()}
   def list(client, params \\ %{}, opts \\ []) do
     Client.request(
       client,

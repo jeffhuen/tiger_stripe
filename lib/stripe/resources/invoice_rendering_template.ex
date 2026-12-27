@@ -23,4 +23,10 @@ defmodule Stripe.Resources.InvoiceRenderingTemplate do
 
   @object_name "invoice_rendering_template"
   def object_name, do: @object_name
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

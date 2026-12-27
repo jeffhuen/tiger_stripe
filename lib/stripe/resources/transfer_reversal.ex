@@ -50,4 +50,10 @@ defmodule Stripe.Resources.TransferReversal do
 
   def expandable_fields,
     do: ["balance_transaction", "destination_payment_refund", "source_refund", "transfer"]
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

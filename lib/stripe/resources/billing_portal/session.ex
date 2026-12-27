@@ -86,7 +86,7 @@ defmodule Stripe.Resources.BillingPortal.Session do
               "type" => :scalar
             }
           },
-          "customer_update" => :scalar,
+          "customer_update" => :raw,
           "subscription_cancel" => %{
             fields: %{
               "retention" => %{

@@ -30,7 +30,8 @@ defmodule Stripe.Resources.CashBalance do
           "reconciliation_mode" => :scalar,
           "using_merchant_default" => :scalar
         }
-      }
+      },
+      "available" => :raw
     }
   end
 end

@@ -237,7 +237,7 @@ defmodule Stripe.Resources.PaymentLink do
                   "type" => :scalar
                 }
               },
-              "metadata" => {:map, :scalar},
+              "metadata" => :raw,
               "rendering_options" => %{
                 fields: %{
                   "amount_tax_display" => :scalar,
@@ -294,7 +294,7 @@ defmodule Stripe.Resources.PaymentLink do
         fields: %{
           "capture_method" => :scalar,
           "description" => :scalar,
-          "metadata" => {:map, :scalar},
+          "metadata" => :raw,
           "setup_future_usage" => :scalar,
           "statement_descriptor" => :scalar,
           "statement_descriptor_suffix" => :scalar,
@@ -364,7 +364,7 @@ defmodule Stripe.Resources.PaymentLink do
               }
             }
           },
-          "metadata" => {:map, :scalar},
+          "metadata" => :raw,
           "trial_period_days" => :scalar,
           "trial_settings" => %{
             fields: %{
@@ -388,7 +388,8 @@ defmodule Stripe.Resources.PaymentLink do
           "amount" => :scalar,
           "destination" => {:resource, Stripe.Resources.Account}
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

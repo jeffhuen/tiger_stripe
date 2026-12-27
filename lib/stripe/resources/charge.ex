@@ -409,10 +409,10 @@ defmodule Stripe.Resources.Charge do
               "transaction_link_id" => :scalar,
               "wallet" => %{
                 fields: %{
-                  "amex_express_checkout" => :scalar,
-                  "apple_pay" => :scalar,
+                  "amex_express_checkout" => :raw,
+                  "apple_pay" => :raw,
                   "dynamic_last4" => :scalar,
-                  "google_pay" => :scalar,
+                  "google_pay" => :raw,
                   "link" => %{
                     fields: %{
                       "funding_source_group" => :scalar,
@@ -478,7 +478,7 @@ defmodule Stripe.Resources.Charge do
                       "shipping_address" => {:resource, Stripe.Resources.Address}
                     }
                   },
-                  "samsung_pay" => :scalar,
+                  "samsung_pay" => :raw,
                   "type" => :scalar,
                   "visa_checkout" => %{
                     fields: %{
@@ -547,7 +547,7 @@ defmodule Stripe.Resources.Charge do
             }
           },
           "crypto" => {:resource, Stripe.Resources.Crypto},
-          "customer_balance" => :scalar,
+          "customer_balance" => :raw,
           "eps" => %{
             fields: %{
               "bank" => :scalar,
@@ -739,7 +739,7 @@ defmodule Stripe.Resources.Charge do
               "verified_name" => :scalar
             }
           },
-          "pay_by_bank" => :scalar,
+          "pay_by_bank" => :raw,
           "payco" => {:resource, Stripe.Resources.Payco},
           "paynow" => %{
             fields: %{
@@ -847,7 +847,7 @@ defmodule Stripe.Resources.Charge do
               "verified_name" => :scalar
             }
           },
-          "stripe_account" => :scalar,
+          "stripe_account" => :raw,
           "sunbit" => %{
             fields: %{
               "transaction_id" => :scalar
@@ -884,7 +884,7 @@ defmodule Stripe.Resources.Charge do
               "routing_number" => :scalar
             }
           },
-          "wechat" => :scalar,
+          "wechat" => :raw,
           "wechat_pay" => %{
             fields: %{
               "fingerprint" => :scalar,
@@ -894,7 +894,7 @@ defmodule Stripe.Resources.Charge do
             }
           },
           "wero" => {:resource, Stripe.Resources.Wero},
-          "zip" => :scalar
+          "zip" => :raw
         }
       },
       "presentment_details" => %{
@@ -923,7 +923,7 @@ defmodule Stripe.Resources.Charge do
         }
       },
       "shipping" => {:resource, Stripe.Resources.ShippingDetails},
-      "source" => {:resource, Stripe.Resources.PaymentSource}
+      "metadata" => :raw
     }
   end
 end

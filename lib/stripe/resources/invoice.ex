@@ -79,6 +79,7 @@ defmodule Stripe.Resources.Invoice do
   * `default_payment_method` - ID of the default payment method for the invoice. It must belong to the customer associated with the invoice. If not set, defaults to the subscription's default payment method, if any, or to the default payment method in the customer's invoice settings. Nullable. Expandable.
   * `default_source` - ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state. If not set, defaults to the subscription's default source, if any, or to the customer's default source. Nullable. Expandable.
   * `default_tax_rates` - The tax rates applied to this invoice, if any. Expandable.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `description` - An arbitrary string attached to the object. Often useful for displaying to users. Referenced as 'memo' in the Dashboard. Max length: 5000. Nullable.
   * `discounts` - The discounts applied to the invoice. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount. Expandable.
   * `due_date` - The date on which payment for this invoice is due. This value will be `null` for invoices where `collection_method=charge_automatically`. Format: Unix timestamp. Nullable.
@@ -163,6 +164,7 @@ defmodule Stripe.Resources.Invoice do
     :default_payment_method,
     :default_source,
     :default_tax_rates,
+    :deleted,
     :description,
     :discounts,
     :due_date,
@@ -315,7 +317,7 @@ defmodule Stripe.Resources.Invoice do
           },
           "subscription_details" => %{
             fields: %{
-              "metadata" => {:map, :scalar},
+              "metadata" => :raw,
               "subscription" => {:resource, Stripe.Resources.Subscription},
               "subscription_proration_date" => :scalar
             }
@@ -366,7 +368,7 @@ defmodule Stripe.Resources.Invoice do
                   "reference" => :scalar
                 }
               },
-              "blik" => :scalar,
+              "blik" => :raw,
               "card" => %{
                 fields: %{
                   "installments" => %{
@@ -392,7 +394,7 @@ defmodule Stripe.Resources.Invoice do
                   "funding_type" => :scalar
                 }
               },
-              "konbini" => :scalar,
+              "konbini" => :raw,
               "payto" => %{
                 fields: %{
                   "mandate_options" => %{
@@ -410,7 +412,7 @@ defmodule Stripe.Resources.Invoice do
                   "expires_after_seconds" => :scalar
                 }
               },
-              "sepa_debit" => :scalar,
+              "sepa_debit" => :raw,
               "upi" => %{
                 fields: %{
                   "mandate_options" => %{
@@ -544,7 +546,8 @@ defmodule Stripe.Resources.Invoice do
       "customer_address" => {:resource, Stripe.Resources.Address},
       "customer_shipping" => {:resource, Stripe.Resources.ShippingDetails},
       "last_finalization_error" => {:resource, Stripe.Resources.StripeError},
-      "shipping_details" => {:resource, Stripe.Resources.ShippingDetails}
+      "shipping_details" => {:resource, Stripe.Resources.ShippingDetails},
+      "metadata" => :raw
     }
   end
 end

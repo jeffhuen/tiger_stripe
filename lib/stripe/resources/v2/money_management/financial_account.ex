@@ -92,7 +92,8 @@ defmodule Stripe.Resources.V2.MoneyManagement.FinancialAccount do
              }},
           "holds_currencies" => {:list, :scalar}
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

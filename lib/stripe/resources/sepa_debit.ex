@@ -12,6 +12,8 @@ defmodule Stripe.Resources.SepaDebit do
   * `last4` - Nullable.
   * `mandate_reference` - Nullable.
   * `mandate_url` - Nullable.
+  * `reference` - The unique reference of the mandate. Max length: 5000.
+  * `url` - The URL of the mandate. This URL generally contains sensitive information about the customer and should be shared with them exclusively. Max length: 5000.
   """
   @type t :: %__MODULE__{}
 
@@ -22,7 +24,9 @@ defmodule Stripe.Resources.SepaDebit do
     :fingerprint,
     :last4,
     :mandate_reference,
-    :mandate_url
+    :mandate_url,
+    :reference,
+    :url
   ]
 
   @object_name "source_type_sepa_debit"

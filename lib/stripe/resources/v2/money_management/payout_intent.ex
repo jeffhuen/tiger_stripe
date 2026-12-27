@@ -211,7 +211,8 @@ defmodule Stripe.Resources.V2.MoneyManagement.PayoutIntent do
           },
           "recipient" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

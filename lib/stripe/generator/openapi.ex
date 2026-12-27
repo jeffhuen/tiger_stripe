@@ -22,12 +22,15 @@ defmodule Stripe.Generator.OpenAPI do
     paths = raw["paths"] || %{}
 
     schema_index = build_schema_index(schemas)
+    properties_by_object = properties_by_object(schemas, schema_index)
 
     resources =
       schemas
       |> Enum.filter(fn {_k, v} -> is_map(v) && Map.has_key?(v, "x-stripeResource") end)
       |> Enum.map(fn {schema_id, schema} ->
-        parse_resource(schema_id, schema, schema_index)
+        schema_id
+        |> parse_resource(schema, schema_index)
+        |> put_object_properties(properties_by_object, schema_index)
       end)
       |> mark_primary_resources()
       |> resolve_service_classes()
@@ -92,6 +95,7 @@ defmodule Stripe.Generator.OpenAPI do
           ref_name != nil,
           ref_schema = Map.get(schema_index, ref_name, %{}),
           Map.has_key?(ref_schema, "x-stripeResource"),
+          not union?(ref_schema),
           into: %{} do
         meta = ref_schema["x-stripeResource"]
 
@@ -131,36 +135,133 @@ defmodule Stripe.Generator.OpenAPI do
       inner_types: inner_types,
       resource_inner_refs: resource_inner_refs,
       has_object_prop: has_object_prop,
+      is_union: union?(schema),
       is_primary: false
     }
+  end
+
+  # A schema such as `payment_source` only lists the types it can be: a card, a bank
+  # account, and more. It has no fields, so a response must not be cast to its struct.
+  # Without a declared module, the deserializer goes by the object name in the data.
+  defp union?(schema) do
+    is_list(schema["anyOf"] || schema["oneOf"]) and (schema["properties"] || %{}) == %{}
+  end
+
+  # Several schemas can describe one object: `customer` and `deleted_customer`, or
+  # `v2.core.event` and one schema for each event type. A response only names the
+  # object, so its struct needs the fields of all of them.
+  #
+  # Returns `%{object_name => %{field => [field_schema]}}`.
+  defp properties_by_object(schemas, schema_index) do
+    for {_id, schema} <- Enum.sort_by(schemas, fn {id, _schema} -> id end),
+        props = resolve_properties(schema, schema_index),
+        %{"object" => %{"enum" => [object_name]}} <- [props],
+        {field, field_schema} <- props,
+        reduce: %{} do
+      acc ->
+        fields =
+          Map.update(acc[object_name] || %{}, field, [field_schema], &(&1 ++ [field_schema]))
+
+        Map.put(acc, object_name, fields)
+    end
+  end
+
+  defp put_object_properties(resource, properties_by_object, schema_index) do
+    known = MapSet.new(resource.properties, & &1.name)
+
+    added =
+      for {name, [first | _] = field_schemas} <-
+            Map.get(properties_by_object, resource.object_name, %{}),
+          name not in known do
+        %{
+          name: name,
+          type: shared_scalar_type(name, field_schemas, schema_index),
+          description: first["description"],
+          enum: field_schemas |> Enum.map(& &1["enum"]) |> Enum.reduce(&merge_enums(&2, &1)),
+          format: nil,
+          nullable: Enum.any?(field_schemas, &(&1["nullable"] == true)),
+          max_length: nil,
+          deprecated: false
+        }
+      end
+
+    %{resource | properties: Enum.sort_by(added ++ resource.properties, & &1.name)}
+  end
+
+  # An object is typed as free-form, so that it stays as Stripe sent it: the `data` of an
+  # event has other fields for each event type.
+  defp shared_scalar_type(name, field_schemas, schema_index) do
+    types = Enum.map(field_schemas, &elem(resolve_type(name, &1, schema_index), 0))
+
+    case Enum.uniq(types) do
+      [type] when type in [:string, :integer, :float, :boolean] -> type
+      _ -> :map
+    end
   end
 
   # Mark primary resources: for each {class_name, package} group, the primary
   # is the schema where schema_id == x-resourceId (canonical schema).
   # When no schema matches, pick the one with operations or an "object" property.
   # Non-primary schemas are support/nested shapes that don't get standalone files.
+  # Responses still use them, so their fields are merged into the primary.
+  #
+  # The primary gives the module its docs and object_name/0. The spec is decoded into a
+  # map, whose order depends on the OTP version, so sort before falling back to the first.
+  # Overrides.primary_schemas/0 keeps the names that were published before the sorting.
   defp mark_primary_resources(resources) do
+    pinned = Overrides.primary_schemas()
+
     resources
+    |> Enum.sort_by(& &1.schema_id)
     |> Enum.group_by(fn r -> {r.class_name, r.package} end)
     |> Enum.flat_map(fn {_key, group} ->
-      case length(group) do
-        1 ->
-          [%{hd(group) | is_primary: true}]
+      # Prefer: schema_id == resource_id, then has operations, then has object prop
+      canonical =
+        Enum.find(group, fn r -> r.schema_id in pinned end) ||
+          Enum.find(group, fn r -> r.resource_id != nil && r.schema_id == r.resource_id end) ||
+          Enum.find(group, fn r -> r.operations != [] end) ||
+          Enum.find(group, fn r -> r.has_object_prop end) ||
+          hd(group)
 
-        _ ->
-          # Prefer: schema_id == resource_id, then has operations, then has object prop
-          canonical =
-            Enum.find(group, fn r -> r.resource_id != nil && r.schema_id == r.resource_id end) ||
-              Enum.find(group, fn r -> r.operations != [] end) ||
-              Enum.find(group, fn r -> r.has_object_prop end) ||
-              hd(group)
-
-          Enum.map(group, fn r ->
-            %{r | is_primary: r.schema_id == canonical.schema_id}
-          end)
-      end
+      others = List.delete(group, canonical)
+      [%{Enum.reduce(others, canonical, &merge_resource(&2, &1)) | is_primary: true} | others]
     end)
+    |> Enum.sort_by(& &1.schema_id)
   end
+
+  # expandable_fields/0 stays that of the primary: callers build `expand` params from it,
+  # and a field of another type is not expandable on the primary's endpoints.
+  defp merge_resource(primary, other) do
+    refs = Map.merge(other.resource_inner_refs, primary.resource_inner_refs)
+    %{merge_shape(primary, other) | resource_inner_refs: refs}
+  end
+
+  # Where both shapes have a field, the type and description from `shape` stay.
+  # DeserializerSpecTest fails if that loses data.
+  defp merge_shape(shape, other) do
+    properties =
+      (shape.properties ++ other.properties)
+      |> Enum.group_by(& &1.name)
+      |> Enum.map(fn {_name, same_field} -> Enum.reduce(same_field, &merge_property(&2, &1)) end)
+      |> Enum.sort_by(& &1.name)
+
+    inner_types =
+      Map.merge(shape.inner_types, other.inner_types, fn _field, a, b -> merge_shape(a, b) end)
+
+    %{shape | properties: properties, inner_types: inner_types}
+  end
+
+  defp merge_property(property, other) do
+    %{
+      property
+      | description: property.description || other.description,
+        enum: merge_enums(property.enum, other.enum),
+        nullable: property.nullable or other.nullable
+    }
+  end
+
+  # A field without an enum accepts any value, so the merged field has none either.
+  defp merge_enums(enum, other), do: if(enum && other, do: Enum.uniq(enum ++ other))
 
   # -- Service Class Resolution -----------------------------------------------
   # Determines the correct service class for each operation based on path analysis.
@@ -475,6 +576,10 @@ defmodule Stripe.Generator.OpenAPI do
 
         {{:inner, inner_name}, %{field_name => inner_type}}
 
+      # A dictionary, or an object that the spec does not describe
+      schema["type"] == "object" ->
+        do_resolve_type(field_name, schema, schema_index)
+
       true ->
         {{:ref, ref_name}, %{}}
     end
@@ -712,6 +817,7 @@ defmodule Stripe.Generator.OpenAPI do
 
   defp parse_event_types(schemas) do
     schemas
+    |> Enum.sort_by(fn {id, _schema} -> id end)
     |> Enum.filter(fn {_k, v} -> is_map(v) && Map.has_key?(v, "x-stripeEvent") end)
     |> Enum.map(fn {_k, v} ->
       event_type = get_in(v, ["x-stripeEvent", "type"])

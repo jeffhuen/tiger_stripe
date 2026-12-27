@@ -413,7 +413,7 @@ defmodule Stripe.Resources.Checkout.Session do
                   "type" => :scalar
                 }
               },
-              "metadata" => {:map, :scalar},
+              "metadata" => :raw,
               "rendering_options" => %{
                 fields: %{
                   "amount_tax_display" => :scalar,
@@ -888,7 +888,8 @@ defmodule Stripe.Resources.Checkout.Session do
         }
       },
       "permissions" => {:resource, Stripe.Resources.Permissions},
-      "shipping_address_collection" => {:resource, Stripe.Resources.ShippingAddressCollection}
+      "shipping_address_collection" => {:resource, Stripe.Resources.ShippingAddressCollection},
+      "metadata" => :raw
     }
   end
 end

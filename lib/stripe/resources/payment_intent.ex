@@ -256,7 +256,7 @@ defmodule Stripe.Resources.PaymentIntent do
           "type" => :scalar,
           "upi_handle_redirect_or_display_qr_code" =>
             {:resource, Stripe.Resources.UPIHandleRedirectOrDisplayQrCode},
-          "use_stripe_sdk" => {:map, :scalar},
+          "use_stripe_sdk" => :raw,
           "verify_with_microdeposits" => %{
             fields: %{
               "arrival_date" => :scalar,
@@ -580,7 +580,7 @@ defmodule Stripe.Resources.PaymentIntent do
               "reference" => :scalar
             }
           },
-          "bizum" => :scalar,
+          "bizum" => :raw,
           "blik" => %{
             fields: %{
               "mandate_options" => %{
@@ -698,7 +698,7 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "interac_present" => :scalar,
+          "interac_present" => :raw,
           "kakao_pay" => %{
             fields: %{
               "capture_method" => :scalar,
@@ -773,7 +773,7 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "pay_by_bank" => :scalar,
+          "pay_by_bank" => :raw,
           "payco" => %{
             fields: %{
               "capture_method" => :scalar,
@@ -793,7 +793,7 @@ defmodule Stripe.Resources.PaymentIntent do
               "setup_future_usage" => :scalar
             }
           },
-          "paypay" => :scalar,
+          "paypay" => :raw,
           "payto" => %{
             fields: %{
               "mandate_options" => %{
@@ -959,17 +959,18 @@ defmodule Stripe.Resources.PaymentIntent do
           "amount" => :scalar,
           "description" => :scalar,
           "destination" => {:resource, Stripe.Resources.Account},
-          "metadata" => {:map, :scalar},
+          "metadata" => :raw,
           "payment_data" => %{
             fields: %{
               "description" => :scalar,
-              "metadata" => {:map, :scalar}
+              "metadata" => :raw
             }
           }
         }
       },
       "last_payment_error" => {:resource, Stripe.Resources.StripeError},
-      "shipping" => {:resource, Stripe.Resources.ShippingDetails}
+      "shipping" => {:resource, Stripe.Resources.ShippingDetails},
+      "metadata" => :raw
     }
   end
 end

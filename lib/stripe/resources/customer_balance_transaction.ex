@@ -52,4 +52,10 @@ defmodule Stripe.Resources.CustomerBalanceTransaction do
   def object_name, do: @object_name
 
   def expandable_fields, do: ["checkout_session", "credit_note", "customer", "invoice"]
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

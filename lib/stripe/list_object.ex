@@ -26,9 +26,14 @@ defmodule Stripe.Pagination do
     page.request_opts |> Keyword.merge(opts) |> Keyword.put(:params, params)
   end
 
-  @spec fetch!(Client.t(), module(), String.t(), keyword()) :: struct()
-  def fetch!(client, module, url, opts) do
+  # Fetches the page that follows `page`.
+  @spec fetch!(Client.t(), struct(), String.t(), keyword()) :: struct()
+  def fetch!(client, %module{} = page, url, opts) do
     path = path!(client, url)
+
+    if same_address?(Client.request_url(client, path, opts), page.request_opts[:url]) do
+      raise page_error("The page leads back to itself (GET #{path})")
+    end
 
     case Client.request(client, :get, path, opts) do
       {:ok, %{__struct__: ^module} = page} -> page
@@ -39,6 +44,12 @@ defmodule Stripe.Pagination do
 
   @spec page_error(String.t()) :: Error.t()
   def page_error(message), do: %Error{type: :api_error, message: message}
+
+  # A hand-built page has no url. The order of the query params has no meaning.
+  defp same_address?(_url, nil), do: false
+  defp same_address?(url, other), do: sort_query(url) == sort_query(other)
+
+  defp sort_query(url), do: url |> String.split(["?", "&"]) |> Enum.sort()
 
   # The request carries the API key, so it must never follow a url to another host.
   defp path!(_client, "/" <> _ = path), do: path
@@ -77,11 +88,12 @@ defmodule Stripe.ListObject do
           data: [struct() | map()] | nil,
           has_more: boolean() | nil,
           url: String.t() | nil,
+          next_page_token: String.t() | nil,
           request_opts: keyword()
         }
 
   @derive {Inspect, except: [:request_opts]}
-  defstruct [:object, :data, :has_more, :url, request_opts: []]
+  defstruct [:object, :data, :has_more, :url, :next_page_token, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all pages.
@@ -99,7 +111,8 @@ defmodule Stripe.ListObject do
   backwards, from older to newer items, as stripe-ruby does.
 
   Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
-  if a page cannot be fetched, after yielding the items before it.
+  if a page cannot be fetched, does not say whether more items follow, or leads
+  back to itself. The items before that are yielded first.
   """
   @spec auto_paging_stream(t() | map(), Client.t(), keyword()) :: Enumerable.t()
   def auto_paging_stream(page, client, opts \\ [])
@@ -130,10 +143,14 @@ defmodule Stripe.ListObject do
 
     opts = Pagination.request_opts(page, opts)
     cursor = if backward?(opts), do: "ending_before", else: "starting_after"
-    Pagination.fetch!(client, __MODULE__, page.url, put_in(opts, [:params, cursor], last_id))
+    Pagination.fetch!(client, page, page.url, put_in(opts, [:params, cursor], last_id))
   end
 
-  defp next_page(_last_page, _client, _opts), do: nil
+  defp next_page(%__MODULE__{has_more: false}, _client, _opts), do: nil
+
+  defp next_page(page, _client, _opts) do
+    raise Pagination.page_error("List page has has_more: #{inspect(page.has_more)}")
+  end
 
   defp backward?(opts) do
     opts[:params]["ending_before"] != nil and opts[:params]["starting_after"] == nil
@@ -186,7 +203,8 @@ defmodule Stripe.SearchResult do
   made the first request.
 
   Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
-  if a page cannot be fetched, after yielding the items before it.
+  if a page cannot be fetched, does not say whether more items follow, or leads
+  back to itself. The items before that are yielded first.
   """
   @spec auto_paging_stream(t(), Client.t(), keyword()) :: Enumerable.t()
   def auto_paging_stream(%__MODULE__{} = page, client, opts \\ []) do
@@ -202,10 +220,14 @@ defmodule Stripe.SearchResult do
     end
 
     opts = page |> Pagination.request_opts(opts) |> put_in([:params, "page"], page.next_page)
-    Pagination.fetch!(client, __MODULE__, page.url, opts)
+    Pagination.fetch!(client, page, page.url, opts)
   end
 
-  defp next_page(_last_page, _client, _opts), do: nil
+  defp next_page(%__MODULE__{has_more: false}, _client, _opts), do: nil
+
+  defp next_page(page, _client, _opts) do
+    raise Pagination.page_error("Search page has has_more: #{inspect(page.has_more)}")
+  end
 end
 
 defmodule Stripe.V2.ListObject do
@@ -229,13 +251,15 @@ defmodule Stripe.V2.ListObject do
   alias Stripe.{Client, Pagination}
 
   @type t :: %__MODULE__{
+          object: String.t() | nil,
           data: [struct() | map()] | nil,
           next_page_url: String.t() | nil,
+          previous_page_url: String.t() | nil,
           request_opts: keyword()
         }
 
   @derive {Inspect, except: [:request_opts]}
-  defstruct [:data, :next_page_url, request_opts: []]
+  defstruct [:object, :data, :next_page_url, :previous_page_url, request_opts: []]
 
   @doc """
   Returns a lazy `Stream` that yields every item across all V2 pages.
@@ -246,7 +270,8 @@ defmodule Stripe.V2.ListObject do
   first request.
 
   Each page is fetched only when the stream reaches it. Raises `Stripe.Error`
-  if a page cannot be fetched, after yielding the items before it.
+  if a page cannot be fetched or leads back to itself. The items before that are
+  yielded first.
   """
   @spec auto_paging_stream(t(), Client.t(), keyword()) :: Enumerable.t()
   def auto_paging_stream(%__MODULE__{} = page, client, opts \\ []) do
@@ -262,6 +287,6 @@ defmodule Stripe.V2.ListObject do
       |> Keyword.merge(opts)
       |> Keyword.put(:api_mode, :v2)
 
-    Pagination.fetch!(client, __MODULE__, url, opts)
+    Pagination.fetch!(client, page, url, opts)
   end
 end

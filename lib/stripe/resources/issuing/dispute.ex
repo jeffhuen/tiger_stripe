@@ -130,7 +130,8 @@ defmodule Stripe.Resources.Issuing.Dispute do
           "debit_reversal" => :scalar,
           "received_debit" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

@@ -71,7 +71,8 @@ defmodule Stripe.Resources.PromotionCode do
           "minimum_amount" => :scalar,
           "minimum_amount_currency" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

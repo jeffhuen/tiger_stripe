@@ -30,7 +30,8 @@ defmodule Stripe.Deserializer do
       object: data["object"],
       data: items,
       has_more: data["has_more"],
-      url: data["url"]
+      url: data["url"],
+      next_page_token: data["next_page_token"]
     }
   end
 
@@ -53,8 +54,10 @@ defmodule Stripe.Deserializer do
     cast_items = Enum.map(items, &cast(&1, opts))
 
     %Stripe.V2.ListObject{
+      object: data["object"],
       data: cast_items,
-      next_page_url: data["next_page_url"]
+      next_page_url: data["next_page_url"],
+      previous_page_url: data["previous_page_url"]
     }
   end
 
@@ -140,6 +143,10 @@ defmodule Stripe.Deserializer do
   defp cast_field(_key, raw, _nested_fields, _opts), do: raw
 
   defp cast_with_metadata(_metadata, nil, _opts), do: nil
+
+  # Free-form data, such as `metadata`. Its keys are not field names, and an "object" key
+  # in it does not name a Stripe type.
+  defp cast_with_metadata(:raw, raw, _opts), do: raw
 
   defp cast_with_metadata({:list, metadata}, raw, opts) when is_list(raw) do
     Enum.map(raw, &cast_with_metadata(metadata, &1, opts))

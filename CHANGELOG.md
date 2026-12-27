@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Common Changelog](https://common-changelog.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Generate the same files on every Erlang/OTP version. Where several Stripe types share a struct, the version decided which of them the struct was made from.
+
+### Fixed
+
+- Keep the contents of `charge.source`, `customer.sources`, `account.external_accounts`, and the `source` of `Stripe.Resources.StripeError`, such as `payment_intent.last_payment_error.source` and `setup_intent.last_setup_error.source`. They can hold several types and were cast to an empty `Stripe.Resources.PaymentSource` or `Stripe.Resources.ExternalAccount`, so the card or bank account was lost. They are now cast to `Stripe.Resources.Card`, `BankAccount`, `Account`, or `Source`, as the data says. A type that the SDK does not know stays a map with string keys.
+- Add `deleted` to the structs of objects that Stripe returns with `deleted: true`, such as `Stripe.Resources.Customer`. Previously a deleted customer looked like a normal one with empty fields.
+- Add `data` and `related_object` to `Stripe.Resources.V2.Core.Event`. Previously both were lost when an event was retrieved or listed.
+- Add the missing fields to structs that several Stripe types share, such as `Stripe.Resources.UsBankAccount`, `CardPresent`, and `AcssDebit`. Each struct had the fields of only one of its types, so the others lost data. This affected mandates, setup attempts, payment records, sources, and Treasury transfers and payments.
+- Keep free-form data as Stripe sent it, such as `metadata`, the `payload` of meter events, `previous_attributes`, and `next_action.use_stripe_sdk`. If the map, or a map inside it, had a key `object` with the name of a Stripe type, it could be cast to that type and lose its other keys.
+- Return only the currencies in `currency_options` of `Stripe.Resources.Price` and `Coupon`. The map also had the names of the option fields as keys, with `nil` values. The same goes for `current_prices_per_metric_ton` of `Stripe.Resources.Climate.Product` and `countries` of `Stripe.Resources.V2.MoneyManagement.PayoutMethodsBankAccountSpec`.
+- Add `next_page_token` to `Stripe.ListObject`, and `previous_page_url` and `object` to `Stripe.V2.ListObject`.
+- Raise `Stripe.Error` from the `auto_paging_stream` functions of `Stripe.ListObject` and `Stripe.SearchResult` when a page has no `has_more`, or a value other than `true` or `false`. Previously the stream ended as if the list were complete. A test stub for a list now needs `has_more`.
+- Raise `Stripe.Error` from the `auto_paging_stream` functions when a page leads back to itself, instead of requesting it without end.
+
 ## [0.5.1] - 2026-12-27
 
 ### Changed

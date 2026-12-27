@@ -16,6 +16,7 @@ defmodule Stripe.Resources.WebhookEndpoint do
   * `api_version` - The API version that events are rendered as for this webhook endpoint. You can't change this value after you create the endpoint. Nullable.
   * `application` - The ID of the associated Connect application. Max length: 5000. Nullable.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `description` - An optional description of what the webhook is used for. Max length: 5000. Nullable.
   * `enabled_events` - The list of events to enable for this endpoint. `['*']` indicates that all events are enabled, except those that require explicit selection.
   * `id` - Unique identifier for the object. Max length: 5000.
@@ -32,6 +33,7 @@ defmodule Stripe.Resources.WebhookEndpoint do
     :api_version,
     :application,
     :created,
+    :deleted,
     :description,
     :enabled_events,
     :id,
@@ -45,4 +47,10 @@ defmodule Stripe.Resources.WebhookEndpoint do
 
   @object_name "webhook_endpoint"
   def object_name, do: @object_name
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

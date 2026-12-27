@@ -17,6 +17,7 @@ defmodule Stripe.Resources.Person do
   * `address_kana` - The Kana variation of the person's address (Japan only). Nullable. Expandable.
   * `address_kanji` - The Kanji variation of the person's address (Japan only). Nullable. Expandable.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `dob` - Expandable.
   * `email` - The person's email address. Also available for accounts where [controller.requirement_collection](https://docs.stripe.com/api/accounts/object#account_object-controller-requirement_collection) is `stripe`. Max length: 5000. Nullable.
   * `first_name` - The person's first name. Also available for accounts where [controller.requirement_collection](https://docs.stripe.com/api/accounts/object#account_object-controller-requirement_collection) is `stripe`. Max length: 5000. Nullable.
@@ -53,6 +54,7 @@ defmodule Stripe.Resources.Person do
     :address_kana,
     :address_kanji,
     :created,
+    :deleted,
     :dob,
     :email,
     :first_name,
@@ -244,7 +246,8 @@ defmodule Stripe.Resources.Person do
         }
       },
       "address" => {:resource, Stripe.Resources.Address},
-      "registered_address" => {:resource, Stripe.Resources.Address}
+      "registered_address" => {:resource, Stripe.Resources.Address},
+      "metadata" => :raw
     }
   end
 end

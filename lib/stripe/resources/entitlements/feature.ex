@@ -22,4 +22,10 @@ defmodule Stripe.Resources.Entitlements.Feature do
 
   @object_name "entitlements.feature"
   def object_name, do: @object_name
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

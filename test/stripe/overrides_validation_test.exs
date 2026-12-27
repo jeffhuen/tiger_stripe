@@ -160,6 +160,16 @@ defmodule Stripe.OverridesValidationTest do
     end
   end
 
+  test "every primary schema override still names the module of its class" do
+    primary =
+      for r <- OpenAPI.parse("priv/openapi/spec3.sdk.json").resources,
+          r.is_primary,
+          into: MapSet.new(),
+          do: r.schema_id
+
+    assert MapSet.difference(Overrides.primary_schemas(), primary) == MapSet.new()
+  end
+
   describe "generated file integrity (tuple-level, pre-write)" do
     setup do
       spec = OpenAPI.parse("priv/openapi/spec3.sdk.json")

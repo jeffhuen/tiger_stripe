@@ -20,6 +20,7 @@ defmodule Stripe.Resources.Plan do
   * `billing_scheme` - Describes how to compute the price per period. Either `per_unit` or `tiered`. `per_unit` indicates that the fixed amount (specified in `amount`) will be charged per unit in `quantity` (for plans with `usage_type=licensed`), or per unit of total usage (for plans with `usage_type=metered`). `tiered` indicates that the unit pricing will be computed using a tiering strategy as defined using the `tiers` and `tiers_mode` attributes. Possible values: `per_unit`, `tiered`.
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `currency` - Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). Format: ISO 4217 currency code.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `interval` - The frequency at which a subscription is billed. One of `day`, `week`, `month` or `year`. Possible values: `day`, `month`, `week`, `year`.
   * `interval_count` - The number of intervals (specified in the `interval` attribute) between subscription billings. For example, `interval=month` and `interval_count=3` bills every 3 months.
@@ -44,6 +45,7 @@ defmodule Stripe.Resources.Plan do
     :billing_scheme,
     :created,
     :currency,
+    :deleted,
     :id,
     :interval,
     :interval_count,
@@ -81,7 +83,8 @@ defmodule Stripe.Resources.Plan do
           "divide_by" => :scalar,
           "round" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

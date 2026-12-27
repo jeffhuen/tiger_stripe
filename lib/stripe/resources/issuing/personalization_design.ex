@@ -66,7 +66,8 @@ defmodule Stripe.Resources.Issuing.PersonalizationDesign do
           "card_logo" => {:list, :scalar},
           "carrier_text" => {:list, :scalar}
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

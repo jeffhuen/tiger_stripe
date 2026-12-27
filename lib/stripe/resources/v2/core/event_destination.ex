@@ -88,7 +88,8 @@ defmodule Stripe.Resources.V2.Core.EventDestination do
           "signing_secret" => :scalar,
           "url" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

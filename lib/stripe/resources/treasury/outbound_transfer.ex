@@ -93,7 +93,8 @@ defmodule Stripe.Resources.Treasury.OutboundTransfer do
       "destination_payment_method_details" =>
         {:resource, Stripe.Resources.DestinationPaymentMethodDetails},
       "returned_details" => {:resource, Stripe.Resources.ReturnedDetails},
-      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions}
+      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
+      "metadata" => :raw
     }
   end
 end

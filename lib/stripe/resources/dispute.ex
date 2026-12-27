@@ -233,7 +233,8 @@ defmodule Stripe.Resources.Dispute do
           },
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

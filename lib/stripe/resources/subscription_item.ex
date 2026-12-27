@@ -14,6 +14,7 @@ defmodule Stripe.Resources.SubscriptionItem do
   * `current_period_end` - The end time of this subscription item's current billing period. Format: Unix timestamp.
   * `current_period_start` - The start time of this subscription item's current billing period. Format: Unix timestamp.
   * `current_trial` - The current trial that is applied to this subscription item. Nullable. Expandable.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `discounts` - The discounts applied to the subscription item. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount. Expandable.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `metadata` - Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.
@@ -33,6 +34,7 @@ defmodule Stripe.Resources.SubscriptionItem do
     :current_period_end,
     :current_period_start,
     :current_trial,
+    :deleted,
     :discounts,
     :id,
     :metadata,
@@ -65,7 +67,8 @@ defmodule Stripe.Resources.SubscriptionItem do
         }
       },
       "plan" => {:resource, Stripe.Resources.Plan},
-      "price" => {:resource, Stripe.Resources.Price}
+      "price" => {:resource, Stripe.Resources.Price},
+      "metadata" => :raw
     }
   end
 end

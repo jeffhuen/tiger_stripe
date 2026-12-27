@@ -25,4 +25,10 @@ defmodule Stripe.Resources.V2.Billing.MeterEvent do
 
   @object_name "v2.billing.meter_event"
   def object_name, do: @object_name
+
+  def __nested_fields__ do
+    %{
+      "payload" => :raw
+    }
+  end
 end

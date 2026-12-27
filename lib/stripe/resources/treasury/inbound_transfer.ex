@@ -98,7 +98,8 @@ defmodule Stripe.Resources.Treasury.InboundTransfer do
           "us_bank_account" => {:resource, Stripe.Resources.UsBankAccount}
         }
       },
-      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions}
+      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
+      "metadata" => :raw
     }
   end
 end

@@ -56,7 +56,8 @@ defmodule Stripe.Resources.CountrySpec do
             }
           }
         }
-      }
+      },
+      "supported_bank_account_currencies" => :raw
     }
   end
 end

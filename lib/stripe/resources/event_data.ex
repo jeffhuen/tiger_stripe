@@ -14,4 +14,10 @@ defmodule Stripe.Resources.EventData do
 
   @object_name "notification_event_data"
   def object_name, do: @object_name
+
+  def __nested_fields__ do
+    %{
+      "previous_attributes" => :raw
+    }
+  end
 end

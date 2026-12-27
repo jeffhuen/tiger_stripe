@@ -106,15 +106,15 @@ defmodule Stripe.Resources.FinancialConnections.Account do
           "as_of" => :scalar,
           "cash" => %{
             fields: %{
-              "available" => {:map, :scalar}
+              "available" => :raw
             }
           },
           "credit" => %{
             fields: %{
-              "used" => {:map, :scalar}
+              "used" => :raw
             }
           },
-          "current" => {:map, :scalar},
+          "current" => :raw,
           "type" => :scalar
         }
       },

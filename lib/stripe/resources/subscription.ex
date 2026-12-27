@@ -368,7 +368,7 @@ defmodule Stripe.Resources.Subscription do
                   "funding_type" => :scalar
                 }
               },
-              "konbini" => :scalar,
+              "konbini" => :raw,
               "payto" => %{
                 fields: %{
                   "mandate_options" => %{
@@ -393,7 +393,7 @@ defmodule Stripe.Resources.Subscription do
                   }
                 }
               },
-              "sepa_debit" => :scalar,
+              "sepa_debit" => :raw,
               "upi" => %{
                 fields: %{
                   "mandate_options" => %{
@@ -441,7 +441,7 @@ defmodule Stripe.Resources.Subscription do
           "discount" => {:resource, Stripe.Resources.Discount},
           "discounts" => {:list, {:resource, Stripe.Resources.Discount}},
           "expires_at" => :scalar,
-          "metadata" => {:map, :scalar},
+          "metadata" => :raw,
           "subscription_items" => {:list, {:resource, Stripe.Resources.SubscriptionItem}},
           "trial_end" => :scalar,
           "trial_from_plan" => :scalar
@@ -482,7 +482,8 @@ defmodule Stripe.Resources.Subscription do
             }
           }
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

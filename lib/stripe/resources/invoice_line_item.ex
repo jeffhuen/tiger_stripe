@@ -158,7 +158,8 @@ defmodule Stripe.Resources.InvoiceLineItem do
           "taxable_amount" => :scalar,
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

@@ -11,6 +11,7 @@ defmodule Stripe.Resources.Terminal.Configuration do
   * `bbpos_wisepad3` - Expandable.
   * `bbpos_wisepos_e` - Expandable.
   * `cellular` - Expandable.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `is_account_default` - Whether this Configuration is the default for your account Nullable.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
@@ -36,6 +37,7 @@ defmodule Stripe.Resources.Terminal.Configuration do
     :bbpos_wisepad3,
     :bbpos_wisepos_e,
     :cellular,
+    :deleted,
     :id,
     :is_account_default,
     :livemode,

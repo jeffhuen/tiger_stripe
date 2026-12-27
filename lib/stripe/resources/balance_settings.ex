@@ -37,7 +37,7 @@ defmodule Stripe.Resources.BalanceSettings do
                       "type" => :scalar
                     }
                   }}},
-              "minimum_balance_by_currency" => {:map, :scalar},
+              "minimum_balance_by_currency" => :raw,
               "schedule" => %{
                 fields: %{
                   "interval" => :scalar,
@@ -49,7 +49,7 @@ defmodule Stripe.Resources.BalanceSettings do
               "status" => :scalar
             }
           },
-          "settlement_currencies" => {:map, :scalar},
+          "settlement_currencies" => :raw,
           "settlement_timing" => %{
             fields: %{
               "delay_days" => :scalar,

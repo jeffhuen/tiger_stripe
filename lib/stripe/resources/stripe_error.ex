@@ -52,8 +52,7 @@ defmodule Stripe.Resources.StripeError do
     %{
       "payment_intent" => {:resource, Stripe.Resources.PaymentIntent},
       "payment_method" => {:resource, Stripe.Resources.PaymentMethod},
-      "setup_intent" => {:resource, Stripe.Resources.SetupIntent},
-      "source" => {:resource, Stripe.Resources.PaymentSource}
+      "setup_intent" => {:resource, Stripe.Resources.SetupIntent}
     }
   end
 end

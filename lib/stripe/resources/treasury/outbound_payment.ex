@@ -125,7 +125,8 @@ defmodule Stripe.Resources.Treasury.OutboundPayment do
           }
         }
       },
-      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions}
+      "status_transitions" => {:resource, Stripe.Resources.StatusTransitions},
+      "metadata" => :raw
     }
   end
 end

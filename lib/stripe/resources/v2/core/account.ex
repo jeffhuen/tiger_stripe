@@ -907,7 +907,7 @@ defmodule Stripe.Resources.V2.Core.Account do
                   "goods_type" => :scalar,
                   "site" => %{
                     fields: %{
-                      "accessible" => :scalar,
+                      "accessible" => :raw,
                       "in_development" => %{
                         fields: %{
                           "password_provided" => :scalar,
@@ -1138,7 +1138,7 @@ defmodule Stripe.Resources.V2.Core.Account do
         fields: %{
           "currency" => :scalar,
           "locales" => {:list, :scalar},
-          "payout_methods" => {:map, :scalar},
+          "payout_methods" => :raw,
           "profile" => %{
             fields: %{
               "business_url" => :scalar,
@@ -1620,7 +1620,7 @@ defmodule Stripe.Resources.V2.Core.Account do
                    }
                  }},
               "legal_gender" => :scalar,
-              "metadata" => {:map, :scalar},
+              "metadata" => :raw,
               "nationalities" => {:list, :scalar},
               "object" => :scalar,
               "phone" => :scalar,
@@ -1808,7 +1808,8 @@ defmodule Stripe.Resources.V2.Core.Account do
             }
           }
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

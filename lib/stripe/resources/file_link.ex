@@ -27,4 +27,10 @@ defmodule Stripe.Resources.FileLink do
   def object_name, do: @object_name
 
   def expandable_fields, do: ["file"]
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

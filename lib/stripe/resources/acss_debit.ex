@@ -12,9 +12,13 @@ defmodule Stripe.Resources.AcssDebit do
   * `bank_name` - Nullable.
   * `category` - Nullable.
   * `country` - Nullable.
+  * `default_for` - List of Stripe products where this mandate can be selected automatically.
   * `fingerprint` - Nullable.
+  * `interval_description` - Description of the interval. Only required if the 'payment_schedule' parameter is 'interval' or 'combined'. Max length: 5000. Nullable.
   * `last4` - Nullable.
+  * `payment_schedule` - Payment schedule for the mandate. Possible values: `combined`, `interval`, `sporadic`.
   * `routing_number` - Nullable.
+  * `transaction_type` - Transaction type of the mandate. Possible values: `business`, `personal`.
   """
   @type t :: %__MODULE__{}
 
@@ -26,9 +30,13 @@ defmodule Stripe.Resources.AcssDebit do
     :bank_name,
     :category,
     :country,
+    :default_for,
     :fingerprint,
+    :interval_description,
     :last4,
-    :routing_number
+    :payment_schedule,
+    :routing_number,
+    :transaction_type
   ]
 
   @object_name "source_type_acss_debit"

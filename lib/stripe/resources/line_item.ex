@@ -69,7 +69,8 @@ defmodule Stripe.Resources.LineItem do
           "taxable_amount" => :scalar
         }
       },
-      "price" => {:resource, Stripe.Resources.Price}
+      "price" => {:resource, Stripe.Resources.Price},
+      "metadata" => :raw
     }
   end
 end

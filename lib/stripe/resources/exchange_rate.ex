@@ -44,4 +44,10 @@ defmodule Stripe.Resources.ExchangeRate do
 
   @object_name "exchange_rate"
   def object_name, do: @object_name
+
+  def __nested_fields__ do
+    %{
+      "rates" => :raw
+    }
+  end
 end

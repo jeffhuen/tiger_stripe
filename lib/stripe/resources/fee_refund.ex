@@ -28,4 +28,10 @@ defmodule Stripe.Resources.FeeRefund do
   def object_name, do: @object_name
 
   def expandable_fields, do: ["balance_transaction", "fee"]
+
+  def __nested_fields__ do
+    %{
+      "metadata" => :raw
+    }
+  end
 end

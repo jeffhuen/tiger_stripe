@@ -14,6 +14,7 @@ defmodule Stripe.Resources.TaxId do
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
   * `customer` - ID of the customer. Nullable. Expandable.
   * `customer_account` - ID of the Account representing the customer. Max length: 5000. Nullable.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `id` - Unique identifier for the object. Max length: 5000.
   * `livemode` - If the object exists in live mode, the value is `true`. Otherwise, the value is `false`, including for objects in a sandbox.
   * `object` - String representing the object's type. Objects of the same type share the same value. Possible values: `tax_id`.
@@ -29,6 +30,7 @@ defmodule Stripe.Resources.TaxId do
     :created,
     :customer,
     :customer_account,
+    :deleted,
     :id,
     :livemode,
     :object,

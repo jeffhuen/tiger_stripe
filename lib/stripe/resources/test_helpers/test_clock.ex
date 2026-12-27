@@ -10,6 +10,7 @@ defmodule Stripe.Resources.TestHelpers.TestClock do
 
   @typedoc """
   * `created` - Time at which the object was created. Measured in seconds since the Unix epoch. Format: Unix timestamp.
+  * `deleted` - Always true for a deleted object Possible values: `true`.
   * `deletes_after` - Time at which this clock is scheduled to auto delete. Format: Unix timestamp.
   * `frozen_time` - Time at which all objects belonging to this clock are frozen. Format: Unix timestamp.
   * `id` - Unique identifier for the object. Max length: 5000.
@@ -23,6 +24,7 @@ defmodule Stripe.Resources.TestHelpers.TestClock do
 
   defstruct [
     :created,
+    :deleted,
     :deletes_after,
     :frozen_time,
     :id,

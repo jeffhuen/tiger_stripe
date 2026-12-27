@@ -213,10 +213,61 @@ defmodule Stripe.Generator.Overrides do
         reason: "Spec omits invoice on Charge; API returns it. Ruby handles via method_missing.",
         ruby: "charge.rb"
       }
+    },
+    "notification_event_data" => %{
+      "object" => %{
+        type: :resource,
+        reason:
+          "Spec types it as a free-form map, which is not cast. It holds the Stripe object " <>
+            "that the event is about, so cast it by its object name.",
+        ruby: "event.rb"
+      }
     }
   }
 
   def field_overrides, do: @field_overrides
+
+  # ---------------------------------------------------------------------------
+  # Primary schemas: which schema names the module when several share a class.
+  #
+  # Before 0.5.2 the choice depended on the OTP version that ran the generator. These are
+  # the results that were published. They keep `object_name/0`, the docs, and the keys of
+  # Stripe.ObjectTypes stable. New classes need no entry: the first schema by id wins.
+  # ---------------------------------------------------------------------------
+  @primary_schemas MapSet.new([
+                     "connect_embedded_base_config_claim",
+                     "mandate_kr_card",
+                     "mandate_nz_bank_account",
+                     "mandate_options_upi",
+                     "mandate_payto",
+                     "mandate_revolut_pay",
+                     "payment_intent_payment_method_options_mandate_options_sepa_debit",
+                     "payment_links_resource_custom_fields_dropdown_option",
+                     "payment_method_crypto",
+                     "payment_method_details_mb_way",
+                     "payment_method_details_payco",
+                     "payment_method_details_payment_record_kakao_pay",
+                     "payment_method_details_payment_record_sequra",
+                     "payment_method_details_payment_record_wero",
+                     "payment_method_details_scalapay",
+                     "payment_method_naver_pay",
+                     "payment_method_samsung_pay",
+                     "received_payment_method_details_financial_account",
+                     "setup_attempt_payment_method_details_au_becs_debit",
+                     "setup_attempt_payment_method_details_card_present",
+                     "setup_intent_next_action_redirect_to_url",
+                     "setup_intent_payment_method_options_card_mandate_options",
+                     "setup_intent_payment_method_options_mandate_options_bacs_debit",
+                     "source_type_acss_debit",
+                     "source_type_bancontact",
+                     "source_type_sepa_debit",
+                     "treasury_financial_accounts_resource_aba_record",
+                     "treasury_financial_accounts_resource_status_details",
+                     "treasury_inbound_transfers_resource_inbound_transfer_resource_status_transitions",
+                     "treasury_shared_resource_initiating_payment_method_details_us_bank_account"
+                   ])
+
+  def primary_schemas, do: @primary_schemas
 
   # Schemas to skip entirely.
   @skip_schemas MapSet.new([])

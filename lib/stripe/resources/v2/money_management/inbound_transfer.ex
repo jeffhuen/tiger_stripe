@@ -79,20 +79,21 @@ defmodule Stripe.Resources.V2.MoneyManagement.InboundTransfer do
               "failure_reason" => :scalar
             }
           },
-          "bank_debit_processing" => :scalar,
-          "bank_debit_queued" => :scalar,
+          "bank_debit_processing" => :raw,
+          "bank_debit_queued" => :raw,
           "bank_debit_returned" => %{
             fields: %{
               "return_reason" => :scalar
             }
           },
-          "bank_debit_succeeded" => :scalar,
+          "bank_debit_succeeded" => :raw,
           "created" => :scalar,
           "effective_at" => :scalar,
           "id" => :scalar,
           "type" => :scalar
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end

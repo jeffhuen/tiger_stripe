@@ -217,7 +217,8 @@ defmodule Stripe.Resources.V2.Core.AccountPerson do
             }
           }
         }
-      }
+      },
+      "metadata" => :raw
     }
   end
 end
