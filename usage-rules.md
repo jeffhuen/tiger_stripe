@@ -35,8 +35,10 @@ V2 endpoints are under `Stripe.Services.V2.*`.
 
 ## API calls
 
-All service methods return `{:ok, struct}` or `{:error, %Stripe.Error{}}`. The exception is
-`QuoteService.pdf/4`, which returns `{:ok, %{"raw" => pdf}}`.
+Service methods return `{:ok, struct}` or `{:error, %Stripe.Error{}}`. A few have no struct
+to return: `QuoteService.pdf/4` returns `{:ok, %{"raw" => pdf}}`,
+`MeterEventStreamService.create_stream/3` returns `{:ok, %{}}`, and the methods of
+`OAuthService` return a URL or a map with string keys.
 
 ```elixir
 case Stripe.Services.ChargeService.create(client, params) do
@@ -153,7 +155,7 @@ out. The key becomes an atom in the first SDK version that knows the field, whic
 patch release. Read such a field in a way that works with both versions:
 
 ```elixir
-Map.get(item, :new_field, item["new_field"])
+Map.get(item, :new_field, Map.get(item, "new_field"))
 ```
 
 ## Deleted objects

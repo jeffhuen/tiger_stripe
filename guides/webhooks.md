@@ -134,8 +134,9 @@ if reading times out, `413` if it is over 8 MB, otherwise `400`.
 An event destination can send thin events, also called V2 events. `construct_event/4` and
 `WebhookPlug` return each one as the struct of its type.
 
-A thin event says what happened and to which object. Its `data` and `changes` are `nil`, or
-a map whose values are `nil`. Fetch what you need:
+A thin event says what happened and, in its `related_object`, to which object. That field is
+`nil` for the few events that are not about an object. The `data` and `changes` of a thin
+event are `nil`, or a map whose values are `nil`. Fetch what you need:
 
 ```elixir
 require Logger
